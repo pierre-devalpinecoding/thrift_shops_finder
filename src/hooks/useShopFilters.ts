@@ -1,0 +1,110 @@
+import { useCallback, useMemo, useState } from 'react';
+import type {
+  IdfDepartment,
+  ProductCategory,
+  Shop,
+  ShopType,
+  UserShopState,
+} from '../types/shop';
+import {
+  countActiveFilters,
+  filterShops,
+  type ShopFilterCriteria,
+  type ShopWithMeta,
+} from '../utils/filterShops';
+
+const INITIAL_FILTERS: ShopFilterCriteria = {
+  query: '',
+  categories: [],
+  shopTypes: [],
+  departments: [],
+  openNow: false,
+  onlyFavorites: false,
+  onlyVisited: false,
+};
+
+function toggleItem<T>(list: T[], item: T): T[] {
+  return list.includes(item) ? list.filter((x) => x !== item) : [...list, item];
+}
+
+export function useShopFilters(
+  shops: readonly Shop[],
+  userPosition: { lat: number; lng: number } | null,
+  userShopStates: Record<string, UserShopState>
+) {
+  const [criteria, setCriteria] = useState<ShopFilterCriteria>(INITIAL_FILTERS);
+
+  const setQuery = useCallback((query: string) => {
+    setCriteria((prev) => ({ ...prev, query }));
+  }, []);
+
+  const toggleCategory = useCallback((category: ProductCategory) => {
+    setCriteria((prev) => ({
+      ...prev,
+      categories: toggleItem(prev.categories, category),
+    }));
+  }, []);
+
+  const toggleShopType = useCallback((shopType: ShopType) => {
+    setCriteria((prev) => ({
+      ...prev,
+      shopTypes: toggleItem(prev.shopTypes, shopType),
+    }));
+  }, []);
+
+  const toggleDepartment = useCallback((dept: IdfDepartment) => {
+    setCriteria((prev) => ({
+      ...prev,
+      departments: toggleItem(prev.departments, dept),
+    }));
+  }, []);
+
+  const setOpenNow = useCallback((openNow: boolean) => {
+    setCriteria((prev) => ({ ...prev, openNow }));
+  }, []);
+
+  const setOnlyFavorites = useCallback((onlyFavorites: boolean) => {
+    setCriteria((prev) => ({ ...prev, onlyFavorites }));
+  }, []);
+
+  const setOnlyVisited = useCallback((onlyVisited: boolean) => {
+    setCriteria((prev) => ({ ...prev, onlyVisited }));
+  }, []);
+
+  const clearAll = useCallback(() => {
+    setCriteria(INITIAL_FILTERS);
+  }, []);
+
+  const clearFiltersOnly = useCallback(() => {
+    setCriteria((prev) => ({
+      ...INITIAL_FILTERS,
+      query: prev.query,
+    }));
+  }, []);
+
+  const activeFilterCount = useMemo(() => countActiveFilters(criteria), [criteria]);
+
+  const filteredShops: ShopWithMeta[] = useMemo(
+    () =>
+      filterShops(shops, criteria, {
+        userPosition,
+        userShopStates,
+      }),
+    [shops, criteria, userPosition, userShopStates]
+  );
+
+  return {
+    criteria,
+    activeFilterCount,
+    filteredShops,
+    setQuery,
+    toggleCategory,
+    toggleShopType,
+    toggleDepartment,
+    setOpenNow,
+    setOnlyFavorites,
+    setOnlyVisited,
+    clearAll,
+    clearFiltersOnly,
+  };
+}

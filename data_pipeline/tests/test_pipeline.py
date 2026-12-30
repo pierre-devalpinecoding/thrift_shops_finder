@@ -1,0 +1,534 @@
+"""Comprehensive unit tests for fetchers/filtering, normalization, categorization, deduplication, and overrides."""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+import pytest
+
+from data_pipeline.fetchers.ademe import _is_excluded_chain, fetch_ademe
+from data_pipeline.fetchers.osm import fetch_osm
+from data_pipeline.fetchers.refer import _is_retail_element
+from data_pipeline.models import RawShopRecord, ShopCatalogue
+from data_pipeline.transform.categories import (
+    map_ademe_categories,
+    map_osm_categories,
+    map_osm_shop_type,
+    map_paris_categories,
+    map_paris_shop_type,
+    map_refer_categories,
+    map_refer_shop_type,
+)
+from data_pipeline.transform.deduplicate import (
+    deduplicate_and_merge,
+    haversine_meters,
+    token_name_similarity,
+)
+from data_pipeline.transform.normalize import (
+    derive_department,
+    normalize_instagram_url,
+    normalize_record,
+    normalize_website_url,
+)
+from data_pipeline.transform.overrides import (
+    apply_post_dedup_overrides,
+    filter_excluded_raw_records,
+    load_overrides_config,
+)
+from data_pipeline.transform.validate import validate_and_summarize
+
+
+def _make_raw(
+    source: str = "osm",
+    source_id: str = "node/1",
+    name: str = "Friperie Test",
+    lat: float = 48.8573,
+    lng: float = 2.3551,
+    address: str | None = "61 Rue de la Verrerie",
+    postal_code: str | None = "75004",
+    city: str | None = "Paris",
+    department: str | None = None,
+    categories: list[str] | None = None,
+    shop_type: str = "friperie",
+    opening_hours: str | None = "Mo-Sa 11:00-20:00",
+    phone: str | None = "+33 1 42 78 00 00",
+    website: str | None = "https://example.org",
+    instagram_url: str | None = None,
+    description: str | None = "Une belle boutique",
+    paternite: str | None = None,
+    siret: str | None = None,
+    contributor_ids: list[str] | None = None,
+) -> RawShopRecord:
+    return RawShopRecord(
+        source=source,  # type: ignore[arg-type]
+        source_id=source_id,
+        name=name,
+        description=description,
+        latitude=lat,
+        longitude=lng,
+        address=address,
+        postal_code=postal_code,
+        city=city,
+        department=department,
+        categories=categories or ["clothing"],  # type: ignore[arg-type]
+        shop_type=shop_type,  # type: ignore[arg-type]
+        opening_hours=opening_hours,
+        phone=phone,
+        website=website,
+        instagram_url=instagram_url,
+        paternite=paternite,
+        fetched_at="2026-12-30T11:30:00Z",
+        siret=siret,
+        contributor_ids=contributor_ids or [],
+    )
+
+
+# --- 1. Category & ShopType Mapping ---
+
+
+def test_paris_boolean_columns_mapping():
+    attrs = {
+        "vetements_linge_maison": 1.0,
+        "ameublement": 1.0,
+        "articles_maison": 0.0,
+        "livres_cd_dvd": 1.0,
+        "telephone_smarphone": 1.0,
+        "jouets_jeux_puericulture": 0.0,
+        "velos_pieces_detachees": 1.0,
+        "divers": 1.0,
+        "type_de_structure": "Ressourcerie",
+    }
+    cats = map_paris_categories(attrs)
+    assert set(cats) == {"clothing", "furniture", "books_media", "electronics", "sports_outdoor"}
+    assert "general" not in cats  # removed when specific categories exist
+    assert map_paris_shop_type(attrs, "La Petite Rockette") == "ressourcerie"
+
+
+def test_osm_refer_ademe_mapping():
+    assert map_osm_categories({"shop": "antiques"}, "Brocante du Marais") == ["antiques_vintage"]
+    assert map_osm_shop_type({"shop": "charity"}, "Boutique Solidaire") == "charity_shop"
+    assert map_osm_categories({"shop": "second_hand"}, "Boutique X") == ["general"]
+
+    assert set(map_refer_categories(["Friperie", "Textile", "Livres / Culture"], "", "Chez Moi")) == {
+        "clothing",
+        "books_media",
+    }
+    assert map_refer_shop_type(["Emmaüs", "Boutique solidaire"], "Emmaüs Défi") == "emmaus"
+
+    ademe_cats = map_ademe_categories(
+        [{"action": "acheter", "sous_categories": ["vetement", "meuble", "smartphone_tablette_et_console"]}],
+        "Ressourcerie Exemple",
+        "",
+    )
+    assert set(ademe_cats) == {"clothing", "furniture", "electronics"}
+
+
+# --- 2. Source Filtering ---
+
+
+def test_refer_retail_filtering():
+    assert _is_retail_element(["Boutique solidaire", "Collecte", "Textile"], "Emmaüs Alternatives") is True
+    assert _is_retail_element(["Friperie", "Chaussures"], "Guerrisol") is True
+    assert _is_retail_element(["Collecte", "Repair Café"], "Repair Café 18e") is False
+    assert _is_retail_element(["Sensibilisation", "Prêt d'objets & services"], "La Resserre") is False
+    assert _is_retail_element(["Ressourcerie (généraliste)", "Collecte"], "Lieu de collecte de X") is False
+
+
+def test_ademe_chain_filtering():
+    assert _is_excluded_chain("LA POSTE DE PARIS LOUVRE") is True
+    assert _is_excluded_chain("FNAC Ternes") is True
+    assert _is_excluded_chain("Decathlon Madeleine") is True
+    assert _is_excluded_chain("Emmaüs Alternatives") is False
+    assert _is_excluded_chain("Guerrisol Clichy") is False
+    assert _is_excluded_chain("Easy Cash Créteil") is False
+
+
+def test_ademe_and_osm_cached_filtering(tmp_path: Path):
+    # Write tiny synthetic cache files to test fetcher filtering without network
+    ademe_cache = tmp_path / "ademe.json"
+    ademe_cache.write_text(
+        json.dumps(
+            {
+                "fetched_at": "2026-12-30T11:30:00Z",
+                "data": [
+                    {
+                        "identifiant": "keep-1",
+                        "nom": "Emmaüs Défi",
+                        "type_dacteur": "ess",
+                        "_siret_infos.etatAdministratifEtablissement": "A",
+                        "propositions_de_services": '[{"action": "acheter", "sous_categories": ["vetement"]}]',
+                        "latitude": 48.89,
+                        "longitude": 2.37,
+                        "code_postal": "75019",
+                        "paternite": "ADEME | Le REFER",
+                    },
+                    {
+                        "identifiant": "drop-closed",
+                        "nom": "Boutique Fermée",
+                        "type_dacteur": "commerce",
+                        "_siret_infos.etatAdministratifEtablissement": "F",
+                        "propositions_de_services": '[{"action": "acheter", "sous_categories": ["vetement"]}]',
+                        "latitude": 48.85,
+                        "longitude": 2.35,
+                    },
+                    {
+                        "identifiant": "drop-digital",
+                        "nom": "Vinted FR",
+                        "type_dacteur": "acteur_digital",
+                        "propositions_de_services": '[{"action": "acheter", "sous_categories": ["vetement"]}]',
+                        "latitude": 48.85,
+                        "longitude": 2.35,
+                    },
+                    {
+                        "identifiant": "drop-repair-only",
+                        "nom": "Atelier Vélo",
+                        "type_dacteur": "artisan",
+                        "propositions_de_services": '[{"action": "reparer", "sous_categories": ["velo"]}]',
+                        "latitude": 48.85,
+                        "longitude": 2.35,
+                    },
+                ],
+            }
+        ),
+        encoding="utf-8",
+    )
+    recs, _, raw_n = fetch_ademe(tmp_path, refresh=False)
+    assert raw_n == 4
+    assert len(recs) == 1
+    assert recs[0].source_id == "keep-1"
+    assert recs[0].paternite == "ADEME | Le REFER"
+
+    osm_cache = tmp_path / "osm.json"
+    osm_cache.write_text(
+        json.dumps(
+            {
+                "fetched_at": "2026-12-30T11:30:00Z",
+                "data": {
+                    "elements": [
+                        {
+                            "type": "node",
+                            "id": 100,
+                            "lat": 48.857,
+                            "lon": 2.355,
+                            "tags": {
+                                "name": "Free'P'Star",
+                                "shop": "clothes",
+                                "second_hand": "only",
+                                "contact:instagram": "@freepstarparis",
+                            },
+                        },
+                        {
+                            "type": "node",
+                            "id": 101,
+                            "lat": 48.857,
+                            "lon": 2.356,
+                            "tags": {
+                                "name": "Borne Le Relais",
+                                "amenity": "recycling",
+                                "second_hand": "yes",
+                            },
+                        },
+                        {
+                            "type": "node",
+                            "id": 102,
+                            "lat": 48.857,
+                            "lon": 2.357,
+                            "tags": {
+                                "name": "Garage Auto",
+                                "shop": "car",
+                                "second_hand": "yes",
+                            },
+                        },
+                    ]
+                },
+            }
+        ),
+        encoding="utf-8",
+    )
+    osm_recs, _, osm_raw = fetch_osm(tmp_path, refresh=False)
+    assert osm_raw == 3
+    assert len(osm_recs) == 1
+    assert osm_recs[0].source_id == "node/100"
+
+
+# --- 3. Normalization & Department Validation ---
+
+
+def test_url_and_instagram_normalization():
+    assert normalize_instagram_url("@freepstarparis") == "https://www.instagram.com/freepstarparis/"
+    assert normalize_instagram_url("https://instagram.com/kilo.shop/?hl=fr") == "https://www.instagram.com/kilo.shop/"
+    assert normalize_website_url("www.emmaus-alternatives.org") == ("https://www.emmaus-alternatives.org", None)
+    assert normalize_website_url("https://www.instagram.com/mafripe/") == (
+        None,
+        "https://www.instagram.com/mafripe/",
+    )
+
+
+def test_department_derivation_and_bbox_rejection():
+    # Out of IDF bbox
+    out_bbox = normalize_record(_make_raw(lat=45.76, lng=4.83, postal_code="69001", city="Lyon"))
+    assert out_bbox is None
+
+    # Inside IDF bbox rectangle, but explicit non-IDF postal code (60 = Oise)
+    out_dept = normalize_record(_make_raw(lat=49.20, lng=2.58, postal_code="60300", city="Senlis"))
+    assert out_dept is None
+
+    # Missing postal code in Paris -> exact polygon lookup -> "75"
+    paris_no_cp = normalize_record(_make_raw(lat=48.8573, lng=2.3551, postal_code=None, city=None))
+    assert paris_no_cp is not None
+    assert paris_no_cp.department == "75"
+
+    # Missing postal code in Montreuil -> exact polygon lookup -> "93"
+    montreuil_no_cp = normalize_record(_make_raw(lat=48.8638, lng=2.4485, postal_code=None, city=None))
+    assert montreuil_no_cp is not None
+    assert montreuil_no_cp.department == "93"
+
+    # Missing postal code in outside Oise (Senlis, inside bbox rectangle) -> dropped by GeoJSON polygon check!
+    senlis_no_cp = normalize_record(_make_raw(lat=49.206, lng=2.586, postal_code=None, city=None))
+    assert senlis_no_cp is None
+
+
+def test_normalize_record_extracts_instagram_and_formats_phone():
+    rec = normalize_record(
+        _make_raw(
+            website="instagram.com/monshop",
+            phone="0143792526",
+            description="<p>Boutique <b>solidaire</b></p>",
+        )
+    )
+    assert rec is not None
+    assert rec.website is None
+    assert rec.instagram_url == "https://www.instagram.com/monshop/"
+    assert rec.phone == "+33 1 43 79 25 26"
+    assert rec.description == "Boutique solidaire"
+
+
+# --- 4. Deduplication & Conflict Preservation ---
+
+
+def test_dedup_merges_by_siret_and_preserves_conflicts():
+    r_paris = normalize_record(
+        _make_raw(
+            source="paris_open_data",
+            source_id="101",
+            name="Ressourcerie La Petite Rockette",
+            lat=48.8590,
+            lng=2.3820,
+            address="125 Rue du Chemin Vert",
+            postal_code="75011",
+            categories=["clothing", "furniture"],
+            shop_type="ressourcerie",
+            phone="0143790001",
+            website="https://lapetiterockette.org",
+            opening_hours="Tu-Sa 11:00-19:00",
+            description="Description officielle Paris",
+            siret="12345678901234",
+        )
+    )
+    r_ademe = normalize_record(
+        _make_raw(
+            source="ademe",
+            source_id="ademe-1",
+            name="La Petite Rockette",
+            lat=48.8594,  # ~45m away (>30m threshold!)
+            lng=2.3821,
+            address="125 rue du chemin vert",
+            postal_code="75011",
+            categories=["books_media"],
+            shop_type="recyclerie",
+            phone="0143799999",
+            website="https://www.lapetiterockette.org/boutique",
+            opening_hours="Mar-Sam 11h-19h",
+            description="Description ADEME",
+            paternite="ADEME | Ville de Paris",
+            siret="12345678901234",
+        )
+    )
+    assert r_paris and r_ademe
+    shops, stats = deduplicate_and_merge([r_ademe, r_paris], build_date="2026-12-30")
+    assert len(shops) == 1
+    shop = shops[0]
+    assert stats["mergedDuplicatesCount"] == 1
+    assert set(shop.categories) == {"clothing", "furniture", "books_media"}
+    # Priority: paris_open_data > ademe
+    assert shop.description == "Description officielle Paris"
+    assert shop.openingHours == "Tu-Sa 11:00-19:00"
+    assert shop.shopType == "ressourcerie"
+    assert shop.dataConfidence == "high"
+    assert {ds.source for ds in shop.dataSources} == {"paris_open_data", "ademe"}
+    # Conflicts preserved, never silently discarded
+    assert shop.conflicts is not None
+    conflict_fields = {c["field"] for c in shop.conflicts}
+    assert {"phone", "website", "openingHours", "shopType", "coordinates"}.issubset(conflict_fields)
+
+
+def test_dedup_does_not_merge_distant_same_siret_branches():
+    b1 = normalize_record(
+        _make_raw(
+            source="osm",
+            source_id="node/1",
+            name="Guerrisol Barbès",
+            lat=48.8838,
+            lng=2.3496,
+            postal_code="75018",
+            siret="44066204700032",
+        )
+    )
+    b2 = normalize_record(
+        _make_raw(
+            source="osm",
+            source_id="node/2",
+            name="Guerrisol Alésia",
+            lat=48.8280,
+            lng=2.3260,
+            postal_code="75014",
+            siret="44066204700032",
+        )
+    )
+    assert b1 and b2
+    shops, stats = deduplicate_and_merge([b1, b2], build_date="2026-12-30")
+    assert len(shops) == 2
+    assert stats["skippedDistantSiretCount"] == 1
+
+
+def test_dedup_contributor_id_and_proximity_rules():
+    r_refer = normalize_record(
+        _make_raw(
+            source="refer",
+            source_id="1BD",
+            name="Fripes Tease",
+            lat=48.9360,
+            lng=2.3570,
+            address="48 Rue Auguste Poullain",
+            postal_code="93200",
+            city="Saint-Denis",
+        )
+    )
+    r_ademe = normalize_record(
+        _make_raw(
+            source="ademe",
+            source_id="ademe-99",
+            name="Association Fripes Tease Boutique",
+            lat=48.9362,
+            lng=2.3572,
+            address="48 rue A. Poullain",
+            postal_code="93200",
+            city="Saint-Denis",
+            contributor_ids=["Le REFER:1BD", "1BD"],
+        )
+    )
+    assert r_refer and r_ademe
+    shops, stats = deduplicate_and_merge([r_refer, r_ademe], build_date="2026-12-30")
+    assert len(shops) == 1
+    assert stats["stageMatches"]["contributor_id"] == 1
+
+
+def test_dedup_does_not_merge_distinct_adjacent_shops():
+    s1 = normalize_record(
+        _make_raw(
+            source="osm",
+            source_id="node/10",
+            name="Free'P'Star Verrerie",
+            lat=48.85730,
+            lng=2.35510,
+            address="61 Rue de la Verrerie",
+        )
+    )
+    s2 = normalize_record(
+        _make_raw(
+            source="osm",
+            source_id="node/11",
+            name="Antiquités Le Grenier",
+            lat=48.85735,
+            lng=2.35515,
+            address="61 Rue de la Verrerie",
+        )
+    )
+    assert s1 and s2
+    assert token_name_similarity(s1.name, s2.name) < 0.65
+    shops, _ = deduplicate_and_merge([s1, s2], build_date="2026-12-30")
+    assert len(shops) == 2
+
+
+# --- 5. Overrides & Validation ---
+
+
+def test_overrides_and_exclusions(tmp_path: Path):
+    yaml_path = tmp_path / "overrides.yaml"
+    yaml_path.write_text(
+        """
+exclude_ids:
+  - "ademe:noise-1"
+overrides:
+  - match:
+      source: osm
+      source_id: "node/1"
+    set:
+      instagramUrl: "@freepstar_official"
+      images:
+        - url: "images/shops/freepstar.jpg"
+          source: "curated_local"
+          imageType: "exterior"
+          publishedAt: "2026-12-01"
+manual_shops:
+  - id: "manual-75-test-boutique"
+    name: "Boutique Curatée"
+    description: "Ajout manuel"
+    latitude: 48.855
+    longitude: 2.355
+    address: "10 Rue de Rivoli"
+    postalCode: "75004"
+    city: "Paris"
+    department: "75"
+    categories: ["clothing"]
+    shopType: "friperie"
+    openingHours: "Mo-Sa 11:00-19:00"
+    phone: null
+    website: null
+    instagramUrl: null
+""",
+        encoding="utf-8",
+    )
+    cfg = load_overrides_config(yaml_path)
+
+    raw_keep = normalize_record(_make_raw(source="osm", source_id="node/1", name="Free'P'Star"))
+    raw_noise = normalize_record(_make_raw(source="ademe", source_id="noise-1", name="Noise Branch"))
+    assert raw_keep and raw_noise
+
+    kept, excluded_pre = filter_excluded_raw_records([raw_keep, raw_noise], cfg["exclude_ids"])
+    assert excluded_pre == 1
+    assert len(kept) == 1
+
+    shops, dedup_stats = deduplicate_and_merge(kept, build_date="2026-12-30")
+    final_shops, ovr_stats = apply_post_dedup_overrides(shops, cfg, build_date="2026-12-30")
+
+    assert len(final_shops) == 2
+    assert ovr_stats["overriddenShops"] == 1
+    assert ovr_stats["addedManualShops"] == 1
+
+    overridden = next(s for s in final_shops if s.name == "Free'P'Star")
+    assert overridden.instagramUrl == "https://www.instagram.com/freepstar_official/"
+    assert len(overridden.images) == 1
+    assert any(ds.source == "manual_override" for ds in overridden.dataSources)
+
+    validated, report = validate_and_summarize(
+        final_shops,
+        source_stats={},
+        dedup_stats=dedup_stats,
+        override_stats=ovr_stats,
+        normalization_dropped={},
+    )
+    assert len(validated) == 2
+    assert report["summary"]["validationErrorsCount"] == 0
+
+
+def test_generated_shops_json_matches_pydantic_schema():
+    shops_path = Path(__file__).resolve().parents[2] / "public" / "data" / "shops.json"
+    if not shops_path.exists():
+        pytest.skip("public/data/shops.json not generated yet")
+    payload = json.loads(shops_path.read_text(encoding="utf-8"))
+    catalogue = ShopCatalogue.model_validate(payload)
+    assert catalogue.totalShops == len(catalogue.shops)
+    assert catalogue.totalShops > 100
+    assert {s.department for s in catalogue.shops} == {"75", "77", "78", "91", "92", "93", "94", "95"}

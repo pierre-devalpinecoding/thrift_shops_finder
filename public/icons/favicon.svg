@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <!-- Warm paper background -->
+  <rect width="512" height="512" rx="112" fill="#F4F0E8"/>
+  <rect x="8" y="8" width="496" height="496" rx="104" fill="none" stroke="#DCD6CB" stroke-width="6"/>
+
+  <!-- Terracotta map pin -->
+  <path d="M256 76 C172 76 108 139 108 222 C108 320 220 412 248 438 C252.5 442 259.5 442 264 438 C292 412 404 320 404 222 C404 139 340 76 256 76 Z" fill="#D94A32"/>
+
+  <!-- Editorial serif "T" inside pin -->
+  <g fill="#F4F0E8">
+    <!-- Top crossbar -->
+    <rect x="176" y="156" width="160" height="26" rx="4"/>
+    <!-- Left & right hanging serifs -->
+    <polygon points="176,156 196,156 188,198 176,198"/>
+    <polygon points="316,156 336,156 336,198 324,198"/>
+    <!-- Vertical stem -->
+    <rect x="239" y="176" width="34" height="128"/>
+    <!-- Bottom serif -->
+    <rect x="214" y="294" width="84" height="18" rx="4"/>
+  </g>
+</svg>

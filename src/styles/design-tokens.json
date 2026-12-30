@@ -1,0 +1,124 @@
+{
+  "product": "TROUVÉ",
+  "version": "1.0",
+  "canvas": {
+    "mobile_reference": "393 × 852 px",
+    "android_reference": "360 × 800 px",
+    "tablet": "adaptive; split map/list at ≥768 px"
+  },
+  "colors": {
+    "paper": "#F4F0E8",
+    "surface": "#FFFEFA",
+    "ink": "#191916",
+    "muted": "#77756E",
+    "border": "#DCD6CB",
+    "accent": "#D94A32",
+    "accentPressed": "#A93626",
+    "mapBase": "#E9E4DA",
+    "category": {
+      "clothing": "#D94A32",
+      "furniture": "#496B86",
+      "homeDecor": "#B96D4B",
+      "booksMedia": "#80647B",
+      "electronics": "#8A83A5",
+      "toysKids": "#B18A42",
+      "sportsOutdoor": "#73806C",
+      "antiquesVintage": "#92734E",
+      "generalSecondhand": "#686B66"
+    },
+    "dark": {
+      "background": "#181A1C",
+      "surface": "#242729",
+      "text": "#F4F0E8",
+      "border": "#3A3D3E"
+    }
+  },
+  "typography": {
+    "display": {
+      "family": "DM Serif Display",
+      "fallback": "Georgia, serif",
+      "weights": [
+        400
+      ],
+      "sizes": [
+        28,
+        34
+      ]
+    },
+    "ui": {
+      "family": "Inter",
+      "fallback": "Helvetica Neue, Arial, sans-serif",
+      "weights": [
+        400,
+        500,
+        600,
+        700
+      ],
+      "sizes": [
+        9,
+        10,
+        11,
+        12,
+        13,
+        16,
+        19,
+        23
+      ]
+    },
+    "tracking": {
+      "eyebrow": "1.0–1.3px"
+    }
+  },
+  "spacing": {
+    "base": 4,
+    "scale": [
+      4,
+      8,
+      12,
+      16,
+      20,
+      24,
+      32,
+      40,
+      48
+    ]
+  },
+  "radius": {
+    "xs": 6,
+    "sm": 8,
+    "md": 10,
+    "lg": 12,
+    "sheet": 22,
+    "pill": 999
+  },
+  "touchTargets": {
+    "minimum": 44,
+    "preferred": 48
+  },
+  "shadows": {
+    "sheet": "0 8px 28px rgba(25,25,22,.16)",
+    "popover": "0 4px 16px rgba(25,25,22,.12)"
+  },
+  "categoryIcons": {
+    "clothing": "hanger",
+    "furniture": "armchair",
+    "homeDecor": "lamp",
+    "booksMedia": "book-open",
+    "electronics": "headphones",
+    "toysKids": "toy-brick",
+    "sportsOutdoor": "bike",
+    "antiquesVintage": "hourglass",
+    "generalSecondhand": "sparkles"
+  },
+  "breakpoints": {
+    "mobile": "< 600px",
+    "tablet": "600–1023px",
+    "desktop": "≥ 1024px"
+  },
+  "motion": {
+    "sheet": "220ms ease-out",
+    "chip": "140ms ease",
+    "markerSelection": "160ms ease-out",
+    "reducedMotion": "Disable non-essential movement"
+  }
+}

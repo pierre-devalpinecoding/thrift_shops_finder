@@ -1,0 +1,1314 @@
+{
+  "summary": {
+    "totalFinalShops": 1672,
+    "validationErrorsCount": 0,
+    "departmentsCovered": [
+      "75",
+      "77",
+      "78",
+      "91",
+      "92",
+      "93",
+      "94",
+      "95"
+    ],
+    "missingDepartments": []
+  },
+  "sources": {
+    "osm": {
+      "rawFetched": 1062,
+      "afterSourceFilter": 765,
+      "excludedByOverrides": 1,
+      "droppedOutOfIdfOrInvalid": 0,
+      "normalizedCount": 764,
+      "fetchedAt": "2026-12-30T11:36:26Z"
+    },
+    "paris_open_data": {
+      "rawFetched": 29,
+      "afterSourceFilter": 29,
+      "excludedByOverrides": 0,
+      "droppedOutOfIdfOrInvalid": 0,
+      "normalizedCount": 29,
+      "fetchedAt": "2026-12-30T11:36:27Z"
+    },
+    "refer": {
+      "rawFetched": 329,
+      "afterSourceFilter": 309,
+      "excludedByOverrides": 0,
+      "droppedOutOfIdfOrInvalid": 0,
+      "normalizedCount": 309,
+      "fetchedAt": "2026-12-30T11:36:27Z"
+    },
+    "ademe": {
+      "rawFetched": 1166,
+      "afterSourceFilter": 1013,
+      "excludedByOverrides": 0,
+      "droppedOutOfIdfOrInvalid": 1,
+      "normalizedCount": 1012,
+      "fetchedAt": "2026-12-30T11:36:28Z"
+    }
+  },
+  "normalizationDropped": {
+    "osm": 0,
+    "paris_open_data": 0,
+    "refer": 0,
+    "ademe": 1
+  },
+  "deduplication": {
+    "inputNormalizedRecords": 2114,
+    "outputDeduplicatedShops": 1672,
+    "mergedDuplicatesCount": 442,
+    "stageMatches": {
+      "siret": 56,
+      "contributor_id": 1,
+      "name_address": 70,
+      "geo_proximity": 315
+    },
+    "skippedDistantSiretCount": 124,
+    "skippedDistantSiretSample": [
+      {
+        "siret": "50882247500028",
+        "a": "osm:node/2617901302",
+        "b": "ademe:GipqozYep3DZksMhSboeFk",
+        "distanceMeters": 2169.4
+      },
+      {
+        "siret": "50882247500028",
+        "a": "osm:node/2617901302",
+        "b": "ademe:KMBe99Dk2CcsbYmXhCNxir",
+        "distanceMeters": 2104.6
+      },
+      {
+        "siret": "44066204700032",
+        "a": "osm:node/3450346532",
+        "b": "osm:node/4475187791",
+        "distanceMeters": 31523.9
+      },
+      {
+        "siret": "44066204700032",
+        "a": "osm:node/3450346532",
+        "b": "osm:node/4760691715",
+        "distanceMeters": 9448.9
+      },
+      {
+        "siret": "44066204700032",
+        "a": "osm:node/3450346532",
+        "b": "osm:node/5754354122",
+        "distanceMeters": 11097.2
+      },
+      {
+        "siret": "44066204700032",
+        "a": "osm:node/3450346532",
+        "b": "osm:node/7239587921",
+        "distanceMeters": 5772.0
+      },
+      {
+        "siret": "44066204700032",
+        "a": "osm:node/3450346532",
+        "b": "osm:node/10692771946",
+        "distanceMeters": 13247.7
+      },
+      {
+        "siret": "44066204700032",
+        "a": "osm:node/3450346532",
+        "b": "ademe:YNVaREht87JqfCh6cEVPyr",
+        "distanceMeters": 31509.9
+      },
+      {
+        "siret": "44066204700032",
+        "a": "osm:node/3450346532",
+        "b": "ademe:XMJvb634xZGG2PEsuub5Ji",
+        "distanceMeters": 13249.6
+      },
+      {
+        "siret": "51227430900024",
+        "a": "osm:node/3671606998",
+        "b": "ademe:g5XREBNHon7tWisbAgUyMv",
+        "distanceMeters": 1213.7
+      }
+    ],
+    "shopsWithConflicts": 218,
+    "conflictFieldCounts": {
+      "openingHours": 84,
+      "website": 97,
+      "shopType": 92,
+      "phone": 19,
+      "coordinates": 74,
+      "instagramUrl": 1
+    }
+  },
+  "overrides": {
+    "excludedPostDedup": 0,
+    "overriddenShops": 0,
+    "addedManualShops": 0
+  },
+  "distributions": {
+    "byDepartment": {
+      "75": 851,
+      "77": 120,
+      "78": 150,
+      "91": 90,
+      "92": 118,
+      "93": 140,
+      "94": 128,
+      "95": 75
+    },
+    "byCategory": {
+      "antiques_vintage": 831,
+      "books_media": 344,
+      "clothing": 970,
+      "electronics": 354,
+      "furniture": 418,
+      "general": 91,
+      "home_decor": 495,
+      "sports_outdoor": 327,
+      "toys_children": 366
+    },
+    "byShopType": {
+      "charity_shop": 209,
+      "depot_vente": 116,
+      "emmaus": 96,
+      "friperie": 166,
+      "general_second_hand": 413,
+      "recyclerie": 162,
+      "ressourcerie": 127,
+      "vintage_shop": 383
+    },
+    "byConfidence": {
+      "high": 376,
+      "low": 407,
+      "medium": 889
+    },
+    "dataSourceRefsCount": {
+      "ademe": 1012,
+      "osm": 764,
+      "paris_open_data": 29,
+      "refer": 309
+    }
+  },
+  "completeness": {
+    "withAddress": 1265,
+    "withOpeningHours": 681,
+    "withPhone": 619,
+    "withWebsite": 788,
+    "withInstagramUrl": 60,
+    "withImages": 3
+  },
+  "conflictsSummary": {
+    "shopsWithConflicts": 218,
+    "conflictFieldCounts": {
+      "openingHours": 84,
+      "website": 97,
+      "shopType": 92,
+      "phone": 19,
+      "coordinates": 74,
+      "instagramUrl": 1
+    },
+    "sampleConflicts": [
+      {
+        "id": "idf-75-acid-violette-5945e1",
+        "name": "Acid Violette",
+        "department": "75",
+        "conflicts": [
+          {
+            "field": "openingHours",
+            "selected": "Mo-Fr 12:30-19:30; Sa 11:30-19:30; Su 12:30-18:00",
+            "values": [
+              {
+                "source": "osm",
+                "value": "Mo-Fr 12:30-19:30; Sa 11:30-19:30; Su 12:30-18:00"
+              },
+              {
+                "source": "ademe",
+                "value": "mardi: de: 11h30 à: 19h30, mercredi: de: 11h30 à: 19h30, jeudi: de: 11h30 à: 19h30, vendredi: de: 11h30 à: 19h30, samedi: de: 11h30 à: 19h30, dimanche: de: 14h30 à: 18h30"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "idf-75-activ-18-296b2c",
+        "name": "Activ'18",
+        "department": "75",
+        "conflicts": [
+          {
+            "field": "website",
+            "selected": "https://activ18.fr/?page_id=57",
+            "values": [
+              {
+                "source": "refer",
+                "value": "https://activ18.fr/?page_id=57"
+              },
+              {
+                "source": "ademe",
+                "value": "https://www.facebook.com/p/Activ18-100093334410938/"
+              }
+            ]
+          },
+          {
+            "field": "shopType",
+            "selected": "recyclerie",
+            "values": [
+              {
+                "source": "paris_open_data",
+                "value": "recyclerie"
+              },
+              {
+                "source": "refer",
+                "value": "friperie"
+              },
+              {
+                "source": "ademe",
+                "value": "recyclerie"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "idf-75-atelier-velorution-bastille-a2621a",
+        "name": "Atelier-vélorution Bastille",
+        "department": "75",
+        "conflicts": [
+          {
+            "field": "website",
+            "selected": "https://velorution.org",
+            "values": [
+              {
+                "source": "refer",
+                "value": "https://velorution.org"
+              },
+              {
+                "source": "ademe",
+                "value": "https://velorution.org/"
+              },
+              {
+                "source": "ademe",
+                "value": "https://velorution.org/paris/atelier/bastille/"
+              }
+            ]
+          },
+          {
+            "field": "shopType",
+            "selected": "charity_shop",
+            "values": [
+              {
+                "source": "refer",
+                "value": "charity_shop"
+              },
+              {
+                "source": "ademe",
+                "value": "recyclerie"
+              },
+              {
+                "source": "ademe",
+                "value": "recyclerie"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "idf-75-la-ressourcerie-d-apprentis-c40385",
+        "name": "La ressourcerie d'Apprentis d'Auteuil",
+        "department": "75",
+        "conflicts": [
+          {
+            "field": "website",
+            "selected": "https://ressourcerie.apprentis-auteuil.org/",
+            "values": [
+              {
+                "source": "paris_open_data",
+                "value": "https://ressourcerie.apprentis-auteuil.org/"
+              },
+              {
+                "source": "refer",
+                "value": "https://www.apprentis-auteuil.org/services-ouverts-au-public.html#c2995"
+              },
+              {
+                "source": "osm",
+                "value": "https://www.apprentis-auteuil.org/services-ouverts-au-public.html#c2995"
+              }
+            ]
+          },
+          {
+            "field": "openingHours",
+            "selected": "Lundi : 14h-18h30 ; Mardi au vendredi : 10h-13h puis 14h-18h30 ; Samedi : 10h-13h puis 14h-18h",
+            "values": [
+              {
+                "source": "paris_open_data",
+                "value": "Lundi : 14h-18h30 ; Mardi au vendredi : 10h-13h puis 14h-18h30 ; Samedi : 10h-13h puis 14h-18h"
+              },
+              {
+                "source": "osm",
+                "value": "Mo 14:00-13:00,14:00-18:30; Tu-Fr 10:00-13:00,14:00-18:30; Sa 10:00-13:00,14:00-18:00"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "idf-75-aux-comptoirs-du-chineur-1418af",
+        "name": "Aux Comptoirs du Chineur",
+        "department": "75",
+        "conflicts": [
+          {
+            "field": "phone",
+            "selected": "+33 1 42 72 47 39",
+            "values": [
+              {
+                "source": "osm",
+                "value": "+33 1 42 72 47 39"
+              },
+              {
+                "source": "ademe",
+                "value": "+33 9 50 56 19 14"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "idf-75-bhumi-friperie-70d30b",
+        "name": "BHUMI friperie",
+        "department": "75",
+        "conflicts": [
+          {
+            "field": "openingHours",
+            "selected": "Mo-Su 10:00-20:00",
+            "values": [
+              {
+                "source": "osm",
+                "value": "Mo-Su 10:00-20:00"
+              },
+              {
+                "source": "ademe",
+                "value": "lundi: de: 10h00 à: 20h00, mardi: de: 10h00 à: 20h00, mercredi: de: 10h00 à: 20h00, jeudi: de: 10h00 à: 20h00, vendredi: de: 10h00 à: 20h00, samedi: de: 10h00 à: 20h00, dimanche: de: 10h00 à: 20h00"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "idf-75-bis-boutique-solidaire-clich-d5f8cd",
+        "name": "Bis Boutique solidaire - Clichy",
+        "department": "75",
+        "conflicts": [
+          {
+            "field": "shopType",
+            "selected": "friperie",
+            "values": [
+              {
+                "source": "refer",
+                "value": "friperie"
+              },
+              {
+                "source": "ademe",
+                "value": "charity_shop"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "idf-75-bis-boutique-solidaire-denfe-6bfc86",
+        "name": "Bis Boutique solidaire - Denfert",
+        "department": "75",
+        "conflicts": [
+          {
+            "field": "shopType",
+            "selected": "friperie",
+            "values": [
+              {
+                "source": "refer",
+                "value": "friperie"
+              },
+              {
+                "source": "ademe",
+                "value": "charity_shop"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "idf-75-bis-boutique-solidaire-st-ch-957d47",
+        "name": "Bis Boutique solidaire - St Charles",
+        "department": "75",
+        "conflicts": [
+          {
+            "field": "shopType",
+            "selected": "friperie",
+            "values": [
+              {
+                "source": "refer",
+                "value": "friperie"
+              },
+              {
+                "source": "ademe",
+                "value": "charity_shop"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "idf-75-bis-boutique-solidaire-templ-39a232",
+        "name": "Bis Boutique solidaire - Temple",
+        "department": "75",
+        "conflicts": [
+          {
+            "field": "website",
+            "selected": "https://www.bisboutiquesolidaire.fr/home/",
+            "values": [
+              {
+                "source": "refer",
+                "value": "https://www.bisboutiquesolidaire.fr/home/"
+              },
+              {
+                "source": "ademe",
+                "value": "https://www.bisboutiquesolidaire.fr/"
+              }
+            ]
+          },
+          {
+            "field": "shopType",
+            "selected": "friperie",
+            "values": [
+              {
+                "source": "refer",
+                "value": "friperie"
+              },
+              {
+                "source": "ademe",
+                "value": "charity_shop"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "idf-75-val-m-vintage-chez-bloc-de-l-707c73",
+        "name": "Val M Vintage chez Bloc de L’Est",
+        "department": "75",
+        "conflicts": [
+          {
+            "field": "openingHours",
+            "selected": "mardi: de: 11h00 à: 19h00, mercredi: de: 11h00 à: 19h00, jeudi: de: 11h00 à: 19h00, vendredi: de: 11h00 à: 19h00, samedi: de: 11h00 à: 19h00, dimanche:",
+            "values": [
+              {
+                "source": "ademe",
+                "value": "mardi: de: 11h00 à: 19h00, mercredi: de: 11h00 à: 19h00, jeudi: de: 11h00 à: 19h00, vendredi: de: 11h00 à: 19h00, samedi: de: 11h00 à: 19h00, dimanche:"
+              },
+              {
+                "source": "ademe",
+                "value": "mardi: de: 11h00 à: 19h00, mercredi: de: 11h00 à: 19h00, jeudi: de: 11h00 à: 19h00, vendredi: de: 11h00 à: 19h00, samedi: de: 11h00 à: 18h00"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "idf-75-bobby-6024fd",
+        "name": "Bobby",
+        "department": "75",
+        "conflicts": [
+          {
+            "field": "openingHours",
+            "selected": "Mo-Sa 11:00-19:30",
+            "values": [
+              {
+                "source": "osm",
+                "value": "Mo-Sa 11:00-19:30"
+              },
+              {
+                "source": "ademe",
+                "value": "lundi: de: 11h00 à: 19h30, mardi: de: 11h00 à: 19h30, mercredi: de: 11h00 à: 19h30, jeudi: de: 11h00 à: 19h30, vendredi: de: 11h00 à: 19h30"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "idf-75-carton-plein-ec8f8c",
+        "name": "Carton Plein",
+        "department": "75",
+        "conflicts": [
+          {
+            "field": "openingHours",
+            "selected": "Collecte/dons : suspendu dans Paris, possible à Nanterre Boutique : du lundi au vendredi : 9h30 à 18h Vente en ligne : https://shop.cartonplein.org",
+            "values": [
+              {
+                "source": "paris_open_data",
+                "value": "Collecte/dons : suspendu dans Paris, possible à Nanterre Boutique : du lundi au vendredi : 9h30 à 18h Vente en ligne : https://shop.cartonplein.org"
+              },
+              {
+                "source": "osm",
+                "value": "Mo-Fr 09:30-18:00"
+              }
+            ]
+          },
+          {
+            "field": "shopType",
+            "selected": "recyclerie",
+            "values": [
+              {
+                "source": "paris_open_data",
+                "value": "recyclerie"
+              },
+              {
+                "source": "refer",
+                "value": "charity_shop"
+              },
+              {
+                "source": "ademe",
+                "value": "recyclerie"
+              }
+            ]
+          },
+          {
+            "field": "coordinates",
+            "maxDeltaMeters": 58.1,
+            "values": [
+              {
+                "source": "paris_open_data",
+                "latitude": 48.89590200016787,
+                "longitude": 2.3531534993254772
+              },
+              {
+                "source": "refer",
+                "latitude": 48.895895,
+                "longitude": 2.353136
+              },
+              {
+                "source": "osm",
+                "latitude": 48.89538,
+                "longitude": 2.35313
+              },
+              {
+                "source": "ademe",
+                "latitude": 48.89589999999998,
+                "longitude": 2.353156
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "idf-75-cash-express-9ce52d",
+        "name": "Cash Express",
+        "department": "75",
+        "conflicts": [
+          {
+            "field": "website",
+            "selected": "https://www.cashexpress.fr/produits-occasions/magasin-paris-13,250.html",
+            "values": [
+              {
+                "source": "osm",
+                "value": "http://www.cashexpress.fr/magasin-paris-13,250.html"
+              },
+              {
+                "source": "ademe",
+                "value": "https://www.cashexpress.fr/produits-occasions/magasin-paris-13,250.html"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "idf-75-cash-express-7c596e",
+        "name": "Cash Express",
+        "department": "75",
+        "conflicts": [
+          {
+            "field": "coordinates",
+            "maxDeltaMeters": 56.8,
+            "values": [
+              {
+                "source": "osm",
+                "latitude": 48.8383568,
+                "longitude": 2.288148
+              },
+              {
+                "source": "osm",
+                "latitude": 48.8381642,
+                "longitude": 2.2874296
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "idf-75-cash-express-5ad8da",
+        "name": "Cash Express",
+        "department": "75",
+        "conflicts": [
+          {
+            "field": "website",
+            "selected": "https://www.cashexpress.fr/produits-occasions/magasin-paris-05,307.html?m",
+            "values": [
+              {
+                "source": "osm",
+                "value": "https://www.cashexpress.fr/produits-occasions/magasin-paris-05,307.html?m"
+              },
+              {
+                "source": "ademe",
+                "value": "https://www.cashexpress.fr/produits-occasions/magasin-paris-05,307.html"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "idf-75-cash-express-c13abd",
+        "name": "Cash Express",
+        "department": "75",
+        "conflicts": [
+          {
+            "field": "website",
+            "selected": "https://www.cashexpress.fr/vente-achat-occasion-cash.html",
+            "values": [
+              {
+                "source": "osm",
+                "value": "https://www.cashexpress.fr/vente-achat-occasion-cash.html"
+              },
+              {
+                "source": "ademe",
+                "value": "https://www.cashexpress.fr/produits-occasions/magasin-paris-11,187.html"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "idf-75-le-chamodix-e31037",
+        "name": "Le Chamôdix",
+        "department": "75",
+        "conflicts": [
+          {
+            "field": "website",
+            "selected": "https://linktr.ee/le.chamodix",
+            "values": [
+              {
+                "source": "paris_open_data",
+                "value": "https://linktr.ee/le.chamodix"
+              },
+              {
+                "source": "osm",
+                "value": "https://linktr.ee/le.chamodix"
+              },
+              {
+                "source": "ademe",
+                "value": "https://www.facebook.com/le.chamodix"
+              }
+            ]
+          },
+          {
+            "field": "openingHours",
+            "selected": "Mercredi & Jeudi : 13h - 19h / Samedi : 11h - 18h",
+            "values": [
+              {
+                "source": "paris_open_data",
+                "value": "Mercredi & Jeudi : 13h - 19h / Samedi : 11h - 18h"
+              },
+              {
+                "source": "osm",
+                "value": "We,Th 13:00-19:00; Sa 11:00-19:00"
+              },
+              {
+                "source": "ademe",
+                "value": "mercredi 13h-19h, jeud 13h-19h, samedi 11h-18h"
+              }
+            ]
+          },
+          {
+            "field": "shopType",
+            "selected": "ressourcerie",
+            "values": [
+              {
+                "source": "paris_open_data",
+                "value": "ressourcerie"
+              },
+              {
+                "source": "refer",
+                "value": "ressourcerie"
+              },
+              {
+                "source": "osm",
+                "value": "friperie"
+              },
+              {
+                "source": "ademe",
+                "value": "recyclerie"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "idf-75-chercheminippes-402bc0",
+        "name": "Chercheminippes",
+        "department": "75",
+        "conflicts": [
+          {
+            "field": "phone",
+            "selected": "+33 1 42 84 37 26",
+            "values": [
+              {
+                "source": "osm",
+                "value": "+33 1 42 84 37 26"
+              },
+              {
+                "source": "osm",
+                "value": "+33 1 42 84 07 70"
+              },
+              {
+                "source": "osm",
+                "value": "+33 1 45 49 21 87"
+              },
+              {
+                "source": "osm",
+                "value": "+33 1 45 44 97 96"
+              },
+              {
+                "source": "osm",
+                "value": "+33 1 42 22 33 89"
+              },
+              {
+                "source": "osm",
+                "value": "+33 1 42 22 53 76"
+              },
+              {
+                "source": "ademe",
+                "value": "+33 1 42 22 53 76"
+              }
+            ]
+          },
+          {
+            "field": "website",
+            "selected": "https://chercheminippes.fr/nos-boutiques/",
+            "values": [
+              {
+                "source": "osm",
+                "value": "http://chercheminippes.fr"
+              },
+              {
+                "source": "osm",
+                "value": "http://chercheminippes.fr"
+              },
+              {
+                "source": "osm",
+                "value": "http://chercheminippes.fr"
+              },
+              {
+                "source": "osm",
+                "value": "http://chercheminippes.fr"
+              },
+              {
+                "source": "osm",
+                "value": "http://chercheminippes.fr"
+              },
+              {
+                "source": "osm",
+                "value": "http://chercheminippes.fr"
+              },
+              {
+                "source": "ademe",
+                "value": "https://chercheminippes.fr/nos-boutiques/"
+              }
+            ]
+          },
+          {
+            "field": "openingHours",
+            "selected": "Mo-Sa 11:00-19:00",
+            "values": [
+              {
+                "source": "osm",
+                "value": "Mo-Sa 11:00-19:00"
+              },
+              {
+                "source": "osm",
+                "value": "Mo-Sa 11:00-19:00"
+              },
+              {
+                "source": "osm",
+                "value": "Mo-Sa 11:00-19:00"
+              },
+              {
+                "source": "osm",
+                "value": "Tu-Sa 10:30-17:00"
+              },
+              {
+                "source": "osm",
+                "value": "Mo-Sa 11:00-19:00"
+              },
+              {
+                "source": "osm",
+                "value": "Mo-Sa 11:00-19:00"
+              },
+              {
+                "source": "ademe",
+                "value": "lundi: de: 11h00 à: 19h00, mardi: de: 11h00 à: 19h00, mercredi: de: 11h00 à: 19h00, jeudi: de: 11h00 à: 19h00, vendredi: de: 11h00 à: 19h00, samedi: de: 11h00 à: 19h00"
+              }
+            ]
+          },
+          {
+            "field": "shopType",
+            "selected": "friperie",
+            "values": [
+              {
+                "source": "osm",
+                "value": "friperie"
+              },
+              {
+                "source": "osm",
+                "value": "friperie"
+              },
+              {
+                "source": "osm",
+                "value": "friperie"
+              },
+              {
+                "source": "ademe",
+                "value": "depot_vente"
+              }
+            ]
+          },
+          {
+            "field": "coordinates",
+            "maxDeltaMeters": 148.9,
+            "values": [
+              {
+                "source": "osm",
+                "latitude": 48.8463415,
+                "longitude": 2.3203206
+              },
+              {
+                "source": "osm",
+                "latitude": 48.846165,
+                "longitude": 2.3204057
+              },
+              {
+                "source": "osm",
+                "latitude": 48.846848,
+                "longitude": 2.3212228
+              },
+              {
+                "source": "osm",
+                "latitude": 48.8469929,
+                "longitude": 2.3214958
+              },
+              {
+                "source": "osm",
+                "latitude": 48.8465901,
+                "longitude": 2.3207368
+              },
+              {
+                "source": "osm",
+                "latitude": 48.8460711,
+                "longitude": 2.3202535
+              },
+              {
+                "source": "ademe",
+                "latitude": 48.8470714,
+                "longitude": 2.3216066
+              },
+              {
+                "source": "ademe",
+                "latitude": 48.8463184,
+                "longitude": 2.3202812
+              },
+              {
+                "source": "ademe",
+                "latitude": 48.8461459,
+                "longitude": 2.3203448
+              },
+              {
+                "source": "ademe",
+                "latitude": 48.8468248,
+                "longitude": 2.3205821
+              },
+              {
+                "source": "ademe",
+                "latitude": 48.847071,
+                "longitude": 2.321607
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "idf-75-chez-ammar-dbe29d",
+        "name": "Chez Ammar",
+        "department": "75",
+        "conflicts": [
+          {
+            "field": "openingHours",
+            "selected": "We-Su 15:00-20:00",
+            "values": [
+              {
+                "source": "osm",
+                "value": "We-Su 15:00-20:00"
+              },
+              {
+                "source": "ademe",
+                "value": "mercredi: de: 15h00 à: 20h00, jeudi: de: 15h00 à: 20h00, vendredi: de: 15h00 à: 20h00, samedi: de: 15h00 à: 20h00, dimanche: de: 15h00 à: 20h00"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "idf-75-chinemachine-95bba8",
+        "name": "Chinemachine",
+        "department": "75",
+        "conflicts": [
+          {
+            "field": "openingHours",
+            "selected": "Mo-Sa 12:00-20:00, Su 13:00-20:00",
+            "values": [
+              {
+                "source": "osm",
+                "value": "Mo-Sa 12:00-20:00, Su 13:00-20:00"
+              },
+              {
+                "source": "ademe",
+                "value": "dimanche: de: 12h00 à: 19h00, lundi: de: 11h00 à: 19h00, mardi: de: 11h00 à: 19h00, mercredi: de: 11h00 à: 19h00, jeudi: de: 11h00 à: 19h00, vendredi: de: 11h00 à: 19h00, samedi: de: 11h00 à: 19h00"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "idf-75-cinq-aout-55e69c",
+        "name": "cinq-août",
+        "department": "75",
+        "conflicts": [
+          {
+            "field": "shopType",
+            "selected": "friperie",
+            "values": [
+              {
+                "source": "osm",
+                "value": "friperie"
+              },
+              {
+                "source": "ademe",
+                "value": "depot_vente"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "idf-75-come-on-eileen-77f8ac",
+        "name": "Come On Eileen",
+        "department": "75",
+        "conflicts": [
+          {
+            "field": "openingHours",
+            "selected": "Mo-Fr 11:00-20:00; Su 14:00-20:00",
+            "values": [
+              {
+                "source": "osm",
+                "value": "Mo-Fr 11:00-20:00; Su 14:00-20:00"
+              },
+              {
+                "source": "ademe",
+                "value": "lundi: de: 09h00 à: 18h00, mardi: de: 09h00 à: 18h00, mercredi: de: 09h00 à: 18h00, jeudi: de: 09h00 à: 18h00, vendredi: de: 09h00 à: 18h00, samedi: de: 09h00 à: 18h00, dimanche: de: 09h00 à: 18h00"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "idf-75-compil-store-c8fac6",
+        "name": "Compil Store",
+        "department": "75",
+        "conflicts": [
+          {
+            "field": "openingHours",
+            "selected": "Tu-Sa 11:00-19:00; Su 12:00-19:00",
+            "values": [
+              {
+                "source": "osm",
+                "value": "Tu-Sa 11:00-19:00; Su 12:00-19:00"
+              },
+              {
+                "source": "ademe",
+                "value": "dimanche: de: 11h00 à: 19h00, mardi: de: 11h00 à: 19h00, mercredi: de: 11h00 à: 19h00, jeudi: de: 11h00 à: 19h00, vendredi: de: 11h00 à: 19h00, samedi: de: 11h00 à: 19h00"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "idf-75-le-comptoir-bedier-749cea",
+        "name": "Le Comptoir Bédier",
+        "department": "75",
+        "conflicts": [
+          {
+            "field": "website",
+            "selected": "https://13avenir.fr/le-comptoir-bedier/",
+            "values": [
+              {
+                "source": "paris_open_data",
+                "value": "https://13avenir.fr/le-comptoir-bedier/"
+              },
+              {
+                "source": "refer",
+                "value": "https://13avenir.fr/le-comptoir-bedier/"
+              },
+              {
+                "source": "osm",
+                "value": "https://13avenir.fr/"
+              },
+              {
+                "source": "ademe",
+                "value": "https://www.facebook.com/13Avenir"
+              }
+            ]
+          },
+          {
+            "field": "openingHours",
+            "selected": "Du mardi au vendredi : 11h00- 18h30 / Un samedi sur deux : 15h - 18h",
+            "values": [
+              {
+                "source": "paris_open_data",
+                "value": "Du mardi au vendredi : 11h00- 18h30 / Un samedi sur deux : 15h - 18h"
+              },
+              {
+                "source": "ademe",
+                "value": "Mardi-Vendredi : 11h-18h30 / Et un samedi sur deux : 15h-18h"
+              }
+            ]
+          },
+          {
+            "field": "shopType",
+            "selected": "recyclerie",
+            "values": [
+              {
+                "source": "paris_open_data",
+                "value": "recyclerie"
+              },
+              {
+                "source": "refer",
+                "value": "charity_shop"
+              },
+              {
+                "source": "osm",
+                "value": "friperie"
+              },
+              {
+                "source": "ademe",
+                "value": "recyclerie"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "idf-75-ding-fring-pyrenees-9f9056",
+        "name": "Ding Fring - Pyrénées",
+        "department": "75",
+        "conflicts": [
+          {
+            "field": "website",
+            "selected": "https://lerelais.org/aussi.php?page=ding_fring",
+            "values": [
+              {
+                "source": "refer",
+                "value": "https://lerelais.org/aussi.php?page=ding_fring"
+              },
+              {
+                "source": "ademe",
+                "value": "https://lerelaislaboutique.com/bienvenue/"
+              }
+            ]
+          },
+          {
+            "field": "openingHours",
+            "selected": "Mo-Sa 10:00-18:50",
+            "values": [
+              {
+                "source": "osm",
+                "value": "Mo-Sa 10:00-18:50"
+              },
+              {
+                "source": "ademe",
+                "value": "10h-19h"
+              }
+            ]
+          },
+          {
+            "field": "shopType",
+            "selected": "charity_shop",
+            "values": [
+              {
+                "source": "refer",
+                "value": "charity_shop"
+              },
+              {
+                "source": "osm",
+                "value": "friperie"
+              },
+              {
+                "source": "ademe",
+                "value": "recyclerie"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "idf-75-dynasty-8a25c1",
+        "name": "Dynasty",
+        "department": "75",
+        "conflicts": [
+          {
+            "field": "shopType",
+            "selected": "friperie",
+            "values": [
+              {
+                "source": "osm",
+                "value": "friperie"
+              },
+              {
+                "source": "ademe",
+                "value": "vintage_shop"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "idf-75-ecodair-ccfeef",
+        "name": "Ecodair",
+        "department": "75",
+        "conflicts": [
+          {
+            "field": "website",
+            "selected": "https://www.ecodair.org/",
+            "values": [
+              {
+                "source": "refer",
+                "value": "https://www.ecodair.org/"
+              },
+              {
+                "source": "osm",
+                "value": "https://www.ordinateur-occasion.com"
+              },
+              {
+                "source": "ademe",
+                "value": "https://www.ecodair.com/nos-boutiques/ecodair-paris"
+              }
+            ]
+          },
+          {
+            "field": "openingHours",
+            "selected": "Mo-Fr 09:00-12:30,13:30-17:00",
+            "values": [
+              {
+                "source": "osm",
+                "value": "Mo-Fr 09:00-12:30,13:30-17:00"
+              },
+              {
+                "source": "ademe",
+                "value": "Boutique : du lundi au vendredi : 9h30-12h30 puis 13h30-17h00"
+              }
+            ]
+          },
+          {
+            "field": "coordinates",
+            "maxDeltaMeters": 31.8,
+            "values": [
+              {
+                "source": "refer",
+                "latitude": 48.895557,
+                "longitude": 2.369134
+              },
+              {
+                "source": "osm",
+                "latitude": 48.8956,
+                "longitude": 2.36938
+              },
+              {
+                "source": "ademe",
+                "latitude": 48.89551948260274,
+                "longitude": 2.369564680407812
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "idf-75-eileen-e0c235",
+        "name": "Eileen",
+        "department": "75",
+        "conflicts": [
+          {
+            "field": "openingHours",
+            "selected": "Mo-Sa 11:00-20:00",
+            "values": [
+              {
+                "source": "osm",
+                "value": "Mo-Sa 11:00-20:00"
+              },
+              {
+                "source": "ademe",
+                "value": "lundi: de: 11h00 à: 20h00, mardi: de: 11h00 à: 20h00, mercredi: de: 11h00 à: 20h00, jeudi: de: 11h00 à: 20h00, vendredi: de: 11h00 à: 20h00, samedi: de: 11h00 à: 20h00, dimanche:"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "idf-75-emile-et-rosa-c66bf6",
+        "name": "Emile et Rosa",
+        "department": "75",
+        "conflicts": [
+          {
+            "field": "website",
+            "selected": "https://emileetrosa.fr/la-couture/",
+            "values": [
+              {
+                "source": "paris_open_data",
+                "value": "https://emileetrosa.fr/la-couture/"
+              },
+              {
+                "source": "refer",
+                "value": "https://emileetrosa.fr/"
+              },
+              {
+                "source": "ademe",
+                "value": "https://emileetrosa.fr/la-couture/"
+              }
+            ]
+          },
+          {
+            "field": "coordinates",
+            "maxDeltaMeters": 392.6,
+            "values": [
+              {
+                "source": "paris_open_data",
+                "latitude": 48.89914123982638,
+                "longitude": 2.378019000931916
+              },
+              {
+                "source": "refer",
+                "latitude": 48.899063,
+                "longitude": 2.377996
+              },
+              {
+                "source": "ademe",
+                "latitude": 48.8989131,
+                "longitude": 2.3726597
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "validationErrors": []
+}

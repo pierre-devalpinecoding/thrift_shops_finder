@@ -1,0 +1,380 @@
+import { useId, useMemo, useRef, useState, type ChangeEvent } from 'react';
+import {
+  Crosshair,
+  Download,
+  Monitor,
+  Moon,
+  Sun,
+  Upload,
+  Wifi,
+  WifiOff,
+} from 'lucide-react';
+import type { GeolocationStatus } from '../../hooks/useGeolocation';
+import type { ThemePreference } from '../../hooks/useTheme';
+import { validateLocalUserStore, type ImportMode } from '../../hooks/useUserShopState';
+import type { ShopCatalogue } from '../../types/shop';
+import { ModalDialog } from '../ModalDialog';
+
+interface SettingsViewProps {
+  catalogue: ShopCatalogue | null;
+  isOnline: boolean;
+  themePreference: ThemePreference;
+  systemPrefersDark: boolean;
+  onChangeTheme: (next: ThemePreference) => void;
+  gpsStatus: GeolocationStatus;
+  gpsError: string | null;
+  onRequestLocation: () => void;
+  userStats: { favoritesCount: number; visitedCount: number; notesCount: number };
+  storageWarning: string | null;
+  onExportData: () => string;
+  onImportData: (jsonText: string, mode: ImportMode) => { ok: boolean; error?: string; count?: number };
+}
+
+const GPS_STATUS_LABEL: Record<GeolocationStatus, string> = {
+  idle: 'Non demandée',
+  prompt: 'En attente d’autorisation',
+  requesting: 'Recherche de position…',
+  granted: 'Active',
+  denied: 'Refusée dans le navigateur',
+  unavailable: 'Indisponible sur cet appareil',
+  error: 'Erreur temporaire de localisation',
+};
+
+export function SettingsView({
+  catalogue,
+  isOnline,
+  themePreference,
+  systemPrefersDark,
+  onChangeTheme,
+  gpsStatus,
+  gpsError,
+  onRequestLocation,
+  userStats,
+  storageWarning,
+  onExportData,
+  onImportData,
+}: SettingsViewProps) {
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const [importFeedback, setImportFeedback] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
+  const [pendingImport, setPendingImport] = useState<{ json: string; count: number } | null>(null);
+  const importTitleId = useId();
+
+  const paternites = useMemo(() => {
+    if (!catalogue) return [];
+    const set = new Set<string>();
+    for (const shop of catalogue.shops) {
+      for (const src of shop.dataSources) {
+        if (src.paternite && src.paternite.trim()) {
+          set.add(src.paternite.trim());
+        }
+      }
+    }
+    return Array.from(set).sort((a, b) => a.localeCompare(b, 'fr'));
+  }, [catalogue]);
+
+  const handleDownloadExport = () => {
+    const json = onExportData();
+    const blob = new Blob([json], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `trouve-mes-boutiques-${new Date().toISOString().slice(0, 10)}.json`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+  };
+
+  const handleFilePicked = async (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file) return;
+
+    try {
+      const text = await file.text();
+      const parsed = JSON.parse(text) as unknown;
+      const validated = validateLocalUserStore(parsed);
+      if (!validated) {
+        setImportFeedback({
+          type: 'err',
+          text: 'Fichier invalide : la structure attendue (version 1) n’est pas respectée.',
+        });
+        return;
+      }
+      setImportFeedback(null);
+      setPendingImport({
+        json: text,
+        count: Object.keys(validated.shops).length,
+      });
+    } catch {
+      setImportFeedback({
+        type: 'err',
+        text: 'Impossible de lire ce fichier JSON.',
+      });
+    }
+  };
+
+  const confirmImport = (mode: ImportMode) => {
+    if (!pendingImport) return;
+    const res = onImportData(pendingImport.json, mode);
+    setPendingImport(null);
+    if (res.ok) {
+      setImportFeedback({
+        type: 'ok',
+        text:
+          mode === 'replace'
+            ? `Import terminé (${res.count ?? 0} fiches remplacées).`
+            : `Import terminé (${res.count ?? 0} fiches fusionnées).`,
+      });
+    } else {
+      setImportFeedback({ type: 'err', text: res.error ?? 'Échec de l’import.' });
+    }
+  };
+
+  return (
+    <div className="scroll-panel">
+      <div className="settings-container">
+        <section>
+          <h2 className="settings-section__title">Apparence</h2>
+          <div className="settings-card">
+            <div className="settings-row" style={{ flexWrap: 'wrap' }}>
+              <div>
+                <div className="settings-row__label">Thème de l&apos;interface</div>
+                <div className="settings-row__value">
+                  Suit le système par défaut ({systemPrefersDark ? 'Sombre' : 'Clair'} actuellement).
+                </div>
+              </div>
+
+              <div className="theme-pills" role="radiogroup" aria-label="Thème de l'interface">
+                <button
+                  type="button"
+                  role="radio"
+                  aria-checked={themePreference === 'system'}
+                  className={`theme-pill ${themePreference === 'system' ? 'theme-pill--active' : ''}`}
+                  onClick={() => onChangeTheme('system')}
+                >
+                  <Monitor size={14} aria-hidden="true" />
+                  <span>Système ({systemPrefersDark ? 'Sombre' : 'Clair'})</span>
+                </button>
+
+                <button
+                  type="button"
+                  role="radio"
+                  aria-checked={themePreference === 'light'}
+                  className={`theme-pill ${themePreference === 'light' ? 'theme-pill--active' : ''}`}
+                  onClick={() => onChangeTheme('light')}
+                >
+                  <Sun size={14} aria-hidden="true" />
+                  <span>Clair</span>
+                </button>
+
+                <button
+                  type="button"
+                  role="radio"
+                  aria-checked={themePreference === 'dark'}
+                  className={`theme-pill ${themePreference === 'dark' ? 'theme-pill--active' : ''}`}
+                  onClick={() => onChangeTheme('dark')}
+                >
+                  <Moon size={14} aria-hidden="true" />
+                  <span>Sombre</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section>
+          <h2 className="settings-section__title">Localisation GPS</h2>
+          <div className="settings-card">
+            <div className="settings-row" style={{ flexWrap: 'wrap' }}>
+              <div>
+                <div className="settings-row__label">Statut : {GPS_STATUS_LABEL[gpsStatus]}</div>
+                <div className="settings-row__value">
+                  {gpsError ??
+                    'Utilisée uniquement sur votre appareil pour calculer les distances. Aucune donnée envoyée.'}
+                </div>
+              </div>
+
+              <button type="button" className="btn-secondary" onClick={onRequestLocation}>
+                <Crosshair size={15} aria-hidden="true" />
+                <span>{gpsStatus === 'granted' ? 'Actualiser GPS' : 'Activer la localisation'}</span>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <section>
+          <h2 className="settings-section__title">Catalogue &amp; Connectivité</h2>
+          <div className="settings-card">
+            <div className="settings-row">
+              <div>
+                <div className="settings-row__label">État du réseau</div>
+                <div className="settings-row__value">
+                  {isOnline
+                    ? 'En ligne — tuiles de carte et liens externes disponibles.'
+                    : 'Hors ligne — catalogue consultable en local uniquement.'}
+                </div>
+              </div>
+              <span className={`status-badge ${isOnline ? 'status-badge--open' : 'status-badge--unknown'}`}>
+                {isOnline ? <Wifi size={12} aria-hidden="true" /> : <WifiOff size={12} aria-hidden="true" />}
+                <span>{isOnline ? 'En ligne' : 'Hors ligne'}</span>
+              </span>
+            </div>
+
+            <div className="settings-row">
+              <div>
+                <div className="settings-row__label">Version du catalogue</div>
+                <div className="settings-row__value">
+                  {catalogue?.catalogueVersion ?? 'Chargement…'} · Généré le{' '}
+                  {catalogue ? catalogue.generatedAt.slice(0, 10) : '—'}
+                </div>
+              </div>
+              <span className="eyebrow-tag">{catalogue?.totalShops ?? 0} boutiques</span>
+            </div>
+          </div>
+        </section>
+
+        <section>
+          <h2 className="settings-section__title">Données locales (Favoris, Visités, Notes)</h2>
+          <div className="settings-card">
+            <div className="settings-row">
+              <div>
+                <div className="settings-row__label">Enregistrées sur cet appareil</div>
+                <div className="settings-row__value">
+                  {userStats.favoritesCount} favoris · {userStats.visitedCount} visitées · {userStats.notesCount} notes
+                </div>
+                {storageWarning && (
+                  <div style={{ fontSize: 11, color: 'var(--color-closed-text)', marginTop: 4 }}>
+                    {storageWarning}
+                  </div>
+                )}
+              </div>
+            </div>
+
+            <div className="settings-row" style={{ flexWrap: 'wrap' }}>
+              <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                <button type="button" className="btn-secondary" onClick={handleDownloadExport}>
+                  <Download size={15} aria-hidden="true" />
+                  <span>Exporter JSON</span>
+                </button>
+
+                <button
+                  type="button"
+                  className="btn-secondary"
+                  onClick={() => fileInputRef.current?.click()}
+                >
+                  <Upload size={15} aria-hidden="true" />
+                  <span>Importer JSON</span>
+                </button>
+
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept="application/json,.json"
+                  className="visually-hidden"
+                  onChange={handleFilePicked}
+                  aria-label="Choisir un fichier JSON de sauvegarde à importer"
+                />
+              </div>
+
+              {importFeedback && (
+                <div
+                  role="status"
+                  style={{
+                    fontSize: 12,
+                    color:
+                      importFeedback.type === 'ok'
+                        ? 'var(--color-open-text)'
+                        : 'var(--color-closed-text)',
+                  }}
+                >
+                  {importFeedback.text}
+                </div>
+              )}
+            </div>
+          </div>
+        </section>
+
+        <section>
+          <h2 className="settings-section__title">Sources &amp; Licences</h2>
+          <div className="settings-card">
+            <div className="settings-row" style={{ display: 'block' }}>
+              <div className="settings-row__label" style={{ marginBottom: 6 }}>
+                Jeux de données ouverts utilisés
+              </div>
+              <ul style={{ margin: 0, paddingLeft: 18, fontSize: 12, color: 'var(--color-muted)', lineHeight: 1.6 }}>
+                <li>
+                  <strong>OpenStreetMap</strong> — © OpenStreetMap contributors (ODbL 1.0) · Fond de carte OSM France
+                </li>
+                <li>
+                  <strong>REFER</strong> — Réseau francilien du réemploi (ODbL 1.0)
+                </li>
+                <li>
+                  <strong>Ville de Paris — DAE</strong> — Recycleries et ressourceries (Licence Ouverte v2.0)
+                </li>
+                <li>
+                  <strong>ADEME</strong> — Que faire de mes objets et déchets (Licence Ouverte v2.0)
+                </li>
+              </ul>
+
+              {catalogue && catalogue.sources.length > 0 && (
+                <div style={{ marginTop: 10, fontSize: 11, color: 'var(--color-muted)' }}>
+                  Détail du build :{' '}
+                  {catalogue.sources
+                    .map((s) => `${s.name} (${s.recordCount})`)
+                    .join(' · ')}
+                </div>
+              )}
+
+              {paternites.length > 0 && (
+                <div style={{ marginTop: 12 }}>
+                  <div className="settings-row__label" style={{ fontSize: 12, marginBottom: 4 }}>
+                    Mentions de paternité (ADEME / contributeurs)
+                  </div>
+                  <p style={{ margin: 0, fontSize: 11, color: 'var(--color-muted)', lineHeight: 1.5 }}>
+                    {paternites.join(' · ')}
+                  </p>
+                </div>
+              )}
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <ModalDialog
+        open={Boolean(pendingImport)}
+        onClose={() => setPendingImport(null)}
+        ariaLabelledBy={importTitleId}
+      >
+        <div style={{ padding: 20, display: 'flex', flexDirection: 'column', gap: 14 }}>
+          <h2 id={importTitleId} style={{ fontFamily: 'var(--font-display)', fontSize: 22, margin: 0 }}>
+            Importer {pendingImport?.count ?? 0} fiches ?
+          </h2>
+          <p style={{ margin: 0, fontSize: 13, color: 'var(--color-muted)' }}>
+            Choisissez comment appliquer le fichier importé par rapport à vos favoris, visites et notes actuels :
+          </p>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+            <button type="button" className="btn-primary" onClick={() => confirmImport('merge')}>
+              Fusionner avec mes données actuelles
+            </button>
+            <button
+              type="button"
+              className="btn-accent"
+              onClick={() => confirmImport('replace')}
+            >
+              Remplacer toutes mes données locales
+            </button>
+            <button
+              type="button"
+              className="btn-secondary"
+              style={{ minHeight: 44 }}
+              onClick={() => setPendingImport(null)}
+            >
+              Annuler
+            </button>
+          </div>
+        </div>
+      </ModalDialog>
+    </div>
+  );
+}

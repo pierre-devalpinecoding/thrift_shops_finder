@@ -1,0 +1,26 @@
+# Manual exclusions, field overrides, and curated shops for TROUVÉ IDF.
+#
+# 1) exclude_ids: list of "<source>:<sourceId>" (pre-dedup) or final shop "id" (post-dedup)
+#    Example:
+#      - "ademe:866o9N89ANMqBTLZ4nQZC5"
+#      - "idf-75-example-shop-a1b2c3"
+exclude_ids:
+  # Object lending library (excluded in REFER as "Prêt d'objets & services", tagged shop in OSM)
+  - "osm:node/13108704404"
+
+# 2) overrides: match by {source, source_id}, {id}, or {name_contains}
+#    Example:
+#      - match:
+#          source: osm
+#          source_id: "node/123456"
+#        set:
+#          instagramUrl: "https://www.instagram.com/example/"
+#          images:
+#            - url: "images/shops/example-exterior.jpg"
+#              source: "curated_local"
+#              imageType: "exterior"
+#              publishedAt: "2026-12-01"
+overrides: []
+
+# 3) manual_shops: fully curated shop entries conforming to Shop schema
+manual_shops: []

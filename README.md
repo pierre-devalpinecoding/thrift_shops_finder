@@ -1,0 +1,68 @@
+# TROUVÉ — Seconde main Paris & Île-de-France
+
+A mobile-first, online-first static Progressive Web App (PWA) for discovering second-hand shops (friperies, ressourceries, recycleries, Emmaüs, dépôts-ventes, boutiques vintage et solidaires) across all 8 departments of Île-de-France (`75, 77, 78, 91, 92, 93, 94, 95`).
+
+Zero backend, zero database, zero API keys — static React/Vite frontend + reproducible local Python catalogue pipeline, deployed on GitHub Pages.
+
+## Quick Start (Frontend)
+
+```bash
+npm install
+npm run dev
+```
+
+Build for GitHub Pages (under `/thrift_shops_finder/`):
+
+```bash
+VITE_BASE_PATH=/thrift_shops_finder/ npm run build
+VITE_BASE_PATH=/thrift_shops_finder/ npm run preview
+```
+
+Run checks & unit tests:
+
+```bash
+npm run typecheck
+npm test
+```
+
+## Refresh the Shop Catalogue (Python Pipeline)
+
+The static catalogue at `public/data/shops.json` is built locally from four open-data sources (OpenStreetMap Overpass API, Paris Open Data, REFER Gogocarto API, and ADEME Data Fair API):
+
+```bash
+# First time: create virtual environment & install pipeline deps
+uv venv .venv
+uv pip install --python .venv/bin/python -e ./data_pipeline
+
+# Build using cached raw snapshots (fast) or fetch fresh live data (--refresh)
+.venv/bin/python -m data_pipeline.build
+.venv/bin/python -m data_pipeline.build --refresh
+
+# Run pipeline unit tests
+.venv/bin/pytest data_pipeline/tests/test_pipeline.py
+```
+
+Outputs:
+- `public/data/shops.json` — Versioned static catalogue served to the browser
+- `data_pipeline/reports/validation-report.json` — Source counts, deduplication summary, and preserved field conflicts
+
+To manually correct fields, add curated local images/Instagram links, or exclude false positives without modifying extraction code, edit `data_pipeline/overrides/shops_overrides.yaml` and re-run `.venv/bin/python -m data_pipeline.build`.
+
+## GitHub Pages Deployment
+
+1. Create a GitHub repository named `thrift_shops_finder` and push `main`:
+   ```bash
+   git add .
+   git commit -m "Initial TROUVÉ PWA & IDF second-hand catalogue"
+   git remote add origin https://github.com/<your-username>/thrift_shops_finder.git
+   git push -u origin main
+   ```
+2. In GitHub repository **Settings → Pages → Build and deployment**, set **Source** to **GitHub Actions**.
+3. `.github/workflows/deploy.yml` automatically typechecks, tests, builds with `VITE_BASE_PATH=/thrift_shops_finder/`, and publishes to `https://<your-username>.github.io/thrift_shops_finder/`.
+
+## Data Sources & Attribution
+
+- **OpenStreetMap** — ODbL 1.0 (`© OpenStreetMap contributors`, map tiles by OSM France)
+- **REFER (Réseau francilien du réemploi)** — ODbL 1.0
+- **Ville de Paris Open Data (DAE)** — Licence Ouverte / Open Licence v2.0
+- **ADEME — Que faire de mes objets et déchets** — Licence Ouverte / Open Licence v2.0 (per-record `paternite` preserved)

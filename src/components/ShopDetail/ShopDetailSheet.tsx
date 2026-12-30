@@ -1,0 +1,325 @@
+import { useId, useState } from 'react';
+import {
+  CheckCircle2,
+  Clock,
+  ExternalLink,
+  Globe,
+  Heart,
+  Instagram,
+  MapPin,
+  Navigation,
+  Phone,
+  X,
+} from 'lucide-react';
+import {
+  CATEGORY_MAP,
+  IDF_DEPARTMENTS,
+  SHOP_TYPE_MAP,
+  type UserShopState,
+} from '../../types/shop';
+import { formatDistance } from '../../utils/distance';
+import type { ShopWithMeta } from '../../utils/filterShops';
+import { getOpenStatusLabel } from '../../utils/openingHours';
+import { buildAppleMapsUrl, buildGoogleMapsUrl, formatTelHref } from '../../utils/urls';
+import { CategoryIcon } from '../CategoryIcon';
+import { ModalDialog } from '../ModalDialog';
+import { PhotoGalleryDialog } from './PhotoGalleryDialog';
+import { ShopMedia } from './ShopImage';
+
+interface ShopDetailProps {
+  item: ShopWithMeta;
+  userState?: UserShopState;
+  onToggleFavorite: (shopId: string) => void;
+  onToggleVisited: (shopId: string) => void;
+  onNoteChange: (shopId: string, note: string) => void;
+  onClose?: () => void;
+}
+
+const SOURCE_DISPLAY: Record<string, string> = {
+  osm: 'OpenStreetMap (ODbL)',
+  paris_open_data: 'Ville de Paris (Licence Ouverte 2.0)',
+  refer: 'REFER (ODbL)',
+  ademe: 'ADEME (Licence Ouverte 2.0)',
+  manual_override: 'Vérification éditoriale',
+};
+
+export function ShopDetailContent({
+  item,
+  userState,
+  onToggleFavorite,
+  onToggleVisited,
+  onNoteChange,
+  onClose,
+}: ShopDetailProps) {
+  const [galleryOpen, setGalleryOpen] = useState(false);
+  const noteInputId = useId();
+  const titleId = useId();
+
+  const { shop, distanceMeters, openStatus } = item;
+  const primaryCategory = shop.categories[0] ?? 'general';
+  const shopTypeLabel = SHOP_TYPE_MAP[shop.shopType]?.label ?? shop.shopType;
+  const distanceLabel = formatDistance(distanceMeters);
+  const isFav = Boolean(userState?.isFavorite);
+  const isVisited = Boolean(userState?.isVisited);
+  const deptName = IDF_DEPARTMENTS[shop.department] ?? shop.department;
+
+  const fullAddress = [
+    shop.address,
+    [shop.postalCode, shop.city].filter(Boolean).join(' '),
+  ]
+    .filter(Boolean)
+    .join(', ');
+
+  const hasImages = shop.images.length > 0;
+
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', height: '100%', minHeight: 0 }}>
+      <div className="shop-detail-sheet__handle-bar">
+        <span className="eyebrow-tag">{shopTypeLabel} · {deptName} ({shop.department})</span>
+        {onClose && (
+          <button
+            type="button"
+            className="icon-btn"
+            style={{ width: 44, height: 44, border: 'none', background: 'transparent' }}
+            onClick={onClose}
+            aria-label="Fermer la fiche boutique"
+          >
+            <X size={20} aria-hidden="true" />
+          </button>
+        )}
+      </div>
+
+      <div className="shop-detail-scroll">
+        <div className="shop-detail__hero">
+          {hasImages ? (
+            <button
+              type="button"
+              className="shop-detail__hero-btn"
+              onClick={() => setGalleryOpen(true)}
+              aria-label={`Agrandir les photos de ${shop.name}`}
+            >
+              <ShopMedia
+                image={shop.images[0]}
+                primaryCategory={primaryCategory}
+                shopName={shop.name}
+                showProvenance
+              />
+            </button>
+          ) : (
+            <ShopMedia
+              image={null}
+              primaryCategory={primaryCategory}
+              shopName={shop.name}
+            />
+          )}
+        </div>
+
+        <h2 id={titleId} className="shop-detail__title">
+          {shop.name}
+        </h2>
+
+        <div className="shop-detail__row">
+          <span className={`status-badge status-badge--${openStatus}`}>
+            <Clock size={12} aria-hidden="true" />
+            <span>{getOpenStatusLabel(openStatus)}</span>
+          </span>
+          {distanceLabel && (
+            <span className="eyebrow-tag" style={{ color: 'var(--color-ink)' }}>
+              À {distanceLabel}
+            </span>
+          )}
+          {isVisited && userState?.visitedAt && (
+            <span className="status-badge status-badge--open">
+              <CheckCircle2 size={12} aria-hidden="true" />
+              <span>Visité le {userState.visitedAt}</span>
+            </span>
+          )}
+        </div>
+
+        <div className="shop-detail__tags" aria-label="Catégories de produits">
+          {shop.categories.map((catId) => {
+            const meta = CATEGORY_MAP[catId] ?? CATEGORY_MAP.general;
+            return (
+              <span key={catId} className="category-tag">
+                <span
+                  className="category-tag__dot"
+                  style={{ backgroundColor: meta.color }}
+                  aria-hidden="true"
+                />
+                <CategoryIcon category={catId} size={13} />
+                <span>{meta.label}</span>
+              </span>
+            );
+          })}
+        </div>
+
+        {shop.description && <p className="shop-detail__desc">{shop.description}</p>}
+
+        <div className="shop-detail__cta-row">
+          <a
+            href={buildGoogleMapsUrl(shop)}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="btn-accent shop-detail__cta-main"
+          >
+            <Navigation size={17} aria-hidden="true" />
+            <span>Itinéraire</span>
+          </a>
+
+          <button
+            type="button"
+            className={`icon-btn ${isFav ? 'icon-btn--active' : ''}`}
+            onClick={() => onToggleFavorite(shop.id)}
+            aria-pressed={isFav}
+            aria-label={isFav ? 'Retirer des favoris' : 'Enregistrer en favori'}
+          >
+            <Heart size={19} fill={isFav ? 'currentColor' : 'none'} aria-hidden="true" />
+          </button>
+
+          <button
+            type="button"
+            className={`icon-btn ${isVisited ? 'icon-btn--active' : ''}`}
+            onClick={() => onToggleVisited(shop.id)}
+            aria-pressed={isVisited}
+            aria-label={isVisited ? 'Marquer comme non visité' : 'Marquer comme visité'}
+          >
+            <CheckCircle2 size={19} aria-hidden="true" />
+          </button>
+        </div>
+
+        <div className="shop-detail__cta-row" style={{ marginBottom: 16 }}>
+          <a
+            href={buildAppleMapsUrl(shop)}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="btn-secondary"
+          >
+            <ExternalLink size={14} aria-hidden="true" />
+            <span>Plans Apple</span>
+          </a>
+
+          {shop.website && (
+            <a
+              href={shop.website}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn-secondary"
+            >
+              <Globe size={14} aria-hidden="true" />
+              <span>Site web</span>
+            </a>
+          )}
+
+          {shop.instagramUrl && (
+            <a
+              href={shop.instagramUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn-secondary"
+            >
+              <Instagram size={14} aria-hidden="true" />
+              <span>Instagram</span>
+            </a>
+          )}
+        </div>
+
+        <div className="shop-detail__meta-card">
+          <div className="shop-detail__meta-item">
+            <MapPin size={16} className="shop-detail__meta-icon" aria-hidden="true" />
+            <div>
+              <div className="shop-detail__meta-label">Adresse</div>
+              <div>{fullAddress || 'Non renseigné'}</div>
+              <div style={{ fontSize: 12, color: 'var(--color-muted)' }}>
+                {deptName} ({shop.department})
+              </div>
+            </div>
+          </div>
+
+          <div className="shop-detail__meta-item">
+            <Clock size={16} className="shop-detail__meta-icon" aria-hidden="true" />
+            <div>
+              <div className="shop-detail__meta-label">Horaires d&apos;ouverture</div>
+              <div>{shop.openingHours ?? 'Non renseigné'}</div>
+            </div>
+          </div>
+
+          <div className="shop-detail__meta-item">
+            <Phone size={16} className="shop-detail__meta-icon" aria-hidden="true" />
+            <div>
+              <div className="shop-detail__meta-label">Téléphone</div>
+              {shop.phone ? (
+                <a href={formatTelHref(shop.phone)} style={{ textDecoration: 'underline' }}>
+                  {shop.phone}
+                </a>
+              ) : (
+                <span>Non renseigné</span>
+              )}
+            </div>
+          </div>
+        </div>
+
+        <div className="shop-detail__note-box">
+          <label htmlFor={noteInputId} className="shop-detail__meta-label">
+            Note personnelle (enregistrée sur cet appareil)
+          </label>
+          <textarea
+            id={noteInputId}
+            className="shop-detail__textarea"
+            value={userState?.note ?? ''}
+            onChange={(e) => onNoteChange(shop.id, e.target.value)}
+            placeholder="Ex. : beaux manteaux au sous-sol, arrivage le jeudi…"
+          />
+        </div>
+
+        <footer className="shop-detail__provenance">
+          <div>
+            <strong>Sources :</strong>{' '}
+            {shop.dataSources
+              .map((src) => {
+                const base = SOURCE_DISPLAY[src.source] ?? src.source;
+                return src.paternite ? `${base} — ${src.paternite}` : base;
+              })
+              .join(' · ')}
+          </div>
+          <div>
+            Dernière mise à jour : {shop.lastUpdated}
+            {shop.lastVerified ? ` · Vérifié : ${shop.lastVerified}` : ''}
+          </div>
+        </footer>
+      </div>
+
+      {hasImages && (
+        <PhotoGalleryDialog
+          open={galleryOpen}
+          onClose={() => setGalleryOpen(false)}
+          shopName={shop.name}
+          images={shop.images}
+        />
+      )}
+    </div>
+  );
+}
+
+interface ShopDetailSheetProps extends ShopDetailProps {
+  open: boolean;
+  onClose: () => void;
+}
+
+export function ShopDetailSheet({
+  open,
+  onClose,
+  ...rest
+}: ShopDetailSheetProps) {
+  return (
+    <ModalDialog
+      open={open}
+      onClose={onClose}
+      variant="sheet"
+      ariaLabel={`Détails de ${rest.item.shop.name}`}
+    >
+      <div style={{ display: 'flex', flexDirection: 'column', maxHeight: '86dvh' }}>
+        <ShopDetailContent {...rest} onClose={onClose} />
+      </div>
+    </ModalDialog>
+  );
+}
