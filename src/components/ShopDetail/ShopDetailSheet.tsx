@@ -1,5 +1,6 @@
-import { useId, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import {
+  Check,
   CheckCircle2,
   Clock,
   ExternalLink,
@@ -9,6 +10,7 @@ import {
   MapPin,
   Navigation,
   Phone,
+  Share2,
   X,
 } from 'lucide-react';
 import {
@@ -20,7 +22,12 @@ import {
 import { formatDistance } from '../../utils/distance';
 import type { ShopWithMeta } from '../../utils/filterShops';
 import { getOpenStatusLabel } from '../../utils/openingHours';
-import { buildAppleMapsUrl, buildGoogleMapsUrl, formatTelHref } from '../../utils/urls';
+import {
+  buildAppleMapsUrl,
+  buildGoogleMapsUrl,
+  buildShopShareUrl,
+  formatTelHref,
+} from '../../utils/urls';
 import { CategoryIcon } from '../CategoryIcon';
 import { ModalDialog } from '../ModalDialog';
 import { PhotoGalleryDialog } from './PhotoGalleryDialog';
@@ -43,6 +50,25 @@ const SOURCE_DISPLAY: Record<string, string> = {
   manual_override: 'Vérification éditoriale',
 };
 
+function legacyCopyText(text: string): boolean {
+  if (typeof document === 'undefined') return false;
+  const previousFocus = document.activeElement as HTMLElement | null;
+  const field = document.createElement('textarea');
+  field.value = text;
+  field.setAttribute('readonly', '');
+  field.style.cssText = 'position:fixed;inset-block-start:0;opacity:0';
+  document.body.append(field);
+  field.select();
+  try {
+    return document.execCommand('copy');
+  } catch {
+    return false;
+  } finally {
+    field.remove();
+    previousFocus?.focus?.({ preventScroll: true });
+  }
+}
+
 export function ShopDetailContent({
   item,
   userState,
@@ -52,10 +78,74 @@ export function ShopDetailContent({
   onClose,
 }: ShopDetailProps) {
   const [galleryOpen, setGalleryOpen] = useState(false);
+  const [shareState, setShareState] = useState<'idle' | 'copied' | 'error'>('idle');
+  const shareTimerRef = useRef<number | null>(null);
   const noteInputId = useId();
   const titleId = useId();
 
   const { shop, distanceMeters, openStatus } = item;
+
+  useEffect(() => {
+    setShareState('idle');
+    if (shareTimerRef.current !== null) {
+      window.clearTimeout(shareTimerRef.current);
+      shareTimerRef.current = null;
+    }
+  }, [shop.id]);
+
+  useEffect(() => {
+    return () => {
+      if (shareTimerRef.current !== null) {
+        window.clearTimeout(shareTimerRef.current);
+      }
+    };
+  }, []);
+
+  const scheduleShareReset = () => {
+    if (shareTimerRef.current !== null) {
+      window.clearTimeout(shareTimerRef.current);
+    }
+    shareTimerRef.current = window.setTimeout(() => {
+      setShareState('idle');
+      shareTimerRef.current = null;
+    }, 2500);
+  };
+
+  const handleShare = async () => {
+    const url = buildShopShareUrl(shop.id);
+    if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
+      try {
+        await navigator.share({
+          title: shop.name,
+          text: `${shop.name} — Seconde main sur TROUVÉ`,
+          url,
+        });
+        return;
+      } catch (err) {
+        if (err instanceof DOMException && err.name === 'AbortError') {
+          return;
+        }
+        // Fall through to clipboard copy if share fails for any other reason
+      }
+    }
+
+    try {
+      if (typeof navigator !== 'undefined' && navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(url);
+      } else if (!legacyCopyText(url)) {
+        throw new Error('Clipboard unavailable');
+      }
+      setShareState('copied');
+      scheduleShareReset();
+    } catch {
+      if (legacyCopyText(url)) {
+        setShareState('copied');
+      } else {
+        setShareState('error');
+      }
+      scheduleShareReset();
+    }
+  };
   const primaryCategory = shop.categories[0] ?? 'general';
   const shopTypeLabel = SHOP_TYPE_MAP[shop.shopType]?.label ?? shop.shopType;
   const distanceLabel = formatDistance(distanceMeters);
@@ -221,6 +311,32 @@ export function ShopDetailContent({
               <span>Instagram</span>
             </a>
           )}
+
+          <button
+            type="button"
+            className={`btn-secondary ${shareState === 'copied' ? 'btn-secondary--copied' : ''}`}
+            onClick={handleShare}
+          >
+            {shareState === 'copied' ? (
+              <Check size={14} aria-hidden="true" />
+            ) : (
+              <Share2 size={14} aria-hidden="true" />
+            )}
+            <span>
+              {shareState === 'copied'
+                ? 'Lien copié'
+                : shareState === 'error'
+                  ? 'Copie impossible'
+                  : 'Partager'}
+            </span>
+          </button>
+          <span className="visually-hidden" role="status">
+            {shareState === 'copied'
+              ? 'Lien de la boutique copié'
+              : shareState === 'error'
+                ? 'Impossible de copier le lien'
+                : ''}
+          </span>
         </div>
 
         <div className="shop-detail__meta-card">

@@ -1,6 +1,6 @@
 {
   "summary": {
-    "totalFinalShops": 1672,
+    "totalFinalShops": 1653,
     "validationErrorsCount": 0,
     "departmentsCovered": [
       "75",
@@ -17,10 +17,10 @@
   "sources": {
     "osm": {
       "rawFetched": 1062,
-      "afterSourceFilter": 765,
+      "afterSourceFilter": 754,
       "excludedByOverrides": 1,
       "droppedOutOfIdfOrInvalid": 0,
-      "normalizedCount": 764,
+      "normalizedCount": 753,
       "fetchedAt": "2026-12-30T11:36:26Z"
     },
     "paris_open_data": {
@@ -41,10 +41,10 @@
     },
     "ademe": {
       "rawFetched": 1166,
-      "afterSourceFilter": 1013,
+      "afterSourceFilter": 1004,
       "excludedByOverrides": 0,
       "droppedOutOfIdfOrInvalid": 1,
-      "normalizedCount": 1012,
+      "normalizedCount": 1003,
       "fetchedAt": "2026-12-30T11:36:28Z"
     }
   },
@@ -55,14 +55,14 @@
     "ademe": 1
   },
   "deduplication": {
-    "inputNormalizedRecords": 2114,
-    "outputDeduplicatedShops": 1672,
-    "mergedDuplicatesCount": 442,
+    "inputNormalizedRecords": 2094,
+    "outputDeduplicatedShops": 1653,
+    "mergedDuplicatesCount": 441,
     "stageMatches": {
       "siret": 56,
       "contributor_id": 1,
       "name_address": 70,
-      "geo_proximity": 315
+      "geo_proximity": 314
     },
     "skippedDistantSiretCount": 124,
     "skippedDistantSiretSample": [
@@ -144,22 +144,22 @@
   },
   "distributions": {
     "byDepartment": {
-      "75": 851,
-      "77": 120,
-      "78": 150,
+      "75": 845,
+      "77": 116,
+      "78": 145,
       "91": 90,
-      "92": 118,
+      "92": 116,
       "93": 140,
-      "94": 128,
+      "94": 126,
       "95": 75
     },
     "byCategory": {
-      "antiques_vintage": 831,
-      "books_media": 344,
+      "antiques_vintage": 826,
+      "books_media": 342,
       "clothing": 970,
-      "electronics": 354,
-      "furniture": 418,
-      "general": 91,
+      "electronics": 346,
+      "furniture": 417,
+      "general": 87,
       "home_decor": 495,
       "sports_outdoor": 327,
       "toys_children": 366
@@ -169,30 +169,72 @@
       "depot_vente": 116,
       "emmaus": 96,
       "friperie": 166,
-      "general_second_hand": 413,
+      "general_second_hand": 399,
       "recyclerie": 162,
       "ressourcerie": 127,
-      "vintage_shop": 383
+      "vintage_shop": 378
     },
     "byConfidence": {
-      "high": 376,
-      "low": 407,
-      "medium": 889
+      "high": 371,
+      "low": 402,
+      "medium": 880
     },
     "dataSourceRefsCount": {
-      "ademe": 1012,
-      "osm": 764,
+      "ademe": 1003,
+      "osm": 753,
       "paris_open_data": 29,
       "refer": 309
     }
   },
   "completeness": {
-    "withAddress": 1265,
-    "withOpeningHours": 681,
-    "withPhone": 619,
-    "withWebsite": 788,
-    "withInstagramUrl": 60,
-    "withImages": 3
+    "withAddress": 1251,
+    "withOpeningHours": 672,
+    "withPhone": 606,
+    "withWebsite": 775,
+    "withWebsitePct": 46.9,
+    "withInstagramUrl": 341,
+    "withInstagramUrlPct": 20.6,
+    "withImages": 279,
+    "withImagesPct": 16.9,
+    "imagesBySource": {
+      "official_website": 277,
+      "osm_tag": 3,
+      "wikimedia_commons": 1
+    },
+    "shopsWithImageBySource": {
+      "official_website": 277,
+      "osm_tag": 3,
+      "wikimedia_commons": 1
+    }
+  },
+  "enrichment": {
+    "totalShops": 1653,
+    "withWebsite": 775,
+    "withWebsitePct": 46.9,
+    "withInstagramUrl": 341,
+    "withInstagramUrlPct": 20.6,
+    "withImages": 279,
+    "withImagesPct": 16.9,
+    "imagesBySource": {
+      "official_website": 277,
+      "osm_tag": 3,
+      "wikimedia_commons": 1
+    },
+    "shopsWithImageBySource": {
+      "official_website": 277,
+      "osm_tag": 3,
+      "wikimedia_commons": 1
+    },
+    "runStats": {
+      "uniqueWebsitesFetchedOrCached": 567,
+      "websitesOk": 448,
+      "websitesRobotsBlocked": 2,
+      "websitesErrored": 117,
+      "addedInstagramFromWebsites": 280,
+      "addedWikimediaImages": 1,
+      "addedWebsiteImages": 277,
+      "rejectedGenericBannerUrls": []
+    }
   },
   "conflictsSummary": {
     "shopsWithConflicts": 218,
@@ -692,6 +734,10 @@
               {
                 "source": "paris_open_data",
                 "value": "https://linktr.ee/le.chamodix"
+              },
+              {
+                "source": "refer",
+                "value": "https://www.instagram.com/p/C_fcV2SAx3V/"
               },
               {
                 "source": "osm",

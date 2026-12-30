@@ -324,6 +324,78 @@ dialog.trouve-dialog--fullscreen {
   border-color: var(--color-chip-active-bg);
 }
 
+.around-me-chip {
+  font-weight: 600;
+  border-color: var(--color-ink);
+}
+
+.around-me-chip--active {
+  background: var(--color-accent);
+  color: #FFFEFA;
+  border-color: var(--color-accent);
+}
+
+.category-rail__divider {
+  width: 1px;
+  height: 20px;
+  background: var(--color-border);
+  flex-shrink: 0;
+}
+
+.radius-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px var(--space-4) 10px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.radius-bar::-webkit-scrollbar {
+  display: none;
+}
+
+.radius-pill {
+  height: 32px;
+  min-height: 32px;
+  padding: 0 12px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+  flex-shrink: 0;
+  position: relative;
+  transition: background-color var(--motion-chip), color var(--motion-chip), border-color var(--motion-chip);
+}
+
+.radius-pill::after {
+  content: '';
+  position: absolute;
+  inset: -6px 0;
+}
+
+.radius-pill--active {
+  background: var(--color-chip-active-bg);
+  color: var(--color-chip-active-text);
+  border-color: var(--color-chip-active-bg);
+}
+
+.around-me-hint {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: 6px var(--space-4);
+  font-size: 12px;
+  line-height: 1.35;
+  background: var(--color-unknown-bg);
+  color: var(--color-unknown-text);
+  border-top: 1px solid var(--color-border);
+}
+
 /* Status Banners */
 .status-banners {
   display: flex;
@@ -516,6 +588,43 @@ dialog.trouve-dialog--fullscreen {
 }
 
 /* Map Controls */
+.map-area-actions {
+  position: absolute;
+  top: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 455;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  max-width: calc(100% - 132px);
+  pointer-events: none;
+}
+
+.map-area-pill {
+  pointer-events: auto;
+  min-height: var(--touch-min);
+  padding: 0 16px;
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  border: 1px solid var(--color-border);
+  box-shadow: var(--shadow-popover);
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.map-area-pill--active {
+  background: var(--color-chip-active-bg);
+  color: var(--color-chip-active-text);
+  border-color: var(--color-chip-active-bg);
+}
+
 .map-controls {
   position: absolute;
   top: 14px;
@@ -651,6 +760,7 @@ dialog.trouve-dialog--fullscreen {
 
 .shop-preview-card__actions {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 8px;
 }
@@ -774,6 +884,12 @@ dialog.trouve-dialog--fullscreen {
   text-decoration: none;
 }
 
+.btn-secondary--copied {
+  border-color: var(--color-open-text);
+  background: var(--color-open-bg);
+  color: var(--color-open-text);
+}
+
 .icon-btn {
   width: var(--touch-pref);
   height: var(--touch-pref);
@@ -802,9 +918,33 @@ dialog.trouve-dialog--fullscreen {
 }
 
 .shop-media__img {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
+  opacity: 0;
+  transition: opacity 200ms ease-out;
+}
+
+.shop-media__img--loaded {
+  opacity: 1;
+}
+
+.shop-media__photo-badge {
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+  z-index: 2;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: rgba(25, 25, 22, 0.72);
+  color: #FFFEFA;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
 }
 
 .shop-media__placeholder {
@@ -1073,18 +1213,26 @@ dialog.trouve-dialog--fullscreen {
 
 .shop-list-card {
   width: 100%;
-  text-align: left;
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
   overflow: hidden;
   display: flex;
-  min-height: 124px;
+  flex-direction: column;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 136px;
   transition: border-color var(--motion-chip);
 }
 
 .shop-list-card:hover {
   border-color: var(--color-ink);
+}
+
+.shop-list-card__main {
+  width: 100%;
+  text-align: left;
+  display: flex;
+  min-height: 124px;
 }
 
 .shop-list-card__media {
@@ -1101,6 +1249,56 @@ dialog.trouve-dialog--fullscreen {
   flex-direction: column;
   justify-content: space-between;
   gap: 6px;
+}
+
+.shop-list-card__links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-top: 1px solid var(--color-border);
+  background: var(--color-paper);
+}
+
+.shop-tile-link {
+  position: relative;
+  min-height: 36px;
+  padding: 0 11px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font-size: 11px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  text-decoration: none;
+  transition: border-color var(--motion-chip);
+}
+
+.shop-tile-link::after {
+  content: '';
+  position: absolute;
+  inset: -4px 0;
+}
+
+.shop-tile-link:hover {
+  border-color: var(--color-ink);
+}
+
+.shop-list__more-wrap {
+  margin-top: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.shop-list__sentinel {
+  width: 100%;
+  height: 1px;
 }
 
 .shop-list-card__title {
@@ -1172,6 +1370,8 @@ dialog.trouve-dialog--fullscreen {
   overflow: hidden;
   display: flex;
   flex-direction: column;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 280px;
 }
 
 .favorite-card__media {
@@ -1234,6 +1434,15 @@ dialog.trouve-dialog--fullscreen {
   -webkit-box-orient: vertical;
   overflow: hidden;
   margin-top: 2px;
+}
+
+.favorite-card__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 8px 10px 10px;
+  border-top: 1px solid var(--color-border);
+  background: var(--color-paper);
 }
 
 /* Filter Dialog */
@@ -1633,6 +1842,14 @@ dialog.trouve-dialog--fullscreen {
 
   .category-rail {
     padding: 2px var(--space-5) 10px;
+  }
+
+  .radius-bar {
+    padding: 2px var(--space-5) 10px;
+  }
+
+  .around-me-hint {
+    padding: 6px var(--space-5);
   }
 
   .bottom-nav {

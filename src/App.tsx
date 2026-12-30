@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { FavoritesView } from './components/FavoritesView/FavoritesView';
 import { FilterDialog } from './components/FilterBar/FilterDialog';
 import { BottomNavigation } from './components/Layout/BottomNavigation';
@@ -19,6 +19,7 @@ import { useUserShopState } from './hooks/useUserShopState';
 import { calculateDistanceMeters } from './utils/distance';
 import type { ShopWithMeta } from './utils/filterShops';
 import { evaluateOpeningHours } from './utils/openingHours';
+import { getShopIdFromUrl, syncShopIdToUrl } from './utils/urls';
 
 const ONBOARDING_STORAGE_KEY = 'trouve_onboarding_seen_v1';
 
@@ -80,6 +81,8 @@ export function App() {
     setOpenNow,
     setOnlyFavorites,
     setOnlyVisited,
+    setMaxDistanceKm,
+    setMapBounds,
     clearAll,
     clearFiltersOnly,
   } = useShopFilters(shops, userPosition, userShopStates);
@@ -91,6 +94,48 @@ export function App() {
   const [filterDialogOpen, setFilterDialogOpen] = useState(false);
   const [gpsBannerDismissed, setGpsBannerDismissed] = useState(false);
   const [onboardingOpen, setOnboardingOpen] = useState<boolean>(() => !hasSeenOnboarding());
+  const [pendingRadiusKm, setPendingRadiusKm] = useState<number | null>(null);
+  const [aroundMeHint, setAroundMeHint] = useState<string | null>(null);
+  const [flyToUserTrigger, setFlyToUserTrigger] = useState(0);
+  const initialDeepLinkRef = useRef<string | null>(getShopIdFromUrl());
+  const [deepLinkResolved, setDeepLinkResolved] = useState(false);
+
+  // Resolve ?shop=<id> deep link once shops catalogue finishes loading
+  useEffect(() => {
+    if (isLoading || deepLinkResolved) return;
+    const targetId = initialDeepLinkRef.current;
+    initialDeepLinkRef.current = null;
+    if (targetId && shops.some((s) => s.id === targetId)) {
+      setSelectedShopId(targetId);
+      setActiveTab('map');
+      if (!isDesktop) {
+        setDetailSheetOpen(true);
+      }
+    }
+    setDeepLinkResolved(true);
+  }, [isLoading, shops, deepLinkResolved, isDesktop]);
+
+  // Keep ?shop=<id> query parameter in sync with selectedShopId
+  useEffect(() => {
+    if (!deepLinkResolved) return;
+    syncShopIdToUrl(selectedShopId);
+  }, [selectedShopId, deepLinkResolved]);
+
+  // Complete queued "Autour de moi" activation as soon as GPS arrives (or show hint if denied)
+  useEffect(() => {
+    if (pendingRadiusKm === null) return;
+    if (userPosition) {
+      setMaxDistanceKm(pendingRadiusKm);
+      setPendingRadiusKm(null);
+      setAroundMeHint(null);
+      setFlyToUserTrigger((n) => n + 1);
+    } else if (gpsStatus === 'denied' || gpsStatus === 'unavailable' || gpsStatus === 'error') {
+      setPendingRadiusKm(null);
+      setAroundMeHint(
+        'Position GPS indisponible ou refusée. Activez la localisation ou utilisez « Chercher dans cette zone » sur la carte.'
+      );
+    }
+  }, [pendingRadiusKm, userPosition, gpsStatus, setMaxDistanceKm]);
 
   const selectedItem: ShopWithMeta | null = useMemo(() => {
     if (!selectedShopId) return null;
@@ -140,6 +185,55 @@ export function App() {
     setOnboardingOpen(false);
   };
 
+  const gpsBlockedHint =
+    'Position GPS indisponible ou refusée. Activez la localisation ou utilisez « Chercher dans cette zone » sur la carte.';
+
+  const handleToggleAroundMe = () => {
+    setAroundMeHint(null);
+    if (userPosition) {
+      if (criteria.maxDistanceKm !== null) {
+        setMaxDistanceKm(null);
+      } else {
+        setMaxDistanceKm(2);
+        setFlyToUserTrigger((n) => n + 1);
+      }
+      return;
+    }
+
+    if (gpsStatus === 'denied' || gpsStatus === 'unavailable') {
+      setAroundMeHint(gpsBlockedHint);
+      return;
+    }
+
+    setPendingRadiusKm(2);
+    requestLocation();
+  };
+
+  const handleSelectMaxDistanceKm = (km: number | null) => {
+    setAroundMeHint(null);
+    if (km === null) {
+      setPendingRadiusKm(null);
+      setMaxDistanceKm(null);
+      return;
+    }
+
+    if (userPosition) {
+      setMaxDistanceKm(km);
+      setFlyToUserTrigger((n) => n + 1);
+      return;
+    }
+
+    if (gpsStatus === 'denied' || gpsStatus === 'unavailable') {
+      setAroundMeHint(gpsBlockedHint);
+      return;
+    }
+
+    setPendingRadiusKm(km);
+    requestLocation();
+  };
+
+  const aroundMeActive = criteria.maxDistanceKm !== null && Boolean(userPosition);
+
   return (
     <div className="app-shell">
       <TopBar
@@ -152,6 +246,13 @@ export function App() {
         activeFilterCount={activeFilterCount}
         onOpenFilters={() => setFilterDialogOpen(true)}
         favoritesCount={userStats.favoritesCount}
+        aroundMeActive={aroundMeActive}
+        maxDistanceKm={criteria.maxDistanceKm}
+        aroundMePending={pendingRadiusKm !== null}
+        aroundMeHint={aroundMeHint}
+        onToggleAroundMe={handleToggleAroundMe}
+        onSelectMaxDistanceKm={handleSelectMaxDistanceKm}
+        onDismissAroundMeHint={() => setAroundMeHint(null)}
       />
 
       <StatusBanners
@@ -174,6 +275,10 @@ export function App() {
                 gpsStatus={gpsStatus}
                 onRequestLocation={requestLocation}
                 onSwitchToList={() => setActiveTab('list')}
+                activeMapBounds={criteria.mapBounds}
+                onSearchInBounds={setMapBounds}
+                onClearMapBounds={() => setMapBounds(null)}
+                flyToUserTrigger={flyToUserTrigger}
                 hideResultsDock={isDesktop || Boolean(selectedItem)}
               />
 
@@ -287,6 +392,7 @@ export function App() {
         open={filterDialogOpen}
         onClose={() => setFilterDialogOpen(false)}
         criteria={criteria}
+        hasGps={Boolean(userPosition)}
         resultCount={filteredShops.length}
         onToggleCategory={toggleCategory}
         onToggleShopType={toggleShopType}
@@ -294,6 +400,7 @@ export function App() {
         onToggleOpenNow={setOpenNow}
         onToggleOnlyFavorites={setOnlyFavorites}
         onToggleOnlyVisited={setOnlyVisited}
+        onSelectMaxDistanceKm={handleSelectMaxDistanceKm}
         onClearAll={clearFiltersOnly}
       />
 

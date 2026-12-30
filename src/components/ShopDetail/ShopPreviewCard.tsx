@@ -1,4 +1,4 @@
-import { Heart, Navigation, X } from 'lucide-react';
+import { Globe, Heart, Instagram, Navigation, X } from 'lucide-react';
 import { CATEGORY_MAP, SHOP_TYPE_MAP, type UserShopState } from '../../types/shop';
 import { formatDistance } from '../../utils/distance';
 import type { ShopWithMeta } from '../../utils/filterShops';
@@ -78,7 +78,7 @@ export function ShopPreviewCard({
         <button
           type="button"
           className="btn-primary"
-          style={{ flex: 1, minHeight: 44 }}
+          style={{ flex: 1, minHeight: 44, minWidth: 112 }}
           onClick={onOpenDetail}
         >
           Voir la fiche
@@ -95,6 +95,32 @@ export function ShopPreviewCard({
           <Navigation size={15} aria-hidden="true" />
           <span>Itinéraire</span>
         </a>
+
+        {shop.website && (
+          <a
+            href={shop.website}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="icon-btn"
+            style={{ width: 44, height: 44 }}
+            aria-label={`Site web de ${shop.name}`}
+          >
+            <Globe size={18} aria-hidden="true" />
+          </a>
+        )}
+
+        {shop.instagramUrl && (
+          <a
+            href={shop.instagramUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="icon-btn"
+            style={{ width: 44, height: 44 }}
+            aria-label={`Instagram de ${shop.name}`}
+          >
+            <Instagram size={18} aria-hidden="true" />
+          </a>
+        )}
 
         <button
           type="button"

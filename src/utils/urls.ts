@@ -38,3 +38,31 @@ export function formatTelHref(phone: string): string {
   const cleaned = phone.replace(/[^\d+]/g, '');
   return `tel:${cleaned}`;
 }
+
+export function getShopIdFromUrl(): string | null {
+  if (typeof window === 'undefined') return null;
+  const raw = new URLSearchParams(window.location.search).get('shop');
+  const trimmed = raw?.trim();
+  return trimmed ? trimmed : null;
+}
+
+export function buildShopShareUrl(shopId: string): string {
+  if (typeof window === 'undefined') {
+    return `?shop=${encodeURIComponent(shopId)}`;
+  }
+  return `${window.location.origin}${window.location.pathname}?shop=${encodeURIComponent(shopId)}`;
+}
+
+export function syncShopIdToUrl(shopId: string | null): void {
+  if (typeof window === 'undefined') return;
+  const url = new URL(window.location.href);
+  const current = url.searchParams.get('shop');
+  if (shopId) {
+    if (current === shopId) return;
+    url.searchParams.set('shop', shopId);
+  } else {
+    if (current === null) return;
+    url.searchParams.delete('shop');
+  }
+  window.history.replaceState(null, '', `${url.pathname}${url.search}${url.hash}`);
+}

@@ -8,9 +8,10 @@ from typing import Any
 
 import httpx
 
-from data_pipeline.fetchers.common import load_or_fetch_json
+from data_pipeline.fetchers.common import is_excluded_brand_or_noise, load_or_fetch_json
 from data_pipeline.models import RawShopRecord, ShopImage
 from data_pipeline.transform.categories import map_osm_categories, map_osm_shop_type
+from data_pipeline.transform.normalize import normalize_instagram_url
 
 OVERPASS_URL = "https://overpass-api.de/api/interpreter"
 OVERPASS_QUERY = """[out:json][timeout:60];
@@ -163,7 +164,12 @@ def fetch_osm(cache_dir: Path, refresh: bool = False) -> tuple[list[RawShopRecor
         name = (tags.get("name") or tags.get("brand") or tags.get("operator") or "").strip()
         if not name:
             continue
-        if name.lower() in EXCLUDED_OSM_BRANDS or name.lower().startswith(("save ", "save/")):
+        description = tags.get("description:fr") or tags.get("description")
+        if name.lower() in EXCLUDED_OSM_BRANDS or is_excluded_brand_or_noise(
+            name,
+            brand=tags.get("brand") or tags.get("operator"),
+            description=description if isinstance(description, str) else None,
+        ):
             continue
 
         el_type = el.get("type", "node")
@@ -171,9 +177,22 @@ def fetch_osm(cache_dir: Path, refresh: bool = False) -> tuple[list[RawShopRecor
         source_id = f"{el_type}/{el_id}"
 
         phone = tags.get("contact:phone") or tags.get("phone") or tags.get("contact:mobile")
-        website = tags.get("contact:website") or tags.get("website") or tags.get("url")
-        instagram = tags.get("contact:instagram") or tags.get("instagram")
-        description = tags.get("description:fr") or tags.get("description")
+        website = (
+            tags.get("contact:website")
+            or tags.get("website")
+            or tags.get("contact:url")
+            or tags.get("url")
+        )
+        raw_instagram = (
+            tags.get("contact:instagram")
+            or tags.get("instagram")
+            or tags.get("social:instagram")
+        )
+        instagram = (
+            normalize_instagram_url(str(raw_instagram), allow_bare_dotted=True)
+            if raw_instagram
+            else None
+        )
         opening_hours = tags.get("opening_hours")
         postal_code = tags.get("addr:postcode")
         city = tags.get("addr:city")
@@ -194,7 +213,7 @@ def fetch_osm(cache_dir: Path, refresh: bool = False) -> tuple[list[RawShopRecor
                 opening_hours=str(opening_hours).strip() if opening_hours else None,
                 phone=str(phone).strip() if phone else None,
                 website=str(website).strip() if website else None,
-                instagram_url=str(instagram).strip() if instagram else None,
+                instagram_url=instagram,
                 images=_extract_valid_image(tags),
                 source_url=f"https://www.openstreetmap.org/{source_id}",
                 fetched_at=fetched_at,

@@ -26,10 +26,62 @@ WHITESPACE_RE = re.compile(r"\s+")
 POSTAL_CODE_RE = re.compile(r"\b(75\d{3}|77\d{3}|78\d{3}|91\d{3}|92\d{3}|93\d{3}|94\d{3}|95\d{3})\b")
 NON_IDF_POSTAL_RE = re.compile(r"^\d{5}$")
 INSTAGRAM_URL_RE = re.compile(
-    r"(?:https?://)?(?:www\.)?instagram\.com/([A-Za-z0-9._]+)(?:[/?#].*)?$",
+    r"(?:https?:)?(?://)?(?:www\.|m\.)?instagram\.com/([A-Za-z0-9._]+)(?:[/?#].*)?$",
     re.IGNORECASE,
 )
 INSTAGRAM_HANDLE_RE = re.compile(r"^@?([A-Za-z0-9._]{1,30})$")
+INSTAGRAM_INVALID_HANDLES = frozenset(
+    {
+        "p",
+        "reel",
+        "reels",
+        "explore",
+        "stories",
+        "accounts",
+        "share",
+        "tv",
+        "direct",
+        "about",
+        "legal",
+        "developer",
+        "developers",
+        "blog",
+        "business",
+        "nametag",
+        "oauth",
+        "graphql",
+        "api",
+        "instagram",
+        "meta",
+        "wix",
+        "shopify",
+        "squarespace",
+        "wordpress",
+        "wordpressdotcom",
+        "elementor",
+        "webflow",
+        "google",
+        "facebook",
+        "youtube",
+        "tiktok",
+        "twitter",
+        "linkedin",
+        "pinterest",
+        "helloasso",
+        "canva",
+        "jimdo",
+        "weebly",
+        "prestashop",
+        "woocommerce",
+        "linklist",
+        "linklist.bio",
+        "softr",
+        "softr.io",
+        "taplink",
+        "carrd",
+        "_u",
+    }
+)
 
 # Approximate centroids for the 8 IDF departments used only as a fallback when postal code is missing
 IDF_DEPT_CENTROIDS: dict[IdfDepartment, tuple[float, float]] = {
@@ -277,7 +329,16 @@ def derive_department(
     return best_dept
 
 
-def normalize_instagram_url(raw: str | None) -> str | None:
+def _is_valid_instagram_handle(handle: str) -> bool:
+    low = handle.lower().strip(".")
+    if not low or low in INSTAGRAM_INVALID_HANDLES:
+        return False
+    if low.endswith((".php", ".html", ".htm", ".js", ".css", ".png", ".jpg", ".jpeg", ".webp", ".svg")):
+        return False
+    return True
+
+
+def normalize_instagram_url(raw: str | None, *, allow_bare_dotted: bool = False) -> str | None:
     if not raw:
         return None
     s = raw.strip()
@@ -286,13 +347,15 @@ def normalize_instagram_url(raw: str | None) -> str | None:
     m = INSTAGRAM_URL_RE.match(s)
     if m:
         handle = m.group(1).strip("/")
-        if handle.lower() in {"p", "reel", "explore", "stories", "accounts"}:
+        if _is_valid_instagram_handle(handle):
             return f"https://www.instagram.com/{handle}/"
-        return f"https://www.instagram.com/{handle}/"
+        return None
+    if "://" in s or "/" in s.lstrip("@"):
+        return None
     m_handle = INSTAGRAM_HANDLE_RE.match(s)
-    if m_handle and "." not in s.lower().split("/")[0] or s.startswith("@"):
-        handle = s.lstrip("@").strip("/")
-        if handle:
+    if m_handle:
+        handle = m_handle.group(1).strip("/")
+        if (s.startswith("@") or allow_bare_dotted or "." not in handle) and _is_valid_instagram_handle(handle):
             return f"https://www.instagram.com/{handle}/"
     return None
 

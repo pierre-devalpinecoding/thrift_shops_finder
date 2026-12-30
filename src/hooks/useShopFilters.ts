@@ -9,6 +9,7 @@ import type {
 import {
   countActiveFilters,
   filterShops,
+  type MapBounds,
   type ShopFilterCriteria,
   type ShopWithMeta,
 } from '../utils/filterShops';
@@ -21,6 +22,8 @@ const INITIAL_FILTERS: ShopFilterCriteria = {
   openNow: false,
   onlyFavorites: false,
   onlyVisited: false,
+  maxDistanceKm: null,
+  mapBounds: null,
 };
 
 function toggleItem<T>(list: T[], item: T): T[] {
@@ -71,6 +74,14 @@ export function useShopFilters(
     setCriteria((prev) => ({ ...prev, onlyVisited }));
   }, []);
 
+  const setMaxDistanceKm = useCallback((maxDistanceKm: number | null) => {
+    setCriteria((prev) => ({ ...prev, maxDistanceKm }));
+  }, []);
+
+  const setMapBounds = useCallback((mapBounds: MapBounds | null) => {
+    setCriteria((prev) => ({ ...prev, mapBounds }));
+  }, []);
+
   const clearAll = useCallback(() => {
     setCriteria(INITIAL_FILTERS);
   }, []);
@@ -104,6 +115,8 @@ export function useShopFilters(
     setOpenNow,
     setOnlyFavorites,
     setOnlyVisited,
+    setMaxDistanceKm,
+    setMapBounds,
     clearAll,
     clearFiltersOnly,
   };

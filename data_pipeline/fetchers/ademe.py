@@ -9,7 +9,11 @@ from typing import Any
 
 import httpx
 
-from data_pipeline.fetchers.common import load_or_fetch_json
+from data_pipeline.fetchers.common import (
+    KNOWN_SECOND_HAND_CHAINS,
+    is_excluded_brand_or_noise,
+    load_or_fetch_json,
+)
 from data_pipeline.models import RawShopRecord
 from data_pipeline.transform.categories import map_ademe_categories, map_ademe_shop_type
 
@@ -69,41 +73,6 @@ EXCLUDED_CHAIN_KEYWORDS = (
     "cordonnerie",
 )
 
-# Explicit keep-list for known true second-hand chains (overrides overly broad checks)
-KNOWN_SECOND_HAND_CHAINS = (
-    "emmaus",
-    "emmaüs",
-    "ding fring",
-    "guerrisol",
-    "kilo shop",
-    "kilo-shop",
-    "free'p'star",
-    "freepstar",
-    "easy cash",
-    "easycash",
-    "cash converters",
-    "cash express",
-    "gibert",
-    "oxfam",
-    "secours populaire",
-    "croix-rouge",
-    "croix rouge",
-    "ressourcerie",
-    "recyclerie",
-    "boulinier",
-    "book off",
-    "bookoff",
-    "episode",
-    "épisode",
-    "tilt vintage",
-    "mad vintage",
-    "kilo",
-    "label emmaus",
-    "la croix rouge",
-    "armée du salut",
-    "armee du salut",
-)
-
 
 def _fetch_live_ademe(client: httpx.Client) -> list[dict[str, Any]]:
     results: list[dict[str, Any]] = []
@@ -160,11 +129,18 @@ def _parse_siret_infos(raw_siret_infos: Any) -> dict[str, Any]:
     return {}
 
 
-def _is_excluded_chain(name: str) -> bool:
-    low = f" {name.lower()} "
-    if any(k in low for k in KNOWN_SECOND_HAND_CHAINS):
-        return False
-    return any(re.search(rf"(?:^|\b|\s){re.escape(chain.strip())}(?:\b|\s|$)", low) for chain in EXCLUDED_CHAIN_KEYWORDS)
+def _is_excluded_chain(
+    name: str,
+    *,
+    description: str | None = None,
+    service_type: str | None = None,
+) -> bool:
+    return is_excluded_brand_or_noise(
+        name,
+        description=description,
+        service_type=service_type,
+        extra_chains=EXCLUDED_CHAIN_KEYWORDS,
+    )
 
 
 def _extract_lat_lng(row: dict[str, Any]) -> tuple[float, float] | None:
@@ -233,7 +209,9 @@ def fetch_ademe(cache_dir: Path, refresh: bool = False) -> tuple[list[RawShopRec
             continue
         if name.lower() == "save" or name.lower().startswith(("save ", "save/")):
             continue
-        if _is_excluded_chain(name):
+        description = _clean_str(row.get("description") or row.get("consignes_dacces"))
+        service_type = _clean_str(row.get("type_de_services"))
+        if _is_excluded_chain(name, description=description, service_type=service_type):
             continue
 
         coords = _extract_lat_lng(row)
@@ -279,7 +257,6 @@ def fetch_ademe(cache_dir: Path, refresh: bool = False) -> tuple[list[RawShopRec
         hours = _clean_str(row.get("horaires_description") or row.get("horaires_osm"))
         website = _clean_str(row.get("site_web") or row.get("url"))
         phone = _clean_str(row.get("telephone"))
-        description = _clean_str(row.get("description") or row.get("consignes_dacces"))
         last_mod = _clean_str(row.get("date_de_derniere_modification"))
         last_verified = last_mod[:10] if last_mod and len(last_mod) >= 10 else None
 

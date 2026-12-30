@@ -8,6 +8,16 @@ from pathlib import Path
 import pytest
 
 from data_pipeline.fetchers.ademe import _is_excluded_chain, fetch_ademe
+from data_pipeline.fetchers.common import is_excluded_brand_or_noise
+from data_pipeline.fetchers.enrich import (
+    enrich_shops,
+    extract_image_from_html,
+    extract_instagram_from_html,
+    is_valid_public_image_url,
+    normalize_commons_title,
+    parse_wikidata_p18_filename,
+    parse_wikimedia_imageinfo_response,
+)
 from data_pipeline.fetchers.osm import fetch_osm
 from data_pipeline.fetchers.refer import _is_retail_element
 from data_pipeline.models import RawShopRecord, ShopCatalogue
@@ -521,6 +531,262 @@ manual_shops:
     )
     assert len(validated) == 2
     assert report["summary"]["validationErrorsCount"] == 0
+
+
+def test_noise_exclusion_and_osm_tag_harvesting(tmp_path: Path):
+    # Commercial chains & stamp/coin/auction noise
+    assert is_excluded_brand_or_noise("Carrefour Occasion") is True
+    assert is_excluded_brand_or_noise("Fnac", brand="Fnac") is True
+    assert is_excluded_brand_or_noise("Éditions philatéliques de Paris") is True
+    assert is_excluded_brand_or_noise("Comptoir Numismatique") is True
+    assert is_excluded_brand_or_noise("Art auction") is True
+    assert is_excluded_brand_or_noise("Hôtel des ventes Richelieu Drouot") is True
+    assert is_excluded_brand_or_noise("Commissaire Priseur Osenat") is True
+    assert is_excluded_brand_or_noise("La Salle des Ventes du Particulier") is True
+    # Explicit second-hand / depot-vente / known chains are kept
+    assert is_excluded_brand_or_noise("Salle Des Ventes Alesia", service_type="depot_vente") is False
+    assert is_excluded_brand_or_noise("Gibert Joseph Paris") is False
+    assert is_excluded_brand_or_noise("Book Off Bastille") is False
+    assert is_excluded_brand_or_noise("Oxfam - La bouquinerie") is False
+
+    osm_cache = tmp_path / "osm.json"
+    osm_cache.write_text(
+        json.dumps(
+            {
+                "fetched_at": "2026-12-30T11:30:00Z",
+                "data": {
+                    "elements": [
+                        {
+                            "type": "node",
+                            "id": 201,
+                            "lat": 48.857,
+                            "lon": 2.355,
+                            "tags": {
+                                "name": "Ma Fripe",
+                                "shop": "second_hand",
+                                "contact:url": "https://mafripe.fr",
+                                "social:instagram": "ma.fripe",
+                                "wikimedia_commons": "File:MaFripe.jpg",
+                                "wikidata": "Q999999",
+                            },
+                        },
+                        {
+                            "type": "node",
+                            "id": 202,
+                            "lat": 48.858,
+                            "lon": 2.356,
+                            "tags": {
+                                "name": "Carrefour Occasion",
+                                "shop": "second_hand",
+                            },
+                        },
+                        {
+                            "type": "node",
+                            "id": 203,
+                            "lat": 48.859,
+                            "lon": 2.357,
+                            "tags": {
+                                "name": "Fnac",
+                                "brand": "Fnac",
+                                "shop": "books",
+                                "second_hand": "yes",
+                            },
+                        },
+                        {
+                            "type": "node",
+                            "id": 204,
+                            "lat": 48.860,
+                            "lon": 2.358,
+                            "tags": {
+                                "name": "Éditions philatéliques de Paris",
+                                "shop": "second_hand",
+                            },
+                        },
+                        {
+                            "type": "node",
+                            "id": 205,
+                            "lat": 48.861,
+                            "lon": 2.359,
+                            "tags": {
+                                "name": "Commissaire Priseur Osenat",
+                                "shop": "antiques",
+                            },
+                        },
+                    ]
+                },
+            }
+        ),
+        encoding="utf-8",
+    )
+    recs, _, raw_n = fetch_osm(tmp_path, refresh=False)
+    assert raw_n == 5
+    assert len(recs) == 1
+    assert recs[0].source_id == "node/201"
+    assert recs[0].website == "https://mafripe.fr"
+    assert recs[0].instagram_url == "https://www.instagram.com/ma.fripe/"
+    assert recs[0].raw_tags["wikimedia_commons"] == "File:MaFripe.jpg"
+    assert recs[0].raw_tags["wikidata"] == "Q999999"
+
+
+def test_html_instagram_and_og_image_extraction():
+    html_sample = """
+    <html>
+      <head>
+        <meta property="og:image" content="/assets/images/boutique-hero.jpg" />
+        <meta name="twitter:image" content="https://example.org/fallback.png" />
+      </head>
+      <body>
+        <a href="https://www.instagram.com/wix/">Wix</a>
+        <a href="https://www.instagram.com/p/C9xyz123/">Post</a>
+        <a href="https://www.instagram.com/reel/C9abc/">Reel</a>
+        <a href="https://www.instagram.com/explore/">Explore</a>
+        <a href="https://www.instagram.com/share?url=x">Share</a>
+        <a href="https://www.instagram.com/shopify/">Shopify</a>
+        <a href="https://www.instagram.com/la.friperie.du.marais/?hl=fr">Insta</a>
+      </body>
+    </html>
+    """
+    ig = extract_instagram_from_html(html_sample, shop_name="La Friperie du Marais")
+    assert ig == "https://www.instagram.com/la.friperie.du.marais/"
+
+    img = extract_image_from_html(html_sample, base_url="https://friperiedumarais.fr/accueil")
+    assert img == "https://friperiedumarais.fr/assets/images/boutique-hero.jpg"
+
+    # Reject bad/generic/non-https image URLs
+    assert is_valid_public_image_url("data:image/png;base64,AAA") is False
+    assert is_valid_public_image_url("http://example.org/photo.jpg") is False
+    assert is_valid_public_image_url("https://example.org/logo.svg") is False
+    assert is_valid_public_image_url("https://example.org/favicon.ico") is False
+    assert is_valid_public_image_url("https://example.org/anim.gif") is False
+    assert is_valid_public_image_url("https://example.org/pixel.png") is False
+    assert is_valid_public_image_url("https://example.org/og_default_image.png") is False
+    assert is_valid_public_image_url("https://example.org/boutique.webp") is True
+
+    # Fallback skips SVG og:image and selects valid twitter:image
+    html_svg_og = """
+    <html><head>
+      <meta property="og:image" content="https://example.org/brand.svg" />
+      <meta name="twitter:image" content="/photos/storefront.jpg" />
+    </head></html>
+    """
+    assert extract_image_from_html(html_svg_og, "https://example.org") == "https://example.org/photos/storefront.jpg"
+
+
+def test_wikimedia_commons_and_wikidata_helpers():
+    assert normalize_commons_title("File:Boutique_Paris.jpg") == "File:Boutique_Paris.jpg"
+    assert normalize_commons_title("Fichier:Boutique_Paris.jpg") == "File:Boutique_Paris.jpg"
+    assert (
+        normalize_commons_title("https://commons.wikimedia.org/wiki/File:Boutique_Paris.jpg?uselang=fr")
+        == "File:Boutique_Paris.jpg"
+    )
+    assert normalize_commons_title("https://example.org/photo.jpg") is None
+
+    wd_payload = {
+        "entities": {
+            "Q171205": {
+                "claims": {
+                    "P18": [{"mainsnak": {"datavalue": {"value": "Example_Store.jpg"}}}]
+                }
+            }
+        }
+    }
+    assert parse_wikidata_p18_filename(wd_payload, "Q171205") == "File:Example_Store.jpg"
+
+    wm_payload = {
+        "query": {
+            "pages": {
+                "12345": {
+                    "imageinfo": [
+                        {
+                            "mime": "image/jpeg",
+                            "url": "https://upload.wikimedia.org/wikipedia/commons/a/ab/Example_Store.jpg",
+                            "thumburl": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/ab/Example_Store.jpg/800px-Example_Store.jpg",
+                        }
+                    ]
+                }
+            }
+        }
+    }
+    assert (
+        parse_wikimedia_imageinfo_response(wm_payload)
+        == "https://upload.wikimedia.org/wikipedia/commons/thumb/a/ab/Example_Store.jpg/800px-Example_Store.jpg"
+    )
+
+
+def test_enrich_shops_uses_cache_and_rejects_generic_banners(tmp_path: Path):
+    # Pre-populate cache with 16 shops sharing a generic banner and 1 shop with a unique photo + Wikimedia
+    shops = []
+    websites_cache = {}
+    for i in range(16):
+        url = f"https://chain-{i}.example.fr/"
+        raw = normalize_record(
+            _make_raw(
+                source="osm",
+                source_id=f"node/{300+i}",
+                name=f"Chain Shop {i}",
+                lat=48.85 + i * 0.001,
+                lng=2.35,
+                website=url,
+            )
+        )
+        assert raw is not None
+        shops.extend(deduplicate_and_merge([raw], build_date="2026-12-30")[0])
+        websites_cache[url] = {
+            "status": "ok",
+            "final_url": url,
+            "og_image": "https://cdn.example.fr/generic-national-banner.jpg",
+            "instagram_url": None,
+            "fetched_at": "2026-12-30T12:00:00Z",
+        }
+
+    unique_url = "https://unique-fripe.fr/"
+    raw_u = normalize_record(
+        _make_raw(
+            source="osm",
+            source_id="node/999",
+            name="Unique Fripe",
+            lat=48.870,
+            lng=2.360,
+            website=unique_url,
+        )
+    )
+    assert raw_u is not None
+    shops.extend(deduplicate_and_merge([raw_u], build_date="2026-12-30")[0])
+    websites_cache[unique_url] = {
+        "status": "ok",
+        "final_url": unique_url,
+        "og_image": "https://unique-fripe.fr/storefront.jpg",
+        "instagram_url": "https://www.instagram.com/uniquefripe/",
+        "fetched_at": "2026-12-30T12:00:00Z",
+    }
+
+    cache_path = tmp_path / "enrichment_cache.json"
+    cache_path.write_text(
+        json.dumps(
+            {
+                "websites": websites_cache,
+                "wikimedia": {
+                    "commons:File:UniqueFripe.jpg": {
+                        "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/u/uq/UniqueFripe.jpg/800px-UniqueFripe.jpg",
+                        "fetched_at": "2026-12-30T12:00:00Z",
+                    }
+                },
+                "https_upgrades": {},
+            }
+        ),
+        encoding="utf-8",
+    )
+
+    hints = {("osm", "node/999"): {"wikimedia_commons": "File:UniqueFripe.jpg"}}
+    enriched, stats = enrich_shops(shops, cache_dir=tmp_path, image_hints_by_source=hints, refresh_enrichment=False)
+
+    assert "https://cdn.example.fr/generic-national-banner.jpg" in stats["rejectedGenericBannerUrls"]
+    chain_shop = next(s for s in enriched if s.name == "Chain Shop 0")
+    assert chain_shop.images == []
+
+    unique_shop = next(s for s in enriched if s.name == "Unique Fripe")
+    assert unique_shop.instagramUrl == "https://www.instagram.com/uniquefripe/"
+    assert [img.source for img in unique_shop.images] == ["wikimedia_commons", "official_website"]
 
 
 def test_generated_shops_json_matches_pydantic_schema():

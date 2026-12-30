@@ -17,6 +17,7 @@ interface FilterDialogProps {
   open: boolean;
   onClose: () => void;
   criteria: ShopFilterCriteria;
+  hasGps: boolean;
   resultCount: number;
   onToggleCategory: (cat: ProductCategory) => void;
   onToggleShopType: (type: ShopType) => void;
@@ -24,15 +25,18 @@ interface FilterDialogProps {
   onToggleOpenNow: (next: boolean) => void;
   onToggleOnlyFavorites: (next: boolean) => void;
   onToggleOnlyVisited: (next: boolean) => void;
+  onSelectMaxDistanceKm: (km: number | null) => void;
   onClearAll: () => void;
 }
 
 const DEPARTMENT_IDS = Object.keys(IDF_DEPARTMENTS) as IdfDepartment[];
+const RADIUS_CHOICES: readonly (number | null)[] = [1, 2, 5, 10, null];
 
 export function FilterDialog({
   open,
   onClose,
   criteria,
+  hasGps,
   resultCount,
   onToggleCategory,
   onToggleShopType,
@@ -40,6 +44,7 @@ export function FilterDialog({
   onToggleOpenNow,
   onToggleOnlyFavorites,
   onToggleOnlyVisited,
+  onSelectMaxDistanceKm,
   onClearAll,
 }: FilterDialogProps) {
   const titleId = useId();
@@ -108,6 +113,32 @@ export function FilterDialog({
               </button>
             </div>
           </div>
+        </section>
+
+        <section>
+          <h3 className="filter-section__heading">Rayon autour de moi</h3>
+          <div className="dept-chips">
+            {RADIUS_CHOICES.map((km) => {
+              const selected = criteria.maxDistanceKm === km;
+              const label = km === null ? "Toute l'Île-de-France" : `${km} km`;
+              return (
+                <button
+                  key={km ?? 'all'}
+                  type="button"
+                  className={`dept-chip ${selected ? 'dept-chip--selected' : ''}`}
+                  aria-pressed={selected}
+                  onClick={() => onSelectMaxDistanceKm(km)}
+                >
+                  {label}
+                </button>
+              );
+            })}
+          </div>
+          {!hasGps && (
+            <p style={{ fontSize: 11, color: 'var(--color-muted)', margin: '8px 0 0' }}>
+              Sélectionner un rayon demandera l&apos;accès à votre position GPS.
+            </p>
+          )}
         </section>
 
         <section>

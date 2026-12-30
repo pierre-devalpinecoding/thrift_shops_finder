@@ -8,6 +8,13 @@ import type {
 import { calculateDistanceMeters } from './distance';
 import { evaluateOpeningHours, type OpenStatus } from './openingHours';
 
+export interface MapBounds {
+  south: number;
+  west: number;
+  north: number;
+  east: number;
+}
+
 export interface ShopFilterCriteria {
   query: string;
   categories: ProductCategory[];
@@ -16,6 +23,8 @@ export interface ShopFilterCriteria {
   openNow: boolean;
   onlyFavorites: boolean;
   onlyVisited: boolean;
+  maxDistanceKm: number | null;
+  mapBounds: MapBounds | null;
 }
 
 export interface ShopWithMeta {
@@ -48,6 +57,8 @@ export function countActiveFilters(criteria: ShopFilterCriteria): number {
   if (criteria.openNow) count += 1;
   if (criteria.onlyFavorites) count += 1;
   if (criteria.onlyVisited) count += 1;
+  if (criteria.maxDistanceKm !== null) count += 1;
+  if (criteria.mapBounds !== null) count += 1;
   return count;
 }
 
@@ -80,6 +91,18 @@ export function filterShops(
       continue;
     }
 
+    if (criteria.mapBounds) {
+      const { south, west, north, east } = criteria.mapBounds;
+      if (
+        shop.latitude < south ||
+        shop.latitude > north ||
+        shop.longitude < west ||
+        shop.longitude > east
+      ) {
+        continue;
+      }
+    }
+
     const userState = options.userShopStates[shop.id];
     if (criteria.onlyFavorites && !userState?.isFavorite) {
       continue;
@@ -103,11 +126,6 @@ export function filterShops(
       }
     }
 
-    const openStatus = evaluateOpeningHours(shop.openingHours, now);
-    if (criteria.openNow && openStatus !== 'open') {
-      continue;
-    }
-
     const distanceMeters = options.userPosition
       ? calculateDistanceMeters(
           options.userPosition.lat,
@@ -116,6 +134,19 @@ export function filterShops(
           shop.longitude
         )
       : null;
+
+    if (
+      criteria.maxDistanceKm !== null &&
+      options.userPosition !== null &&
+      (distanceMeters === null || distanceMeters > criteria.maxDistanceKm * 1000)
+    ) {
+      continue;
+    }
+
+    const openStatus = evaluateOpeningHours(shop.openingHours, now);
+    if (criteria.openNow && openStatus !== 'open') {
+      continue;
+    }
 
     results.push({ shop, distanceMeters, openStatus });
   }

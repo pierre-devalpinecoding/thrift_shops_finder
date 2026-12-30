@@ -82,6 +82,8 @@ const EMPTY_CRITERIA: ShopFilterCriteria = {
   openNow: false,
   onlyFavorites: false,
   onlyVisited: false,
+  maxDistanceKm: null,
+  mapBounds: null,
 };
 
 const USER_STATES: Record<string, UserShopState> = {
@@ -169,7 +171,50 @@ describe('filterShops', () => {
         openNow: true,
         onlyFavorites: true,
         onlyVisited: false,
+        maxDistanceKm: 2,
+        mapBounds: { south: 48.8, west: 2.3, north: 48.9, east: 2.4 },
       })
-    ).toBe(6);
+    ).toBe(8);
+  });
+
+  it('filters by maxDistanceKm (Around Me) when userPosition is available and sorts closest-first', () => {
+    // User is in central Paris near shop-1 (48.857, 2.355).
+    // shop-2 (Ivry) is ~5.2 km away; shop-3 (Saint-Denis) is ~8.8 km away.
+    const within2Km = filterShops(
+      BASE_SHOPS,
+      { ...EMPTY_CRITERIA, maxDistanceKm: 2 },
+      { userPosition: { lat: 48.8566, lng: 2.3522 }, userShopStates: {} }
+    );
+    expect(within2Km.map((r) => r.shop.id)).toEqual(['shop-1']);
+
+    const within6Km = filterShops(
+      BASE_SHOPS,
+      { ...EMPTY_CRITERIA, maxDistanceKm: 6 },
+      { userPosition: { lat: 48.8566, lng: 2.3522 }, userShopStates: {} }
+    );
+    expect(within6Km.map((r) => r.shop.id)).toEqual(['shop-1', 'shop-2']);
+
+    // Without GPS position, maxDistanceKm does not drop shops (graceful degradation)
+    const withoutGps = filterShops(
+      BASE_SHOPS,
+      { ...EMPTY_CRITERIA, maxDistanceKm: 2 },
+      { userPosition: null, userShopStates: {} }
+    );
+    expect(withoutGps).toHaveLength(3);
+  });
+
+  it('filters by mapBounds (Chercher dans cette zone)', () => {
+    const parisCoreBounds = {
+      south: 48.84,
+      west: 2.32,
+      north: 48.88,
+      east: 2.38,
+    };
+    const inBounds = filterShops(
+      BASE_SHOPS,
+      { ...EMPTY_CRITERIA, mapBounds: parisCoreBounds },
+      { userPosition: null, userShopStates: {} }
+    );
+    expect(inBounds.map((r) => r.shop.id)).toEqual(['shop-1']);
   });
 });

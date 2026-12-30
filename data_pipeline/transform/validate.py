@@ -15,6 +15,7 @@ def validate_and_summarize(
     dedup_stats: dict[str, Any],
     override_stats: dict[str, int],
     normalization_dropped: dict[str, int],
+    enrichment_stats: dict[str, Any] | None = None,
 ) -> tuple[list[Shop], dict[str, Any]]:
     """Validate final shops against IDF bbox and schema invariants; build validation report."""
     valid_shops: list[Shop] = []
@@ -53,6 +54,12 @@ def validate_and_summarize(
     shops_with_address = sum(1 for s in valid_shops if s.address)
     shops_with_images = sum(1 for s in valid_shops if s.images)
 
+    total = len(valid_shops) or 1
+    images_by_source = Counter(img.source for s in valid_shops for img in s.images)
+    shops_with_image_by_source = Counter(
+        src for s in valid_shops for src in {img.source for img in s.images}
+    )
+
     conflict_examples = [
         {
             "id": s.id,
@@ -87,8 +94,25 @@ def validate_and_summarize(
             "withOpeningHours": shops_with_hours,
             "withPhone": shops_with_phone,
             "withWebsite": shops_with_website,
+            "withWebsitePct": round(shops_with_website / total * 100, 1),
             "withInstagramUrl": shops_with_instagram,
+            "withInstagramUrlPct": round(shops_with_instagram / total * 100, 1),
             "withImages": shops_with_images,
+            "withImagesPct": round(shops_with_images / total * 100, 1),
+            "imagesBySource": dict(sorted(images_by_source.items())),
+            "shopsWithImageBySource": dict(sorted(shops_with_image_by_source.items())),
+        },
+        "enrichment": {
+            "totalShops": len(valid_shops),
+            "withWebsite": shops_with_website,
+            "withWebsitePct": round(shops_with_website / total * 100, 1),
+            "withInstagramUrl": shops_with_instagram,
+            "withInstagramUrlPct": round(shops_with_instagram / total * 100, 1),
+            "withImages": shops_with_images,
+            "withImagesPct": round(shops_with_images / total * 100, 1),
+            "imagesBySource": dict(sorted(images_by_source.items())),
+            "shopsWithImageBySource": dict(sorted(shops_with_image_by_source.items())),
+            "runStats": enrichment_stats or {},
         },
         "conflictsSummary": {
             "shopsWithConflicts": len(conflict_examples),

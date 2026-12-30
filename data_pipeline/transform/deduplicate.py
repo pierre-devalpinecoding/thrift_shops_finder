@@ -190,13 +190,24 @@ def _priority_sort_key(rec: RawShopRecord, priority_map: dict[str, int] = SOURCE
     return (priority_map.get(rec.source, 99), -len(rec.description or ""))
 
 
+SOCIAL_WEBSITE_HOSTS = ("facebook.com", "fb.com", "instagram.com", "linkedin.com", "youtube.com")
+
+
+def _is_social_website(url: str | None) -> bool:
+    if not url:
+        return False
+    low = url.lower()
+    return any(f"//{h}" in low or f".{h}/" in low or low.endswith(f".{h}") for h in SOCIAL_WEBSITE_HOSTS)
+
+
 def _pick_website(records: list[RawShopRecord]) -> str | None:
     candidates = [r for r in records if r.website]
     if not candidates:
         return None
-    # Prefer https:// and higher priority source
+    # Prefer non-social official websites, https://, and higher priority source
     candidates.sort(
         key=lambda r: (
+            1 if _is_social_website(r.website) else 0,
             0 if (r.website or "").startswith("https://") else 1,
             SOURCE_PRIORITY.get(r.source, 99),
         )

@@ -1,8 +1,10 @@
-import { Heart, List, Map as MapIcon, Search, Settings, SlidersHorizontal, X } from 'lucide-react';
+import { Heart, List, LocateFixed, Map as MapIcon, Search, Settings, SlidersHorizontal, X } from 'lucide-react';
 import { CATEGORY_MAP, PRODUCT_CATEGORIES, type ProductCategory } from '../../types/shop';
 import { CategoryIcon } from '../CategoryIcon';
 
 export type AppTab = 'map' | 'list' | 'favorites' | 'settings';
+
+const RADIUS_OPTIONS: readonly number[] = [1, 2, 5, 10];
 
 interface TopBarProps {
   activeTab: AppTab;
@@ -14,6 +16,13 @@ interface TopBarProps {
   activeFilterCount: number;
   onOpenFilters: () => void;
   favoritesCount: number;
+  aroundMeActive: boolean;
+  maxDistanceKm: number | null;
+  aroundMePending: boolean;
+  aroundMeHint: string | null;
+  onToggleAroundMe: () => void;
+  onSelectMaxDistanceKm: (km: number | null) => void;
+  onDismissAroundMeHint: () => void;
 }
 
 const DESKTOP_NAV_ITEMS: { id: AppTab; label: string }[] = [
@@ -46,6 +55,13 @@ export function TopBar({
   activeFilterCount,
   onOpenFilters,
   favoritesCount,
+  aroundMeActive,
+  maxDistanceKm,
+  aroundMePending,
+  aroundMeHint,
+  onToggleAroundMe,
+  onSelectMaxDistanceKm,
+  onDismissAroundMeHint,
 }: TopBarProps) {
   return (
     <header className="app-header">
@@ -126,7 +142,25 @@ export function TopBar({
         </div>
       </div>
 
-      <div className="category-rail" role="group" aria-label="Filtrer par catégorie">
+      <div className="category-rail" role="group" aria-label="Filtres rapides et catégories">
+        <button
+          type="button"
+          className={`category-chip around-me-chip ${aroundMeActive ? 'around-me-chip--active' : ''}`}
+          aria-pressed={aroundMeActive}
+          onClick={onToggleAroundMe}
+        >
+          <LocateFixed size={14} aria-hidden="true" />
+          <span>
+            {aroundMePending
+              ? 'Localisation…'
+              : aroundMeActive && maxDistanceKm !== null
+                ? `Autour de moi · ${maxDistanceKm} km`
+                : 'Autour de moi'}
+          </span>
+        </button>
+
+        <span className="category-rail__divider" aria-hidden="true" />
+
         {PRODUCT_CATEGORIES.map((cat) => {
           const isSelected = selectedCategories.includes(cat.id);
           const meta = CATEGORY_MAP[cat.id];
@@ -149,6 +183,48 @@ export function TopBar({
           );
         })}
       </div>
+
+      {aroundMeActive && (
+        <div className="radius-bar" role="group" aria-label="Rayon autour de moi">
+          <span className="eyebrow-tag" style={{ flexShrink: 0 }}>Rayon</span>
+          {RADIUS_OPTIONS.map((km) => {
+            const selected = maxDistanceKm === km;
+            return (
+              <button
+                key={km}
+                type="button"
+                className={`radius-pill ${selected ? 'radius-pill--active' : ''}`}
+                aria-pressed={selected}
+                onClick={() => onSelectMaxDistanceKm(km)}
+              >
+                {km} km
+              </button>
+            );
+          })}
+          <button
+            type="button"
+            className={`radius-pill ${maxDistanceKm === null ? 'radius-pill--active' : ''}`}
+            aria-pressed={maxDistanceKm === null}
+            onClick={() => onSelectMaxDistanceKm(null)}
+          >
+            Tout
+          </button>
+        </div>
+      )}
+
+      {aroundMeHint && (
+        <div className="around-me-hint" role="status">
+          <span>{aroundMeHint}</span>
+          <button
+            type="button"
+            className="status-banner__close"
+            onClick={onDismissAroundMeHint}
+            aria-label="Fermer l'indication de localisation"
+          >
+            <X size={15} aria-hidden="true" />
+          </button>
+        </div>
+      )}
     </header>
   );
 }

@@ -1,3 +1,4 @@
+import { Camera } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { CATEGORY_MAP, type ImageType, type ProductCategory, type ShopImage as ShopImageType } from '../../types/shop';
 import { resolveAssetUrl } from '../../utils/urls';
@@ -45,29 +46,15 @@ export function ShopMedia({
   compact = false,
 }: ShopImageProps) {
   const [hasError, setHasError] = useState(false);
+  const [isLoaded, setIsLoaded] = useState(false);
 
   useEffect(() => {
     setHasError(false);
+    setIsLoaded(false);
   }, [image?.url]);
 
   const catMeta = CATEGORY_MAP[primaryCategory] ?? CATEGORY_MAP.general;
-
-  if (image?.url && !hasError) {
-    return (
-      <div className="shop-media">
-        <img
-          src={resolveAssetUrl(image.url)}
-          alt={`${shopName} — ${IMAGE_TYPE_LABELS[image.imageType] ?? 'Photo'}`}
-          className="shop-media__img"
-          loading="lazy"
-          onError={() => setHasError(true)}
-        />
-        {showProvenance && (
-          <span className="shop-media__provenance">{formatImageProvenance(image)}</span>
-        )}
-      </div>
-    );
-  }
+  const shouldRenderRemote = Boolean(image?.url && !hasError);
 
   return (
     <div
@@ -77,7 +64,7 @@ export function ShopMedia({
         color: catMeta.color,
       }}
     >
-      <div className="shop-media__placeholder">
+      <div className="shop-media__placeholder" aria-hidden={shouldRenderRemote && isLoaded}>
         <div className="shop-media__pattern" aria-hidden="true" />
         <div className="shop-media__placeholder-icon" style={{ color: catMeta.color }}>
           <CategoryIcon category={primaryCategory} size={compact ? 16 : 20} />
@@ -86,6 +73,32 @@ export function ShopMedia({
           <span className="shop-media__placeholder-label">{catMeta.shortLabel}</span>
         )}
       </div>
+
+      {shouldRenderRemote && image && (
+        <img
+          src={resolveAssetUrl(image.url)}
+          alt={`${shopName} — ${IMAGE_TYPE_LABELS[image.imageType] ?? 'Photo'}`}
+          className={`shop-media__img ${isLoaded ? 'shop-media__img--loaded' : ''}`}
+          loading="lazy"
+          decoding="async"
+          referrerPolicy="no-referrer"
+          onLoad={() => setIsLoaded(true)}
+          onError={() => {
+            setHasError(true);
+            setIsLoaded(false);
+          }}
+        />
+      )}
+
+      {shouldRenderRemote && isLoaded && !showProvenance && (
+        <span className="shop-media__photo-badge" aria-hidden="true" title="Photo disponible">
+          <Camera size={11} />
+        </span>
+      )}
+
+      {shouldRenderRemote && isLoaded && showProvenance && image && (
+        <span className="shop-media__provenance">{formatImageProvenance(image)}</span>
+      )}
     </div>
   );
 }

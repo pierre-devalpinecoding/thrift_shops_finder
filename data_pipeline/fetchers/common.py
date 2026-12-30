@@ -1,8 +1,10 @@
-"""Shared HTTP client and cache helpers for fetchers."""
+"""Shared HTTP client, cache helpers, and noise-filtering utilities for fetchers."""
 
 from __future__ import annotations
 
 import json
+import re
+import unicodedata
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Callable
@@ -11,6 +13,120 @@ import httpx
 
 DEFAULT_USER_AGENT = "TrouveIdfPipeline/1.0 (+https://github.com/trouve-idf)"
 DEFAULT_TIMEOUT = 60.0
+
+# Explicit keep-list for true second-hand chains (overrides overly broad checks)
+KNOWN_SECOND_HAND_CHAINS: tuple[str, ...] = (
+    "emmaus",
+    "emmaüs",
+    "ding fring",
+    "guerrisol",
+    "kilo shop",
+    "kilo-shop",
+    "free'p'star",
+    "freepstar",
+    "easy cash",
+    "easycash",
+    "cash converters",
+    "cash express",
+    "gibert",
+    "oxfam",
+    "secours populaire",
+    "croix-rouge",
+    "croix rouge",
+    "ressourcerie",
+    "recyclerie",
+    "boulinier",
+    "book off",
+    "bookoff",
+    "episode",
+    "épisode",
+    "tilt vintage",
+    "mad vintage",
+    "label emmaus",
+    "la croix rouge",
+    "armée du salut",
+    "armee du salut",
+)
+
+# Commercial / mainstream retail chains that are not true thrift/second-hand shops
+EXCLUDED_COMMERCIAL_CHAINS: tuple[str, ...] = (
+    "carrefour",
+    "fnac",
+    "save",
+    "save/psm",
+    "save corner",
+    "point service mobiles",
+)
+
+# Explicit thrift/vintage/second-hand signals that exempt a specialist/auction name
+EXPLICIT_THRIFT_INDICATORS: tuple[str, ...] = (
+    "friperie",
+    "ressourcerie",
+    "recyclerie",
+    "emmaus",
+    "depot-vente",
+    "depot vente",
+    "depot_vente",
+    "seconde main",
+    "second-hand",
+    "second hand",
+    "thrift",
+    "vintage",
+    "brocante",
+)
+
+STAMP_COIN_RE = re.compile(r"\b(?:philateli\w*|numismat\w*)\b", re.IGNORECASE)
+AUCTION_HOUSE_RE = re.compile(
+    r"\b(?:auction\w*|salle\s+des\s+ventes|hotel\s+des\s+ventes|commissaire[- ]priseur\w*)\b",
+    re.IGNORECASE,
+)
+
+
+def _strip_accents_lower(text: str) -> str:
+    return "".join(
+        ch for ch in unicodedata.normalize("NFD", text.lower()) if unicodedata.category(ch) != "Mn"
+    )
+
+
+def has_known_second_hand_chain(name: str) -> bool:
+    low = f" {name.lower()} "
+    return any(chain in low for chain in KNOWN_SECOND_HAND_CHAINS)
+
+
+def is_excluded_brand_or_noise(
+    name: str,
+    *,
+    brand: str | None = None,
+    description: str | None = None,
+    service_type: str | None = None,
+    extra_chains: tuple[str, ...] = (),
+) -> bool:
+    """Return True if a record is commercial non-thrift retail, stamp/coin dealer, or auction house."""
+    if not name:
+        return True
+    if has_known_second_hand_chain(name):
+        return False
+
+    combined_name = f"{name} {brand or ''}".strip()
+    low_name = f" {combined_name.lower()} "
+    if combined_name.lower() == "save" or combined_name.lower().startswith(("save ", "save/")):
+        return True
+
+    for chain in (*EXCLUDED_COMMERCIAL_CHAINS, *extra_chains):
+        c = chain.strip().lower()
+        if c and re.search(rf"(?:^|\b|\s){re.escape(c)}(?:\b|\s|$)", low_name):
+            return True
+
+    # Pure stamp/coin dealers and fine-art auction houses (unless explicitly thrift/vintage/depot-vente)
+    norm_name = _strip_accents_lower(combined_name)
+    if STAMP_COIN_RE.search(norm_name) or AUCTION_HOUSE_RE.search(norm_name):
+        context = _strip_accents_lower(
+            " ".join(x for x in (name, description or "", service_type or "") if x)
+        )
+        if not any(ind in context for ind in EXPLICIT_THRIFT_INDICATORS):
+            return True
+
+    return False
 
 
 def utc_now_iso() -> str:

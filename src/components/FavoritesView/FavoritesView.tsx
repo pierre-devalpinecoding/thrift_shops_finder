@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { CheckCircle2, Heart } from 'lucide-react';
+import { CheckCircle2, Globe, Heart, Instagram } from 'lucide-react';
 import { CATEGORY_MAP, SHOP_TYPE_MAP, type Shop, type UserShopState } from '../../types/shop';
 import { calculateDistanceMeters, formatDistance } from '../../utils/distance';
 import { CategoryIcon } from '../CategoryIcon';
@@ -202,6 +202,35 @@ export function FavoritesView({
                     <p className="favorite-card__note">« {state.note.trim()} »</p>
                   )}
                 </button>
+
+                {(shop.website || shop.instagramUrl) && (
+                  <div className="favorite-card__links" aria-label={`Liens externes de ${shop.name}`}>
+                    {shop.website && (
+                      <a
+                        href={shop.website}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="shop-tile-link"
+                        aria-label={`Site web de ${shop.name}`}
+                      >
+                        <Globe size={12} aria-hidden="true" />
+                        <span>Site</span>
+                      </a>
+                    )}
+                    {shop.instagramUrl && (
+                      <a
+                        href={shop.instagramUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="shop-tile-link"
+                        aria-label={`Instagram de ${shop.name}`}
+                      >
+                        <Instagram size={12} aria-hidden="true" />
+                        <span>Instagram</span>
+                      </a>
+                    )}
+                  </div>
+                )}
               </li>
             );
           })}

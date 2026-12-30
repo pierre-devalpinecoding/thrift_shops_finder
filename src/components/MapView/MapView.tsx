@@ -3,12 +3,12 @@ import 'leaflet.markercluster/dist/MarkerCluster.css';
 import 'leaflet.markercluster/dist/MarkerCluster.Default.css';
 import L from 'leaflet';
 import 'leaflet.markercluster';
-import { Crosshair, List, RotateCcw } from 'lucide-react';
-import { useCallback, useEffect, useRef } from 'react';
+import { Crosshair, List, RotateCcw, Search, X } from 'lucide-react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Circle, MapContainer, Marker, TileLayer, useMap } from 'react-leaflet';
 import type { GeoPosition, GeolocationStatus } from '../../hooks/useGeolocation';
 import { CATEGORY_MAP, type ProductCategory } from '../../types/shop';
-import type { ShopWithMeta } from '../../utils/filterShops';
+import type { MapBounds, ShopWithMeta } from '../../utils/filterShops';
 import { getCategoryMarkerSvg } from '../CategoryIcon';
 
 const PARIS_CENTER: [number, number] = [48.8566, 2.3522];
@@ -40,11 +40,20 @@ interface ClusterLayerProps {
   onSelectShop: (shopId: string) => void;
 }
 
+interface MarkerEntry {
+  marker: L.Marker;
+  category: ProductCategory;
+}
+
 function ShopClusterLayer({ items, selectedShopId, onSelectShop }: ClusterLayerProps) {
   const map = useMap();
   const clusterGroupRef = useRef<L.MarkerClusterGroup | null>(null);
+  const markersByIdRef = useRef<Map<string, MarkerEntry>>(new Map());
+  const selectedShopIdRef = useRef<string | null>(selectedShopId);
+  const prevSelectedShopIdRef = useRef<string | null>(null);
   const onSelectRef = useRef(onSelectShop);
   onSelectRef.current = onSelectShop;
+  selectedShopIdRef.current = selectedShopId;
 
   useEffect(() => {
     const group = L.markerClusterGroup({
@@ -69,17 +78,22 @@ function ShopClusterLayer({ items, selectedShopId, onSelectShop }: ClusterLayerP
     return () => {
       map.removeLayer(group);
       clusterGroupRef.current = null;
+      markersByIdRef.current.clear();
     };
   }, [map]);
 
+  // Rebuild cluster layers ONLY when items changes
   useEffect(() => {
     const group = clusterGroupRef.current;
     if (!group) return;
 
     group.clearLayers();
+    markersByIdRef.current.clear();
+
+    const currentSelectedId = selectedShopIdRef.current;
     const markers: L.Marker[] = items.map(({ shop }) => {
       const primaryCategory = shop.categories[0] ?? 'general';
-      const isSelected = shop.id === selectedShopId;
+      const isSelected = shop.id === currentSelectedId;
       const marker = L.marker([shop.latitude, shop.longitude], {
         icon: createShopDivIcon(primaryCategory, isSelected),
         title: shop.name,
@@ -89,21 +103,48 @@ function ShopClusterLayer({ items, selectedShopId, onSelectShop }: ClusterLayerP
       marker.on('click', () => {
         onSelectRef.current(shop.id);
       });
+      markersByIdRef.current.set(shop.id, { marker, category: primaryCategory });
       return marker;
     });
 
     group.addLayers(markers);
-  }, [items, selectedShopId]);
+    prevSelectedShopIdRef.current = currentSelectedId;
+  }, [items]);
+
+  // Lightweight selection update: touch ONLY the previous and newly selected markers
+  useEffect(() => {
+    const prevId = prevSelectedShopIdRef.current;
+    if (prevId && prevId !== selectedShopId) {
+      const prevEntry = markersByIdRef.current.get(prevId);
+      if (prevEntry) {
+        prevEntry.marker.setIcon(createShopDivIcon(prevEntry.category, false));
+        prevEntry.marker.setZIndexOffset(0);
+      }
+    }
+
+    if (selectedShopId) {
+      const nextEntry = markersByIdRef.current.get(selectedShopId);
+      if (nextEntry) {
+        nextEntry.marker.setIcon(createShopDivIcon(nextEntry.category, true));
+        nextEntry.marker.setZIndexOffset(500);
+      }
+    }
+
+    prevSelectedShopIdRef.current = selectedShopId;
+  }, [selectedShopId]);
 
   return null;
 }
 
 interface MapResizeHandlerProps {
   onMapReady: (map: L.Map) => void;
+  onUserMoveEnd: () => void;
 }
 
-function MapInstanceBridge({ onMapReady }: MapResizeHandlerProps) {
+function MapInstanceBridge({ onMapReady, onUserMoveEnd }: MapResizeHandlerProps) {
   const map = useMap();
+  const onUserMoveEndRef = useRef(onUserMoveEnd);
+  onUserMoveEndRef.current = onUserMoveEnd;
 
   useEffect(() => {
     onMapReady(map);
@@ -112,7 +153,16 @@ function MapInstanceBridge({ onMapReady }: MapResizeHandlerProps) {
       map.invalidateSize({ animate: false });
     });
     observer.observe(container);
-    return () => observer.disconnect();
+
+    const handleMoveEnd = () => {
+      onUserMoveEndRef.current();
+    };
+    map.on('moveend', handleMoveEnd);
+
+    return () => {
+      observer.disconnect();
+      map.off('moveend', handleMoveEnd);
+    };
   }, [map, onMapReady]);
 
   return null;
@@ -126,6 +176,10 @@ interface MapViewProps {
   gpsStatus: GeolocationStatus;
   onRequestLocation: () => void;
   onSwitchToList: () => void;
+  activeMapBounds: MapBounds | null;
+  onSearchInBounds: (bounds: MapBounds) => void;
+  onClearMapBounds: () => void;
+  flyToUserTrigger?: number;
   hideResultsDock?: boolean;
 }
 
@@ -137,37 +191,83 @@ export function MapView({
   gpsStatus,
   onRequestLocation,
   onSwitchToList,
+  activeMapBounds,
+  onSearchInBounds,
+  onClearMapBounds,
+  flyToUserTrigger = 0,
   hideResultsDock = false,
 }: MapViewProps) {
   const mapRef = useRef<L.Map | null>(null);
   const hasCenteredOnUserRef = useRef(false);
+  const programmaticMoveRef = useRef(false);
+  const lastFlownShopIdRef = useRef<string | null>(null);
+  const [mapReady, setMapReady] = useState(false);
+  const [areaDirty, setAreaDirty] = useState(false);
+
+  const runProgrammaticFly = useCallback((fn: (map: L.Map) => void) => {
+    const map = mapRef.current;
+    if (!map) return;
+    programmaticMoveRef.current = true;
+    fn(map);
+  }, []);
 
   const handleMapReady = useCallback((map: L.Map) => {
     mapRef.current = map;
+    setMapReady(true);
+  }, []);
+
+  const handleUserMoveEnd = useCallback(() => {
+    if (programmaticMoveRef.current) {
+      programmaticMoveRef.current = false;
+      return;
+    }
+    setAreaDirty(true);
   }, []);
 
   useEffect(() => {
-    if (userPosition && mapRef.current && !hasCenteredOnUserRef.current) {
+    if (userPosition && mapReady && !hasCenteredOnUserRef.current && !selectedShopId) {
       hasCenteredOnUserRef.current = true;
-      mapRef.current.flyTo([userPosition.lat, userPosition.lng], 13, { duration: 0.7 });
+      runProgrammaticFly((map) => {
+        map.flyTo([userPosition.lat, userPosition.lng], 13, { duration: 0.7 });
+      });
     }
-  }, [userPosition]);
+  }, [userPosition, mapReady, selectedShopId, runProgrammaticFly]);
 
   useEffect(() => {
-    if (!selectedShopId || !mapRef.current) return;
+    if (!flyToUserTrigger || !userPosition || !mapReady) return;
+    hasCenteredOnUserRef.current = true;
+    runProgrammaticFly((map) => {
+      map.flyTo([userPosition.lat, userPosition.lng], Math.max(map.getZoom(), 14), { duration: 0.65 });
+    });
+  }, [flyToUserTrigger, userPosition, mapReady, runProgrammaticFly]);
+
+  useEffect(() => {
+    if (!selectedShopId) {
+      lastFlownShopIdRef.current = null;
+      return;
+    }
+    if (!mapReady || !mapRef.current) return;
+    if (lastFlownShopIdRef.current === selectedShopId) return;
+
     const match = items.find((i) => i.shop.id === selectedShopId);
     if (!match) return;
+
+    lastFlownShopIdRef.current = selectedShopId;
     const map = mapRef.current;
     const target: [number, number] = [match.shop.latitude, match.shop.longitude];
     const targetZoom = Math.max(map.getZoom(), 15);
     if (!map.getBounds().contains(target) || map.getZoom() < 14) {
-      map.flyTo(target, targetZoom, { duration: 0.55 });
+      runProgrammaticFly((m) => {
+        m.flyTo(target, targetZoom, { duration: 0.55 });
+      });
     }
-  }, [selectedShopId, items]);
+  }, [selectedShopId, items, mapReady, runProgrammaticFly]);
 
   const handleRecenterGps = () => {
     if (userPosition && mapRef.current) {
-      mapRef.current.flyTo([userPosition.lat, userPosition.lng], 14, { duration: 0.6 });
+      runProgrammaticFly((map) => {
+        map.flyTo([userPosition.lat, userPosition.lng], 14, { duration: 0.6 });
+      });
     } else {
       hasCenteredOnUserRef.current = false;
       onRequestLocation();
@@ -175,7 +275,27 @@ export function MapView({
   };
 
   const handleResetParis = () => {
-    mapRef.current?.flyTo(PARIS_CENTER, DEFAULT_ZOOM, { duration: 0.6 });
+    runProgrammaticFly((map) => {
+      map.flyTo(PARIS_CENTER, DEFAULT_ZOOM, { duration: 0.6 });
+    });
+  };
+
+  const handleSearchAreaClick = () => {
+    const map = mapRef.current;
+    if (!map) return;
+    const bounds = map.getBounds();
+    setAreaDirty(false);
+    onSearchInBounds({
+      south: bounds.getSouth(),
+      west: bounds.getWest(),
+      north: bounds.getNorth(),
+      east: bounds.getEast(),
+    });
+  };
+
+  const handleClearAreaClick = () => {
+    setAreaDirty(false);
+    onClearMapBounds();
   };
 
   const countLabel =
@@ -195,7 +315,7 @@ export function MapView({
         zoomControl={false}
         className="map-container"
       >
-        <MapInstanceBridge onMapReady={handleMapReady} />
+        <MapInstanceBridge onMapReady={handleMapReady} onUserMoveEnd={handleUserMoveEnd} />
         <TileLayer
           url="https://{s}.tile.openstreetmap.fr/osmfr/{z}/{x}/{y}.png"
           maxZoom={20}
@@ -224,6 +344,32 @@ export function MapView({
           </>
         )}
       </MapContainer>
+
+      {(areaDirty || activeMapBounds !== null) && (
+        <div className="map-area-actions">
+          {areaDirty && (
+            <button
+              type="button"
+              className="map-area-pill"
+              onClick={handleSearchAreaClick}
+            >
+              <Search size={14} aria-hidden="true" />
+              <span>Chercher dans cette zone</span>
+            </button>
+          )}
+          {activeMapBounds !== null && (
+            <button
+              type="button"
+              className="map-area-pill map-area-pill--active"
+              onClick={handleClearAreaClick}
+              aria-label="Désactiver le filtre de zone de la carte"
+            >
+              <span>Zone de la carte active</span>
+              <X size={14} aria-hidden="true" />
+            </button>
+          )}
+        </div>
+      )}
 
       <div className="map-controls" role="group" aria-label="Contrôles de la carte">
         <button
