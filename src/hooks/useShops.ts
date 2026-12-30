@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import type { RegionConfig } from '../types/region';
 import type { Shop, ShopCatalogue } from '../types/shop';
 import { getCatalogueUrl } from '../utils/urls';
 
@@ -10,11 +11,12 @@ export interface UseShopsResult {
   reload: () => void;
 }
 
-export function useShops(): UseShopsResult {
+export function useShops(region: RegionConfig): UseShopsResult {
   const [catalogue, setCatalogue] = useState<ShopCatalogue | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
   const [reloadToken, setReloadToken] = useState(0);
+  const prevRegionIdRef = useRef(region.id);
 
   const reload = useCallback(() => {
     setReloadToken((n) => n + 1);
@@ -24,11 +26,16 @@ export function useShops(): UseShopsResult {
     const controller = new AbortController();
     let active = true;
 
+    if (prevRegionIdRef.current !== region.id) {
+      prevRegionIdRef.current = region.id;
+      setCatalogue(null);
+    }
+
     async function load() {
       setIsLoading(true);
       setError(null);
       try {
-        const res = await fetch(getCatalogueUrl(), { signal: controller.signal });
+        const res = await fetch(getCatalogueUrl(region), { signal: controller.signal });
         if (!res.ok) {
           throw new Error(`HTTP ${res.status}`);
         }
@@ -60,7 +67,7 @@ export function useShops(): UseShopsResult {
       active = false;
       controller.abort();
     };
-  }, [reloadToken]);
+  }, [region.id, region.dataFile, reloadToken]);
 
   return {
     catalogue,

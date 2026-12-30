@@ -1,0 +1,175 @@
+{
+  "summary": {
+    "regionId": "lausanne",
+    "regionName": "Lausanne & Arc lémanique",
+    "totalFinalShops": 63,
+    "validationErrorsCount": 0,
+    "departmentsCovered": [
+      "VD"
+    ],
+    "missingDepartments": []
+  },
+  "sources": {
+    "osm": {
+      "rawFetched": 93,
+      "afterSourceFilter": 68,
+      "excludedByOverrides": 0,
+      "droppedOutOfRegionOrInvalid": 4,
+      "normalizedCount": 64,
+      "fetchedAt": "2026-12-30T12:53:20Z"
+    }
+  },
+  "normalizationDropped": {
+    "osm": 4
+  },
+  "deduplication": {
+    "inputNormalizedRecords": 64,
+    "outputDeduplicatedShops": 63,
+    "mergedDuplicatesCount": 1,
+    "stageMatches": {
+      "siret": 0,
+      "contributor_id": 0,
+      "name_address": 0,
+      "geo_proximity": 1
+    },
+    "skippedDistantSiretCount": 0,
+    "skippedDistantSiretSample": [],
+    "shopsWithConflicts": 1,
+    "conflictFieldCounts": {
+      "openingHours": 1,
+      "coordinates": 1
+    }
+  },
+  "overrides": {
+    "excludedPostDedup": 0,
+    "overriddenShops": 0,
+    "addedManualShops": 0
+  },
+  "distributions": {
+    "byDepartment": {
+      "VD": 63
+    },
+    "byCountry": {
+      "CH": 63
+    },
+    "byCategory": {
+      "antiques_vintage": 24,
+      "books_media": 1,
+      "clothing": 20,
+      "general": 21,
+      "home_decor": 1,
+      "sports_outdoor": 1
+    },
+    "byShopType": {
+      "charity_shop": 10,
+      "friperie": 12,
+      "general_second_hand": 16,
+      "ressourcerie": 1,
+      "vintage_shop": 24
+    },
+    "byConfidence": {
+      "high": 33,
+      "low": 25,
+      "medium": 5
+    },
+    "dataSourceRefsCount": {
+      "osm": 64
+    }
+  },
+  "completeness": {
+    "withAddress": 38,
+    "withOpeningHours": 42,
+    "withPhone": 34,
+    "withWebsite": 37,
+    "withWebsitePct": 58.7,
+    "withInstagramUrl": 24,
+    "withInstagramUrlPct": 38.1,
+    "withImages": 30,
+    "withImagesPct": 47.6,
+    "withMultiImages": 30,
+    "totalImages": 130,
+    "imagesBySource": {
+      "official_website": 130
+    },
+    "shopsWithImageBySource": {
+      "official_website": 30
+    }
+  },
+  "enrichment": {
+    "totalShops": 63,
+    "withWebsite": 37,
+    "withWebsitePct": 58.7,
+    "withInstagramUrl": 24,
+    "withInstagramUrlPct": 38.1,
+    "withImages": 30,
+    "withImagesPct": 47.6,
+    "withMultiImages": 30,
+    "totalImages": 130,
+    "imagesBySource": {
+      "official_website": 130
+    },
+    "shopsWithImageBySource": {
+      "official_website": 30
+    },
+    "runStats": {
+      "cacheVersion": 2,
+      "uniqueWebsitesFetchedOrCached": 642,
+      "websitesOk": 530,
+      "websitesRobotsBlocked": 2,
+      "websitesErrored": 110,
+      "addedInstagramFromWebsites": 18,
+      "addedWikimediaImages": 0,
+      "addedWebsiteImages": 130,
+      "addedWebsiteGalleryImages": 116,
+      "addedInstagramImages": 0,
+      "rejectedGenericBannerUrls": []
+    }
+  },
+  "conflictsSummary": {
+    "shopsWithConflicts": 1,
+    "conflictFieldCounts": {
+      "openingHours": 1,
+      "coordinates": 1
+    },
+    "sampleConflicts": [
+      {
+        "id": "vd-VD-l-aubaine-antiquites-565eca",
+        "name": "L'Aubaine Antiquités",
+        "department": "VD",
+        "conflicts": [
+          {
+            "field": "openingHours",
+            "selected": "Mo-Fr 08:30-11:45,14:00-18:15; Sa 10:00-16:00",
+            "values": [
+              {
+                "source": "osm",
+                "value": "Mo-Fr 08:30-11:45,14:00-18:15; Sa 10:00-16:00"
+              },
+              {
+                "source": "osm",
+                "value": "Mo-Fr 14:00-18:30; Sa 10:00-16:00"
+              }
+            ]
+          },
+          {
+            "field": "coordinates",
+            "maxDeltaMeters": 47.2,
+            "values": [
+              {
+                "source": "osm",
+                "latitude": 46.5163828,
+                "longitude": 6.6273131
+              },
+              {
+                "source": "osm",
+                "latitude": 46.5162501,
+                "longitude": 6.626727
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "validationErrors": []
+}

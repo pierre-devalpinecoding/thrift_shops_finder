@@ -13,9 +13,9 @@ import {
   Share2,
   X,
 } from 'lucide-react';
+import { getSubregionLabel, type RegionId } from '../../types/region';
 import {
   CATEGORY_MAP,
-  IDF_DEPARTMENTS,
   SHOP_TYPE_MAP,
   type UserShopState,
 } from '../../types/shop';
@@ -35,6 +35,7 @@ import { PhotoGalleryDialog } from './PhotoGalleryDialog';
 import { ShopDetailCarousel } from './ShopDetailCarousel';
 
 interface ShopDetailProps {
+  regionId: RegionId;
   item: ShopWithMeta;
   userState?: UserShopState;
   onToggleFavorite: (shopId: string) => void;
@@ -71,6 +72,7 @@ function legacyCopyText(text: string): boolean {
 }
 
 export function ShopDetailContent({
+  regionId,
   item,
   userState,
   onToggleFavorite,
@@ -116,7 +118,7 @@ export function ShopDetailContent({
   };
 
   const handleShare = async () => {
-    const url = buildShopShareUrl(shop.id);
+    const url = buildShopShareUrl(shop.id, regionId);
     if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
       try {
         await navigator.share({
@@ -155,7 +157,8 @@ export function ShopDetailContent({
   const distanceLabel = formatDistance(distanceMeters);
   const isFav = Boolean(userState?.isFavorite);
   const isVisited = Boolean(userState?.isVisited);
-  const deptName = IDF_DEPARTMENTS[shop.department] ?? shop.department;
+  const deptName = getSubregionLabel(shop.department);
+  const deptDisplay = deptName !== shop.department ? `${deptName} (${shop.department})` : deptName;
 
   const fullAddress = [
     shop.address,
@@ -170,7 +173,7 @@ export function ShopDetailContent({
   return (
     <div style={{ display: 'flex', flexDirection: 'column', height: '100%', minHeight: 0 }}>
       <div className="shop-detail-sheet__handle-bar">
-        <span className="eyebrow-tag">{shopTypeLabel} · {deptName} ({shop.department})</span>
+        <span className="eyebrow-tag">{shopTypeLabel} · {deptDisplay}</span>
         {onClose && (
           <button
             type="button"
@@ -339,7 +342,7 @@ export function ShopDetailContent({
               <div className="shop-detail__meta-label">Adresse</div>
               <div>{fullAddress || 'Non renseigné'}</div>
               <div style={{ fontSize: 12, color: 'var(--color-muted)' }}>
-                {deptName} ({shop.department})
+                {deptDisplay}
               </div>
             </div>
           </div>

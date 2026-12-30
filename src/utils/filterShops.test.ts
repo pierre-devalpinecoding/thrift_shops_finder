@@ -217,4 +217,39 @@ describe('filterShops', () => {
     );
     expect(inBounds.map((r) => r.shop.id)).toEqual(['shop-1']);
   });
+
+  it('filters by Swiss cantons and cross-border department codes (GE, VD, 74)', () => {
+    const swissShops: Shop[] = [
+      {
+        ...BASE_SHOPS[0],
+        id: 'ge-1',
+        name: 'Friperie des Bains',
+        city: 'Genève',
+        postalCode: '1205',
+        department: 'GE',
+      },
+      {
+        ...BASE_SHOPS[0],
+        id: 'vd-1',
+        name: 'Vestiaire du Flon',
+        city: 'Lausanne',
+        postalCode: '1003',
+        department: 'VD',
+      },
+    ];
+
+    const geOnly = filterShops(
+      swissShops,
+      { ...EMPTY_CRITERIA, departments: ['GE'] },
+      { userPosition: null, userShopStates: {} }
+    );
+    expect(geOnly.map((r) => r.shop.id)).toEqual(['ge-1']);
+
+    const vdOnly = filterShops(
+      swissShops,
+      { ...EMPTY_CRITERIA, departments: ['VD'] },
+      { userPosition: null, userShopStates: {} }
+    );
+    expect(vdOnly.map((r) => r.shop.id)).toEqual(['vd-1']);
+  });
 });

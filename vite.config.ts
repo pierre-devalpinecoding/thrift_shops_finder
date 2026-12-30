@@ -20,10 +20,10 @@ export default defineConfig({
     VitePWA({
       registerType: 'autoUpdate',
       manifest: {
-        name: 'TROUVÉ — Seconde main Île-de-France',
+        name: 'TROUVÉ — Seconde main & Friperies',
         short_name: 'TROUVÉ',
         description:
-          'Guide cartographique des friperies, ressourceries et boutiques de seconde main à Paris et en Île-de-France.',
+          'Guide cartographique des friperies, ressourceries, brocantes et boutiques de seconde main à Paris, Île-de-France, Genève et Lausanne.',
         lang: 'fr',
         start_url: base,
         scope: base,
@@ -54,17 +54,17 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,ico,woff2}'],
-        globIgnores: ['**/data/shops.json'],
+        globIgnores: ['**/data/shops*.json'],
         navigateFallback: 'index.html',
         runtimeCaching: [
           {
-            urlPattern: /data\/shops\.json$/i,
+            urlPattern: /data\/shops(?:-[a-z0-9-]+)?\.json$/i,
             handler: 'NetworkFirst',
             options: {
               cacheName: 'shops-catalogue-cache',
               networkTimeoutSeconds: 4,
               expiration: {
-                maxEntries: 2,
+                maxEntries: 6,
                 maxAgeSeconds: 60 * 60 * 24 * 14,
               },
               cacheableResponse: {

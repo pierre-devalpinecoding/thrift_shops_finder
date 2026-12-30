@@ -1,0 +1,306 @@
+{
+  "summary": {
+    "regionId": "geneva",
+    "regionName": "Genève & alentours",
+    "totalFinalShops": 64,
+    "validationErrorsCount": 0,
+    "departmentsCovered": [
+      "01",
+      "74",
+      "GE"
+    ],
+    "missingDepartments": [
+      "VD"
+    ]
+  },
+  "sources": {
+    "osm": {
+      "rawFetched": 98,
+      "afterSourceFilter": 57,
+      "excludedByOverrides": 0,
+      "droppedOutOfRegionOrInvalid": 0,
+      "normalizedCount": 57,
+      "fetchedAt": "2026-12-30T12:53:08Z"
+    },
+    "ademe": {
+      "rawFetched": 17,
+      "afterSourceFilter": 14,
+      "excludedByOverrides": 0,
+      "droppedOutOfRegionOrInvalid": 0,
+      "normalizedCount": 14,
+      "fetchedAt": "2026-12-30T12:53:08Z"
+    }
+  },
+  "normalizationDropped": {
+    "osm": 0,
+    "ademe": 0
+  },
+  "deduplication": {
+    "inputNormalizedRecords": 71,
+    "outputDeduplicatedShops": 64,
+    "mergedDuplicatesCount": 7,
+    "stageMatches": {
+      "siret": 0,
+      "contributor_id": 0,
+      "name_address": 2,
+      "geo_proximity": 5
+    },
+    "skippedDistantSiretCount": 1,
+    "skippedDistantSiretSample": [
+      {
+        "siret": "77567227221138",
+        "a": "ademe:mWE5G8UmkBoKrFuLn3xb4c",
+        "b": "ademe:4Xav2rLjschEJsemBEzoVs",
+        "distanceMeters": 6425.0
+      }
+    ],
+    "shopsWithConflicts": 4,
+    "conflictFieldCounts": {
+      "coordinates": 3,
+      "openingHours": 1,
+      "phone": 1,
+      "website": 1
+    }
+  },
+  "overrides": {
+    "excludedPostDedup": 0,
+    "overriddenShops": 0,
+    "addedManualShops": 0
+  },
+  "distributions": {
+    "byDepartment": {
+      "GE": 42,
+      "VD": 0,
+      "01": 11,
+      "74": 11
+    },
+    "byCountry": {
+      "CH": 42,
+      "FR": 22
+    },
+    "byCategory": {
+      "antiques_vintage": 21,
+      "books_media": 8,
+      "clothing": 23,
+      "electronics": 7,
+      "furniture": 9,
+      "general": 21,
+      "home_decor": 9,
+      "sports_outdoor": 10,
+      "toys_children": 8
+    },
+    "byShopType": {
+      "charity_shop": 16,
+      "depot_vente": 2,
+      "emmaus": 4,
+      "friperie": 10,
+      "general_second_hand": 14,
+      "recyclerie": 5,
+      "ressourcerie": 2,
+      "vintage_shop": 11
+    },
+    "byConfidence": {
+      "high": 26,
+      "low": 21,
+      "medium": 17
+    },
+    "dataSourceRefsCount": {
+      "ademe": 14,
+      "osm": 57
+    }
+  },
+  "completeness": {
+    "withAddress": 43,
+    "withOpeningHours": 38,
+    "withPhone": 38,
+    "withWebsite": 33,
+    "withWebsitePct": 51.6,
+    "withInstagramUrl": 20,
+    "withInstagramUrlPct": 31.2,
+    "withImages": 25,
+    "withImagesPct": 39.1,
+    "withMultiImages": 23,
+    "totalImages": 97,
+    "imagesBySource": {
+      "official_website": 97
+    },
+    "shopsWithImageBySource": {
+      "official_website": 25
+    }
+  },
+  "enrichment": {
+    "totalShops": 64,
+    "withWebsite": 33,
+    "withWebsitePct": 51.6,
+    "withInstagramUrl": 20,
+    "withInstagramUrlPct": 31.2,
+    "withImages": 25,
+    "withImagesPct": 39.1,
+    "withMultiImages": 23,
+    "totalImages": 97,
+    "imagesBySource": {
+      "official_website": 97
+    },
+    "shopsWithImageBySource": {
+      "official_website": 25
+    },
+    "runStats": {
+      "cacheVersion": 2,
+      "uniqueWebsitesFetchedOrCached": 641,
+      "websitesOk": 529,
+      "websitesRobotsBlocked": 2,
+      "websitesErrored": 110,
+      "addedInstagramFromWebsites": 10,
+      "addedWikimediaImages": 0,
+      "addedWebsiteImages": 97,
+      "addedWebsiteGalleryImages": 84,
+      "addedInstagramImages": 0,
+      "rejectedGenericBannerUrls": []
+    }
+  },
+  "conflictsSummary": {
+    "shopsWithConflicts": 4,
+    "conflictFieldCounts": {
+      "coordinates": 3,
+      "openingHours": 1,
+      "phone": 1,
+      "website": 1
+    },
+    "sampleConflicts": [
+      {
+        "id": "ge-01-cameleon-de-gex-931bbf",
+        "name": "Caméléon de Gex",
+        "department": "01",
+        "conflicts": [
+          {
+            "field": "coordinates",
+            "maxDeltaMeters": 50.1,
+            "values": [
+              {
+                "source": "ademe",
+                "latitude": 46.3330581,
+                "longitude": 6.0580048
+              },
+              {
+                "source": "ademe",
+                "latitude": 46.33288172616844,
+                "longitude": 6.057404259245583
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "ge-01-la-boutique-solidaire-dc46cc",
+        "name": "La Boutique Solidaire",
+        "department": "01",
+        "conflicts": [
+          {
+            "field": "openingHours",
+            "selected": "We-Fr 13:00-17:30; Sa 08:30-13:30",
+            "values": [
+              {
+                "source": "osm",
+                "value": "We-Fr 13:00-17:30; Sa 08:30-13:30"
+              },
+              {
+                "source": "ademe",
+                "value": "mercredi: de: 13h00 à: 17h30, jeudi: de: 13h00 à: 17h30, vendredi: de: 13h00 à: 17h30, samedi: de: 0845 à: 13h30"
+              }
+            ]
+          },
+          {
+            "field": "coordinates",
+            "maxDeltaMeters": 58.7,
+            "values": [
+              {
+                "source": "osm",
+                "latitude": 46.2541387,
+                "longitude": 6.0265213
+              },
+              {
+                "source": "ademe",
+                "latitude": 46.2545549,
+                "longitude": 6.026051799999999
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "ge-74-cash-express-12bca9",
+        "name": "Cash Express",
+        "department": "74",
+        "conflicts": [
+          {
+            "field": "phone",
+            "selected": "+33 4 50 79 34 04",
+            "values": [
+              {
+                "source": "osm",
+                "value": "+33 4 50 79 34 04"
+              },
+              {
+                "source": "ademe",
+                "value": "+33 4 57 43 05 12"
+              }
+            ]
+          },
+          {
+            "field": "website",
+            "selected": "https://www.cashexpress.fr/magasin-annemasse,292.html",
+            "values": [
+              {
+                "source": "osm",
+                "value": "https://www.cashexpress.fr/magasin-annemasse,292.html"
+              },
+              {
+                "source": "ademe",
+                "value": "https://www.cashexpress.fr/produits-occasions/magasin-annemasse,426.html"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "ge-74-emmaus-80b468",
+        "name": "Emmaüs",
+        "department": "74",
+        "conflicts": [
+          {
+            "field": "coordinates",
+            "maxDeltaMeters": 172.8,
+            "values": [
+              {
+                "source": "osm",
+                "latitude": 46.1814622,
+                "longitude": 6.2790639
+              },
+              {
+                "source": "osm",
+                "latitude": 46.1811562,
+                "longitude": 6.2788879
+              },
+              {
+                "source": "osm",
+                "latitude": 46.180014,
+                "longitude": 6.2782691
+              },
+              {
+                "source": "osm",
+                "latitude": 46.1803272,
+                "longitude": 6.2786584
+              },
+              {
+                "source": "osm",
+                "latitude": 46.1799633,
+                "longitude": 6.2784723
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "validationErrors": []
+}

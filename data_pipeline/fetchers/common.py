@@ -46,6 +46,15 @@ KNOWN_SECOND_HAND_CHAINS: tuple[str, ...] = (
     "la croix rouge",
     "armée du salut",
     "armee du salut",
+    "renfile",
+    "brocki",
+    "brockenstube",
+    "caritas",
+    "vet'shop",
+    "vêt'shop",
+    "vetshop",
+    "terre des hommes",
+    "hioba",
 )
 
 # Commercial / mainstream retail chains that are not true thrift/second-hand shops
@@ -80,6 +89,10 @@ AUCTION_HOUSE_RE = re.compile(
     r"\b(?:auction\w*|salle\s+des\s+ventes|hotel\s+des\s+ventes|commissaire[- ]priseur\w*)\b",
     re.IGNORECASE,
 )
+PHONE_REPAIR_RE = re.compile(
+    r"\b(?:phone\s+repair|mobile\s+repair|reparation\s+(?:de\s+)?(?:telephone|smartphone|mobile|ecran)s?|reparation\s+gsm)\b",
+    re.IGNORECASE,
+)
 
 
 def _strip_accents_lower(text: str) -> str:
@@ -104,6 +117,9 @@ def is_excluded_brand_or_noise(
     """Return True if a record is commercial non-thrift retail, stamp/coin dealer, or auction house."""
     if not name:
         return True
+    norm_full = _strip_accents_lower(f"{name} {brand or ''} {description or ''}")
+    if "epicerie caritas" in norm_full or "epicerie solidaire" in norm_full:
+        return True
     if has_known_second_hand_chain(name):
         return False
 
@@ -112,14 +128,18 @@ def is_excluded_brand_or_noise(
     if combined_name.lower() == "save" or combined_name.lower().startswith(("save ", "save/")):
         return True
 
-    for chain in (*EXCLUDED_COMMERCIAL_CHAINS, *extra_chains):
+    for chain in (*EXCLUDED_COMMERCIAL_CHAINS, "all for gsm", *extra_chains):
         c = chain.strip().lower()
         if c and re.search(rf"(?:^|\b|\s){re.escape(c)}(?:\b|\s|$)", low_name):
             return True
 
-    # Pure stamp/coin dealers and fine-art auction houses (unless explicitly thrift/vintage/depot-vente)
+    # Pure stamp/coin dealers, auction houses, and phone repair shops (unless explicitly thrift/vintage/depot-vente)
     norm_name = _strip_accents_lower(combined_name)
-    if STAMP_COIN_RE.search(norm_name) or AUCTION_HOUSE_RE.search(norm_name):
+    if (
+        STAMP_COIN_RE.search(norm_name)
+        or AUCTION_HOUSE_RE.search(norm_name)
+        or PHONE_REPAIR_RE.search(norm_name)
+    ):
         context = _strip_accents_lower(
             " ".join(x for x in (name, description or "", service_type or "") if x)
         )

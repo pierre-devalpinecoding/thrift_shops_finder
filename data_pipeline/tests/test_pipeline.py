@@ -25,7 +25,9 @@ from data_pipeline.fetchers.enrich import (
 from data_pipeline.fetchers.osm import fetch_osm
 from data_pipeline.fetchers.refer import _is_retail_element
 from data_pipeline.models import RawShopRecord, ShopCatalogue, ShopImage
+from data_pipeline.regions import get_region_config
 from data_pipeline.transform.categories import (
+    infer_shop_type,
     map_ademe_categories,
     map_osm_categories,
     map_osm_shop_type,
@@ -41,7 +43,9 @@ from data_pipeline.transform.deduplicate import (
 )
 from data_pipeline.transform.normalize import (
     derive_department,
+    derive_subregion_and_country,
     normalize_instagram_url,
+    normalize_phone,
     normalize_record,
     normalize_website_url,
 )
@@ -974,3 +978,111 @@ def test_generated_shops_json_matches_pydantic_schema():
     assert catalogue.totalShops == len(catalogue.shops)
     assert catalogue.totalShops > 100
     assert {s.department for s in catalogue.shops} == {"75", "77", "78", "91", "92", "93", "94", "95"}
+
+
+# --- 6. Multi-Region (Geneva & Lausanne) ---
+
+
+def test_swiss_and_french_border_subregion_and_phone_normalization():
+    geneva = get_region_config("geneva")
+    lausanne = get_region_config("lausanne")
+
+    # Explicit postal codes
+    assert derive_subregion_and_country("1205", None, None, 46.20, 6.14, region=geneva) == ("GE", "CH")
+    assert derive_subregion_and_country("1290", None, None, 46.28, 6.16, region=geneva) == ("GE", "CH")
+    assert derive_subregion_and_country("1260", None, None, 46.36, 6.20, region=geneva) == ("VD", "CH")
+    assert derive_subregion_and_country("74100", None, None, 46.19, 6.23, region=geneva) == ("74", "FR")
+    assert derive_subregion_and_country("01210", None, None, 46.25, 6.11, region=geneva) == ("01", "FR")
+    assert derive_subregion_and_country("1003", None, None, 46.52, 6.63, region=lausanne) == ("VD", "CH")
+    assert derive_subregion_and_country("1800", None, None, 46.46, 6.84, region=lausanne) == ("VD", "CH")
+    # Non-VD/GE Swiss postal code (e.g. 1618 Châtel-Saint-Denis, Fribourg) is rejected
+    assert derive_subregion_and_country("1618", "Châtel-Saint-Denis", None, 46.52, 6.90, region=lausanne) == (
+        None,
+        None,
+    )
+    # French 74 postal code is rejected in lausanne region
+    assert derive_subregion_and_country("74500", "Évian-les-Bains", None, 46.40, 6.59, region=lausanne) == (
+        None,
+        None,
+    )
+
+    # Missing postal code -> city & border fallback
+    rec_annemasse = normalize_record(
+        _make_raw(
+            source_id="node/ge-74",
+            name="Brocante Annemasse",
+            lat=46.195,
+            lng=6.236,
+            postal_code=None,
+            city=None,
+            phone="04 50 37 10 89",
+        ),
+        region=geneva,
+    )
+    assert rec_annemasse is not None
+    assert rec_annemasse.department == "74"
+    assert rec_annemasse.country == "FR"
+    assert rec_annemasse.phone == "+33 4 50 37 10 89"
+
+    rec_ge = normalize_record(
+        _make_raw(
+            source_id="node/ge-ch",
+            name="Friperie Plainpalais",
+            lat=46.198,
+            lng=6.138,
+            postal_code="1205",
+            city="Genève",
+            phone="022 329 52 52",
+        ),
+        region=geneva,
+    )
+    assert rec_ge is not None
+    assert rec_ge.department == "GE"
+    assert rec_ge.country == "CH"
+    assert rec_ge.phone == "+41 22 329 52 52"
+    assert normalize_phone("+41 (0)21 646 74 74", country="CH") == "+41 21 646 74 74"
+    assert normalize_phone("0041213129616", country="CH") == "+41 21 312 96 16"
+    assert normalize_phone("0143792526", country="FR") == "+33 1 43 79 25 26"
+
+
+def test_swiss_charity_shop_type_inference():
+    assert infer_shop_type("Armée du Salut Brocki") == "charity_shop"
+    assert infer_shop_type("CSP Renfile") == "charity_shop"
+    assert infer_shop_type("Boutique du CSP de Lausanne") == "charity_shop"
+    assert infer_shop_type("Caritas") == "charity_shop"
+    assert infer_shop_type("Boutique Caritas") == "charity_shop"
+    assert infer_shop_type("Croix-Rouge") == "charity_shop"
+    assert infer_shop_type("Vêt'Shop Leschot") == "friperie"
+    assert infer_shop_type("La Freeperie") == "friperie"
+    assert infer_shop_type("Emmaüs Carouge") == "emmaus"
+    assert infer_shop_type("Ressourcerie Matériuum") == "ressourcerie"
+    assert infer_shop_type("Brocante du Lac") == "vintage_shop"
+    assert map_osm_shop_type({"shop": "second_hand"}, "Armée du Salut Brocki") == "charity_shop"
+    assert map_osm_shop_type({"shop": "clothes"}, "Vêt'Shop Croix-Rouge") == "friperie"
+
+
+def test_generated_geneva_and_lausanne_catalogues_match_pydantic_schema():
+    root = Path(__file__).resolve().parents[2]
+    geneva_path = root / "public" / "data" / "shops-geneva.json"
+    lausanne_path = root / "public" / "data" / "shops-lausanne.json"
+    if not geneva_path.exists() or not lausanne_path.exists():
+        pytest.skip("Geneva/Lausanne datasets not generated yet")
+
+    geneva_cfg = get_region_config("geneva")
+    geneva_cat = ShopCatalogue.model_validate(json.loads(geneva_path.read_text(encoding="utf-8")))
+    assert geneva_cat.regionId == "geneva"
+    assert geneva_cat.totalShops == len(geneva_cat.shops)
+    assert geneva_cat.totalShops > 20
+    assert all(s.id.startswith("ge-") for s in geneva_cat.shops)
+    assert all(s.department in geneva_cfg.allowed_subregions for s in geneva_cat.shops)
+    assert all(geneva_cfg.contains(s.latitude, s.longitude) for s in geneva_cat.shops)
+    assert {"GE", "01", "74"}.issubset({s.department for s in geneva_cat.shops})
+
+    lausanne_cfg = get_region_config("lausanne")
+    lausanne_cat = ShopCatalogue.model_validate(json.loads(lausanne_path.read_text(encoding="utf-8")))
+    assert lausanne_cat.regionId == "lausanne"
+    assert lausanne_cat.totalShops == len(lausanne_cat.shops)
+    assert lausanne_cat.totalShops > 20
+    assert all(s.id.startswith("vd-") for s in lausanne_cat.shops)
+    assert {s.department for s in lausanne_cat.shops} == {"VD"}
+    assert all(lausanne_cfg.contains(s.latitude, s.longitude) for s in lausanne_cat.shops)

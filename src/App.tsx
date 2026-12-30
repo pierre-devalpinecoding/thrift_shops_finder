@@ -12,10 +12,12 @@ import { ShopPreviewCard } from './components/ShopDetail/ShopPreviewCard';
 import { StatusBanners } from './components/StatusBanner/StatusBanners';
 import { useGeolocation } from './hooks/useGeolocation';
 import { useOnlineStatus } from './hooks/useOnlineStatus';
+import { useRegion } from './hooks/useRegion';
 import { useShopFilters } from './hooks/useShopFilters';
 import { useShops } from './hooks/useShops';
 import { useTheme } from './hooks/useTheme';
 import { useUserShopState } from './hooks/useUserShopState';
+import type { RegionId } from './types/region';
 import { calculateDistanceMeters } from './utils/distance';
 import type { ShopWithMeta } from './utils/filterShops';
 import { evaluateOpeningHours } from './utils/openingHours';
@@ -55,8 +57,19 @@ function useIsDesktopSplit(): boolean {
 }
 
 export function App() {
-  const { catalogue, shops, isLoading, error, reload } = useShops();
   const { status: gpsStatus, position: userPosition, error: gpsError, requestLocation } = useGeolocation();
+  const {
+    region,
+    regionId,
+    mode: regionMode,
+    autoDetectedNotice,
+    outOfSupportedAreas,
+    selectManualRegion,
+    enableAutoRegion,
+    dismissAutoNotice,
+    dismissOutOfAreaNotice,
+  } = useRegion(userPosition);
+  const { catalogue, shops, isLoading, error, reload } = useShops(region);
   const isOnline = useOnlineStatus();
   const { preference: themePreference, systemPrefersDark, setPreference: setThemePreference } = useTheme();
   const {
@@ -85,6 +98,7 @@ export function App() {
     setMapBounds,
     clearAll,
     clearFiltersOnly,
+    clearRegionScopedFilters,
   } = useShopFilters(shops, userPosition, userShopStates);
 
   const isDesktop = useIsDesktopSplit();
@@ -99,6 +113,42 @@ export function App() {
   const [flyToUserTrigger, setFlyToUserTrigger] = useState(0);
   const initialDeepLinkRef = useRef<string | null>(getShopIdFromUrl());
   const [deepLinkResolved, setDeepLinkResolved] = useState(false);
+  const prevRegionIdRef = useRef<RegionId>(regionId);
+
+  const availableSubregions = useMemo(() => {
+    const set = new Set<string>();
+    for (const shop of shops) {
+      const code = shop.department?.trim();
+      if (code) {
+        set.add(code);
+      }
+    }
+    return Array.from(set).sort((a, b) => a.localeCompare(b, 'fr', { numeric: true }));
+  }, [shops]);
+
+  // Clear region-scoped filters & active selection when region changes
+  useEffect(() => {
+    if (prevRegionIdRef.current === regionId) return;
+    prevRegionIdRef.current = regionId;
+
+    const userFarFromRegion = userPosition
+      ? calculateDistanceMeters(
+          userPosition.lat,
+          userPosition.lng,
+          region.center[0],
+          region.center[1]
+        ) > 100_000
+      : false;
+
+    clearRegionScopedFilters(userFarFromRegion);
+    setPendingRadiusKm(null);
+    setAroundMeHint(null);
+
+    if (deepLinkResolved || !initialDeepLinkRef.current) {
+      setSelectedShopId(null);
+      setDetailSheetOpen(false);
+    }
+  }, [regionId, region.center, userPosition, clearRegionScopedFilters, deepLinkResolved]);
 
   // Resolve ?shop=<id> deep link once shops catalogue finishes loading
   useEffect(() => {
@@ -115,11 +165,11 @@ export function App() {
     setDeepLinkResolved(true);
   }, [isLoading, shops, deepLinkResolved, isDesktop]);
 
-  // Keep ?shop=<id> query parameter in sync with selectedShopId
+  // Keep ?region=<id>&shop=<id> query parameters in sync with active selection
   useEffect(() => {
     if (!deepLinkResolved) return;
-    syncShopIdToUrl(selectedShopId);
-  }, [selectedShopId, deepLinkResolved]);
+    syncShopIdToUrl(selectedShopId, regionId);
+  }, [selectedShopId, regionId, deepLinkResolved]);
 
   // Complete queued "Autour de moi" activation as soon as GPS arrives (or show hint if denied)
   useEffect(() => {
@@ -239,6 +289,10 @@ export function App() {
       <TopBar
         activeTab={activeTab}
         onSelectTab={setActiveTab}
+        regionId={regionId}
+        regionMode={regionMode}
+        gpsStatus={gpsStatus}
+        onSelectRegion={selectManualRegion}
         query={criteria.query}
         onQueryChange={setQuery}
         selectedCategories={criteria.categories}
@@ -261,6 +315,11 @@ export function App() {
         gpsBannerDismissed={gpsBannerDismissed}
         onDismissGpsBanner={() => setGpsBannerDismissed(true)}
         onOpenSettings={() => setActiveTab('settings')}
+        regionName={region.name}
+        autoDetectedNotice={autoDetectedNotice}
+        onDismissAutoNotice={dismissAutoNotice}
+        outOfSupportedAreas={outOfSupportedAreas}
+        onDismissOutOfAreaNotice={dismissOutOfAreaNotice}
       />
 
       <main className="app-main">
@@ -268,6 +327,7 @@ export function App() {
           <div className={isDesktop ? 'split-layout' : 'view-panel'}>
             <div className={isDesktop ? 'split-layout__map' : 'view-panel'}>
               <MapView
+                region={region}
                 items={filteredShops}
                 selectedShopId={selectedShopId}
                 onSelectShop={handleSelectShopFromMap}
@@ -297,6 +357,7 @@ export function App() {
               <aside className="split-layout__side" aria-label="Résultats et fiche boutique">
                 {selectedItem ? (
                   <ShopDetailContent
+                    regionId={regionId}
                     item={selectedItem}
                     userState={userShopStates[selectedItem.shop.id]}
                     onToggleFavorite={toggleFavorite}
@@ -340,6 +401,7 @@ export function App() {
           <div className="view-panel">
             <FavoritesView
               shops={shops}
+              regionName={region.name}
               userShopStates={userShopStates}
               userPosition={userPosition}
               onSelectShop={handleSelectShopFromList}
@@ -353,6 +415,11 @@ export function App() {
         {activeTab === 'settings' && (
           <div className="view-panel">
             <SettingsView
+              regionId={regionId}
+              regionMode={regionMode}
+              outOfSupportedAreas={outOfSupportedAreas}
+              onSelectManualRegion={selectManualRegion}
+              onEnableAutoRegion={enableAutoRegion}
               catalogue={catalogue}
               isOnline={isOnline}
               themePreference={themePreference}
@@ -380,6 +447,7 @@ export function App() {
         <ShopDetailSheet
           open={detailSheetOpen}
           onClose={() => setDetailSheetOpen(false)}
+          regionId={regionId}
           item={selectedItem}
           userState={userShopStates[selectedItem.shop.id]}
           onToggleFavorite={toggleFavorite}
@@ -394,6 +462,8 @@ export function App() {
         criteria={criteria}
         hasGps={Boolean(userPosition)}
         resultCount={filteredShops.length}
+        availableSubregions={availableSubregions}
+        subregionLabel={region.subregionLabel}
         onToggleCategory={toggleCategory}
         onToggleShopType={toggleShopType}
         onToggleDepartment={toggleDepartment}

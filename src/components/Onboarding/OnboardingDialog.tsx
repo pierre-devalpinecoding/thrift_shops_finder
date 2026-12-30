@@ -24,7 +24,7 @@ export function OnboardingDialog({
       <div style={{ padding: 24, display: 'flex', flexDirection: 'column', gap: 16 }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
           <Sparkles size={18} color="var(--color-accent)" aria-hidden="true" />
-          <span className="eyebrow-tag">TROUVÉ · Île-de-France</span>
+          <span className="eyebrow-tag">TROUVÉ · Paris · Genève · Lausanne</span>
         </div>
 
         <h2
@@ -41,7 +41,7 @@ export function OnboardingDialog({
         </h2>
 
         <p style={{ margin: 0, fontSize: 14, lineHeight: 1.55, color: 'var(--color-muted)' }}>
-          Découvrez les friperies, ressourceries, Emmaüs et boutiques vintage de Paris et des 8 départements d&apos;Île-de-France.
+          Découvrez les friperies, ressourceries, Emmaüs et boutiques vintage de Paris &amp; Île-de-France, Genève et Lausanne.
         </p>
 
         <div
@@ -58,7 +58,7 @@ export function OnboardingDialog({
         >
           <MapPin size={18} color="var(--color-accent)" style={{ flexShrink: 0, marginTop: 2 }} aria-hidden="true" />
           <span>
-            Activez votre localisation pour afficher les boutiques les plus proches et calculer la distance à pied ou en transport. Votre position reste privée sur cet appareil.
+            Activez votre localisation pour sélectionner automatiquement votre zone, afficher les boutiques les plus proches et calculer les distances. Vous pouvez aussi changer de zone manuellement à tout moment en haut de l&apos;écran, même sans GPS.
           </span>
         </div>
 

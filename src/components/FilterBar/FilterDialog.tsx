@@ -1,12 +1,12 @@
 import { useId } from 'react';
 import { Check, X } from 'lucide-react';
+import { getSubregionLabel } from '../../types/region';
 import {
   CATEGORY_MAP,
-  IDF_DEPARTMENTS,
   PRODUCT_CATEGORIES,
   SHOP_TYPES,
-  type IdfDepartment,
   type ProductCategory,
+  type ShopDepartment,
   type ShopType,
 } from '../../types/shop';
 import type { ShopFilterCriteria } from '../../utils/filterShops';
@@ -19,9 +19,11 @@ interface FilterDialogProps {
   criteria: ShopFilterCriteria;
   hasGps: boolean;
   resultCount: number;
+  availableSubregions: string[];
+  subregionLabel: string;
   onToggleCategory: (cat: ProductCategory) => void;
   onToggleShopType: (type: ShopType) => void;
-  onToggleDepartment: (dept: IdfDepartment) => void;
+  onToggleDepartment: (dept: ShopDepartment) => void;
   onToggleOpenNow: (next: boolean) => void;
   onToggleOnlyFavorites: (next: boolean) => void;
   onToggleOnlyVisited: (next: boolean) => void;
@@ -29,7 +31,6 @@ interface FilterDialogProps {
   onClearAll: () => void;
 }
 
-const DEPARTMENT_IDS = Object.keys(IDF_DEPARTMENTS) as IdfDepartment[];
 const RADIUS_CHOICES: readonly (number | null)[] = [1, 2, 5, 10, null];
 
 export function FilterDialog({
@@ -38,6 +39,8 @@ export function FilterDialog({
   criteria,
   hasGps,
   resultCount,
+  availableSubregions,
+  subregionLabel,
   onToggleCategory,
   onToggleShopType,
   onToggleDepartment,
@@ -120,7 +123,7 @@ export function FilterDialog({
           <div className="dept-chips">
             {RADIUS_CHOICES.map((km) => {
               const selected = criteria.maxDistanceKm === km;
-              const label = km === null ? "Toute l'Île-de-France" : `${km} km`;
+              const label = km === null ? 'Toute la zone' : `${km} km`;
               return (
                 <button
                   key={km ?? 'all'}
@@ -189,26 +192,29 @@ export function FilterDialog({
           </div>
         </section>
 
-        <section>
-          <h3 className="filter-section__heading">Départements (Île-de-France)</h3>
-          <div className="dept-chips">
-            {DEPARTMENT_IDS.map((dept) => {
-              const selected = criteria.departments.includes(dept);
-              return (
-                <button
-                  key={dept}
-                  type="button"
-                  className={`dept-chip ${selected ? 'dept-chip--selected' : ''}`}
-                  aria-pressed={selected}
-                  onClick={() => onToggleDepartment(dept)}
-                >
-                  <span>{dept}</span>
-                  <span style={{ opacity: 0.78 }}>{IDF_DEPARTMENTS[dept]}</span>
-                </button>
-              );
-            })}
-          </div>
-        </section>
+        {availableSubregions.length > 1 && (
+          <section>
+            <h3 className="filter-section__heading">{subregionLabel}</h3>
+            <div className="dept-chips">
+              {availableSubregions.map((code) => {
+                const selected = criteria.departments.includes(code);
+                const label = getSubregionLabel(code);
+                return (
+                  <button
+                    key={code}
+                    type="button"
+                    className={`dept-chip ${selected ? 'dept-chip--selected' : ''}`}
+                    aria-pressed={selected}
+                    onClick={() => onToggleDepartment(code)}
+                  >
+                    <span>{code}</span>
+                    {label !== code && <span style={{ opacity: 0.78 }}>{label}</span>}
+                  </button>
+                );
+              })}
+            </div>
+          </section>
+        )}
       </div>
 
       <div className="filter-dialog__footer">

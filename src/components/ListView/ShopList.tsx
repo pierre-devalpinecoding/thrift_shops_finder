@@ -1,5 +1,6 @@
 import { Globe, Heart, Instagram, MapPin, SearchX } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
+import { getSubregionLabel } from '../../types/region';
 import { CATEGORY_MAP, SHOP_TYPE_MAP, type UserShopState } from '../../types/shop';
 import { formatDistance } from '../../utils/distance';
 import type { ShopWithMeta } from '../../utils/filterShops';
@@ -181,7 +182,7 @@ export function ShopList({
                           style={{ display: 'inline', verticalAlign: '-1px', marginRight: 4 }}
                           aria-hidden="true"
                         />
-                        {locationLine || `${shop.department}`}
+                        {locationLine || getSubregionLabel(shop.department)}
                       </div>
                     </div>
 

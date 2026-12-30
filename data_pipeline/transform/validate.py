@@ -6,7 +6,7 @@ from collections import Counter
 from typing import Any
 
 from data_pipeline.models import Shop
-from data_pipeline.transform.normalize import VALID_IDF_DEPARTMENTS, is_in_idf_bbox
+from data_pipeline.regions import RegionConfig, get_region_config
 
 
 def validate_and_summarize(
@@ -16,17 +16,19 @@ def validate_and_summarize(
     override_stats: dict[str, int],
     normalization_dropped: dict[str, int],
     enrichment_stats: dict[str, Any] | None = None,
+    region: RegionConfig | None = None,
 ) -> tuple[list[Shop], dict[str, Any]]:
-    """Validate final shops against IDF bbox and schema invariants; build validation report."""
+    """Validate final shops against region bbox and schema invariants; build validation report."""
+    cfg = region or get_region_config("idf")
     valid_shops: list[Shop] = []
     validation_errors: list[dict[str, Any]] = []
     seen_ids: set[str] = set()
 
     for shop in shops:
         errors: list[str] = []
-        if not is_in_idf_bbox(shop.latitude, shop.longitude):
-            errors.append("coordinates_outside_idf_bbox")
-        if shop.department not in VALID_IDF_DEPARTMENTS:
+        if not cfg.contains(shop.latitude, shop.longitude):
+            errors.append(f"coordinates_outside_{cfg.id}_bbox")
+        if shop.department not in cfg.allowed_subregions:
             errors.append(f"invalid_department:{shop.department}")
         if not shop.categories:
             errors.append("empty_categories")
@@ -42,6 +44,7 @@ def validate_and_summarize(
         valid_shops.append(shop)
 
     by_dept = Counter(s.department for s in valid_shops)
+    by_country = Counter(s.country for s in valid_shops if s.country)
     by_category = Counter(cat for s in valid_shops for cat in s.categories)
     by_shop_type = Counter(s.shopType for s in valid_shops)
     by_confidence = Counter(s.dataConfidence for s in valid_shops)
@@ -75,17 +78,20 @@ def validate_and_summarize(
 
     report = {
         "summary": {
+            "regionId": cfg.id,
+            "regionName": cfg.name,
             "totalFinalShops": len(valid_shops),
             "validationErrorsCount": len(validation_errors),
             "departmentsCovered": sorted(by_dept.keys()),
-            "missingDepartments": [d for d in VALID_IDF_DEPARTMENTS if d not in by_dept],
+            "missingDepartments": [d for d in cfg.allowed_subregions if d not in by_dept],
         },
         "sources": source_stats,
         "normalizationDropped": normalization_dropped,
         "deduplication": dedup_stats,
         "overrides": override_stats,
         "distributions": {
-            "byDepartment": {d: by_dept.get(d, 0) for d in VALID_IDF_DEPARTMENTS},
+            "byDepartment": {d: by_dept.get(d, 0) for d in cfg.allowed_subregions},
+            "byCountry": dict(sorted(by_country.items())),
             "byCategory": dict(sorted(by_category.items())),
             "byShopType": dict(sorted(by_shop_type.items())),
             "byConfidence": dict(sorted(by_confidence.items())),

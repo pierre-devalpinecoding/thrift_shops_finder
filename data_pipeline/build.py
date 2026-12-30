@@ -1,4 +1,4 @@
-"""CLI entrypoint for building TROUVÉ Île-de-France second-hand shops catalogue."""
+"""CLI entrypoint for building TROUVÉ multi-region second-hand shops catalogues."""
 
 from __future__ import annotations
 
@@ -16,6 +16,7 @@ from data_pipeline.fetchers.osm import fetch_osm
 from data_pipeline.fetchers.paris_open_data import fetch_paris_open_data
 from data_pipeline.fetchers.refer import fetch_refer
 from data_pipeline.models import CatalogueSourceMeta, RawShopRecord, ShopCatalogue
+from data_pipeline.regions import REGION_ORDER, RegionConfig, get_region_config
 from data_pipeline.transform.deduplicate import deduplicate_and_merge
 from data_pipeline.transform.normalize import normalize_record, sort_shop_images
 from data_pipeline.transform.overrides import (
@@ -28,66 +29,131 @@ from data_pipeline.transform.validate import validate_and_summarize
 DEFAULT_REPO_ROOT = Path(__file__).resolve().parent.parent
 
 
+def _fetch_region_sources(
+    region: RegionConfig,
+    cache_dir: Path,
+    refresh: bool,
+) -> list[tuple[str, str, str, str, list[RawShopRecord], str, int]]:
+    if region.id == "idf":
+        osm_recs, osm_ts, osm_raw = fetch_osm(cache_dir, refresh=refresh)
+        paris_recs, paris_ts, paris_raw = fetch_paris_open_data(cache_dir, refresh=refresh)
+        refer_recs, refer_ts, refer_raw = fetch_refer(cache_dir, refresh=refresh)
+        ademe_recs, ademe_ts, ademe_raw = fetch_ademe(cache_dir, refresh=refresh)
+        return [
+            (
+                "osm",
+                "OpenStreetMap",
+                "ODbL 1.0",
+                "© OpenStreetMap contributors",
+                osm_recs,
+                osm_ts,
+                osm_raw,
+            ),
+            (
+                "paris_open_data",
+                "Ville de Paris Open Data",
+                "Licence Ouverte v2.0",
+                "Ville de Paris — DAE",
+                paris_recs,
+                paris_ts,
+                paris_raw,
+            ),
+            (
+                "refer",
+                "REFER",
+                "ODbL 1.0",
+                "REFER — Réseau francilien du réemploi",
+                refer_recs,
+                refer_ts,
+                refer_raw,
+            ),
+            (
+                "ademe",
+                "ADEME Que faire de mes objets et déchets",
+                "Licence Ouverte v2.0",
+                "ADEME & contributeurs (paternité par fiche)",
+                ademe_recs,
+                ademe_ts,
+                ademe_raw,
+            ),
+        ]
+
+    if region.id == "geneva":
+        osm_recs, osm_ts, osm_raw = fetch_osm(
+            cache_dir,
+            refresh=refresh,
+            region_id="geneva",
+            bbox=region.bbox,
+        )
+        ademe_recs, ademe_ts, ademe_raw = fetch_ademe(
+            cache_dir,
+            refresh=refresh,
+            region_id="geneva",
+            bbox=region.bbox,
+        )
+        return [
+            (
+                "osm",
+                "OpenStreetMap",
+                "ODbL 1.0",
+                "© OpenStreetMap contributors",
+                osm_recs,
+                osm_ts,
+                osm_raw,
+            ),
+            (
+                "ademe",
+                "ADEME Que faire de mes objets et déchets",
+                "Licence Ouverte v2.0",
+                "ADEME & contributeurs (paternité par fiche)",
+                ademe_recs,
+                ademe_ts,
+                ademe_raw,
+            ),
+        ]
+
+    if region.id == "lausanne":
+        osm_recs, osm_ts, osm_raw = fetch_osm(
+            cache_dir,
+            refresh=refresh,
+            region_id="lausanne",
+            bbox=region.bbox,
+        )
+        return [
+            (
+                "osm",
+                "OpenStreetMap",
+                "ODbL 1.0",
+                "© OpenStreetMap contributors",
+                osm_recs,
+                osm_ts,
+                osm_raw,
+            ),
+        ]
+
+    raise ValueError(f"Unsupported region: {region.id}")
+
+
 def run_pipeline(
     repo_root: Path = DEFAULT_REPO_ROOT,
+    region_id: str = "idf",
     refresh: bool = False,
     refresh_enrichment: bool = False,
 ) -> tuple[ShopCatalogue, dict[str, Any]]:
+    region = get_region_config(region_id)
     pipeline_dir = repo_root / "data_pipeline"
     cache_dir = pipeline_dir / "cache"
-    overrides_path = pipeline_dir / "overrides" / "shops_overrides.yaml"
-    output_json_path = repo_root / "public" / "data" / "shops.json"
-    report_path = pipeline_dir / "reports" / "validation-report.json"
+    overrides_path = region.overrides_path(repo_root)
+    output_json_path = region.output_path(repo_root)
+    report_path = region.report_path(repo_root)
 
     now_utc = datetime.now(timezone.utc)
     build_date = now_utc.strftime("%Y-%m-%d")
     catalogue_version = f"{now_utc.strftime('%Y.%m.%d')}-1"
     generated_at = utc_now_iso()
 
-    # 1. Fetch from all 4 sources
-    osm_recs, osm_ts, osm_raw = fetch_osm(cache_dir, refresh=refresh)
-    paris_recs, paris_ts, paris_raw = fetch_paris_open_data(cache_dir, refresh=refresh)
-    refer_recs, refer_ts, refer_raw = fetch_refer(cache_dir, refresh=refresh)
-    ademe_recs, ademe_ts, ademe_raw = fetch_ademe(cache_dir, refresh=refresh)
-
-    raw_by_source: list[tuple[str, str, str, str, list[RawShopRecord], str, int]] = [
-        (
-            "osm",
-            "OpenStreetMap",
-            "ODbL 1.0",
-            "© OpenStreetMap contributors",
-            osm_recs,
-            osm_ts,
-            osm_raw,
-        ),
-        (
-            "paris_open_data",
-            "Ville de Paris Open Data",
-            "Licence Ouverte v2.0",
-            "Ville de Paris — DAE",
-            paris_recs,
-            paris_ts,
-            paris_raw,
-        ),
-        (
-            "refer",
-            "REFER",
-            "ODbL 1.0",
-            "REFER — Réseau francilien du réemploi",
-            refer_recs,
-            refer_ts,
-            refer_raw,
-        ),
-        (
-            "ademe",
-            "ADEME Que faire de mes objets et déchets",
-            "Licence Ouverte v2.0",
-            "ADEME & contributeurs (paternité par fiche)",
-            ademe_recs,
-            ademe_ts,
-            ademe_raw,
-        ),
-    ]
+    # 1. Fetch from region sources
+    raw_by_source = _fetch_region_sources(region, cache_dir, refresh=refresh)
 
     # 2. Load manual overrides & apply pre-dedup source exclusions
     overrides_cfg = load_overrides_config(overrides_path)
@@ -103,7 +169,7 @@ def run_pipeline(
         norm_recs: list[RawShopRecord] = []
         dropped = 0
         for rec in kept_recs:
-            normed = normalize_record(rec)
+            normed = normalize_record(rec, region=region)
             if normed is None:
                 dropped += 1
             else:
@@ -115,7 +181,7 @@ def run_pipeline(
             "rawFetched": raw_count,
             "afterSourceFilter": len(recs),
             "excludedByOverrides": excluded_pre,
-            "droppedOutOfIdfOrInvalid": dropped,
+            "droppedOutOfRegionOrInvalid": dropped,
             "normalizedCount": len(norm_recs),
             "fetchedAt": fetched_at,
         }
@@ -131,7 +197,11 @@ def run_pipeline(
         )
 
     # 3. Deduplicate & merge across sources
-    merged_shops, dedup_stats = deduplicate_and_merge(all_normalized, build_date=build_date)
+    merged_shops, dedup_stats = deduplicate_and_merge(
+        all_normalized,
+        build_date=build_date,
+        region=region,
+    )
 
     # 4. Apply post-dedup overrides & manual additions
     final_shops, override_stats = apply_post_dedup_overrides(
@@ -174,23 +244,28 @@ def run_pipeline(
         override_stats=override_stats,
         normalization_dropped=dict(dropped_counts),
         enrichment_stats=enrichment_stats,
+        region=region,
     )
 
     catalogue = ShopCatalogue(
         schemaVersion="1.0.0",
         catalogueVersion=catalogue_version,
+        regionId=region.id,
+        regionName=region.name,
         generatedAt=generated_at,
         totalShops=len(valid_shops),
         sources=catalogue_sources,
         shops=valid_shops,
     )
 
-    # Serialize ShopCatalogue cleanly (omit optional `conflicts` when None)
+    # Serialize ShopCatalogue cleanly (omit optional `conflicts`/`country` when None)
     output_json_path.parent.mkdir(parents=True, exist_ok=True)
     payload = catalogue.model_dump(mode="json")
     for shop_dict in payload["shops"]:
         if shop_dict.get("conflicts") is None:
             shop_dict.pop("conflicts", None)
+        if shop_dict.get("country") is None:
+            shop_dict.pop("country", None)
 
     output_json_path.write_text(
         json.dumps(payload, ensure_ascii=False, separators=(",", ":")),
@@ -206,14 +281,34 @@ def run_pipeline(
     return catalogue, report
 
 
+def _print_summary(region: RegionConfig, catalogue: ShopCatalogue, report: dict[str, Any]) -> None:
+    comp = report["completeness"]
+    print(f"[{region.id}] Generated {region.output_relpath}: {catalogue.totalShops} shops")
+    print(f"[{region.id}] Subregions: {report['distributions']['byDepartment']}")
+    print(f"[{region.id}] Merged duplicates: {report['deduplication']['mergedDuplicatesCount']}")
+    print(f"[{region.id}] Shops with conflicts: {report['conflictsSummary']['shopsWithConflicts']}")
+    print(
+        f"[{region.id}] Enrichment: website={comp['withWebsite']} ({comp['withWebsitePct']}%), "
+        f"instagram={comp['withInstagramUrl']} ({comp['withInstagramUrlPct']}%), "
+        f"images={comp['withImages']} ({comp['withImagesPct']}%), "
+        f"bySource={comp['imagesBySource']}"
+    )
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(
-        description="Build TROUVÉ Île-de-France second-hand shops catalogue."
+        description="Build TROUVÉ second-hand shops catalogues by region."
+    )
+    parser.add_argument(
+        "--region",
+        choices=[*REGION_ORDER, "all"],
+        default="idf",
+        help="Target region to build (idf, geneva, lausanne, or all). Default: idf.",
     )
     parser.add_argument(
         "--refresh",
         action="store_true",
-        help="Bypass local cache and fetch live data from all 4 APIs.",
+        help="Bypass local cache and fetch live data from region APIs.",
     )
     parser.add_argument(
         "--refresh-enrichment",
@@ -222,21 +317,15 @@ def main() -> None:
     )
     args = parser.parse_args()
 
-    catalogue, report = run_pipeline(
-        refresh=args.refresh,
-        refresh_enrichment=args.refresh_enrichment,
-    )
-    comp = report["completeness"]
-    print(f"Generated public/data/shops.json: {catalogue.totalShops} shops")
-    print(f"Departments: {report['distributions']['byDepartment']}")
-    print(f"Merged duplicates: {report['deduplication']['mergedDuplicatesCount']}")
-    print(f"Shops with conflicts: {report['conflictsSummary']['shopsWithConflicts']}")
-    print(
-        f"Enrichment: website={comp['withWebsite']} ({comp['withWebsitePct']}%), "
-        f"instagram={comp['withInstagramUrl']} ({comp['withInstagramUrlPct']}%), "
-        f"images={comp['withImages']} ({comp['withImagesPct']}%), "
-        f"bySource={comp['imagesBySource']}"
-    )
+    target_regions = list(REGION_ORDER) if args.region == "all" else [args.region]
+    for reg_id in target_regions:
+        region = get_region_config(reg_id)
+        catalogue, report = run_pipeline(
+            region_id=reg_id,
+            refresh=args.refresh,
+            refresh_enrichment=args.refresh_enrichment,
+        )
+        _print_summary(region, catalogue, report)
 
 
 if __name__ == "__main__":

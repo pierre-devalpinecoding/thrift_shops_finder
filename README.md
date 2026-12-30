@@ -1,6 +1,6 @@
-# TROUVÉ — Seconde main Paris & Île-de-France
+# TROUVÉ — Seconde main & Friperies (Paris, Genève, Lausanne)
 
-A mobile-first, online-first static Progressive Web App (PWA) for discovering second-hand shops (friperies, ressourceries, recycleries, Emmaüs, dépôts-ventes, boutiques vintage et solidaires) across all 8 departments of Île-de-France (`75, 77, 78, 91, 92, 93, 94, 95`).
+A mobile-first, online-first static Progressive Web App (PWA) for discovering second-hand shops (friperies, ressourceries, recycleries, Emmaüs, brocantes, dépôts-ventes, boutiques solidaires) across **Paris & Île-de-France**, **Genève & alentours (Grand Genève)**, and **Lausanne & Arc lémanique**.
 
 Zero backend, zero database, zero API keys — static React/Vite frontend + reproducible local Python catalogue pipeline, deployed on GitHub Pages.
 
@@ -34,17 +34,20 @@ The static catalogue at `public/data/shops.json` is built locally from four open
 uv venv .venv
 uv pip install --python .venv/bin/python -e ./data_pipeline
 
-# Build using cached raw snapshots (fast) or fetch fresh live data (--refresh)
-.venv/bin/python -m data_pipeline.build
-.venv/bin/python -m data_pipeline.build --refresh
+# Build one region or all regions (idf | geneva | lausanne | all)
+.venv/bin/python -m data_pipeline.build --region all
+.venv/bin/python -m data_pipeline.build --region geneva --refresh
+.venv/bin/python -m data_pipeline.build --region lausanne --refresh
 
 # Run pipeline unit tests
 .venv/bin/pytest data_pipeline/tests/test_pipeline.py
 ```
 
 Outputs:
-- `public/data/shops.json` — Versioned static catalogue served to the browser
-- `data_pipeline/reports/validation-report.json` — Source counts, deduplication summary, and preserved field conflicts
+- `public/data/shops.json` — Paris & Île-de-France static catalogue
+- `public/data/shops-geneva.json` — Genève & alentours static catalogue
+- `public/data/shops-lausanne.json` — Lausanne & Arc lémanique static catalogue
+- `data_pipeline/reports/validation-report*.json` — Per-region source counts, deduplication summary, and preserved field conflicts
 
 To manually correct fields, add curated local images/Instagram links, or exclude false positives without modifying extraction code, edit `data_pipeline/overrides/shops_overrides.yaml` and re-run `.venv/bin/python -m data_pipeline.build`.
 

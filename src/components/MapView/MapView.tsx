@@ -7,12 +7,13 @@ import { Crosshair, List, RotateCcw, Search, X } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Circle, MapContainer, Marker, TileLayer, useMap } from 'react-leaflet';
 import type { GeoPosition, GeolocationStatus } from '../../hooks/useGeolocation';
+import type { RegionConfig, RegionId } from '../../types/region';
 import { CATEGORY_MAP, type ProductCategory } from '../../types/shop';
+import { calculateDistanceMeters } from '../../utils/distance';
 import type { MapBounds, ShopWithMeta } from '../../utils/filterShops';
 import { getCategoryMarkerSvg } from '../CategoryIcon';
 
-const PARIS_CENTER: [number, number] = [48.8566, 2.3522];
-const DEFAULT_ZOOM = 12;
+const AUTO_FLY_USER_MAX_DISTANCE_METERS = 100_000;
 
 function createShopDivIcon(category: ProductCategory, isSelected: boolean): L.DivIcon {
   const color = CATEGORY_MAP[category]?.color ?? CATEGORY_MAP.general.color;
@@ -169,6 +170,7 @@ function MapInstanceBridge({ onMapReady, onUserMoveEnd }: MapResizeHandlerProps)
 }
 
 interface MapViewProps {
+  region: RegionConfig;
   items: ShopWithMeta[];
   selectedShopId: string | null;
   onSelectShop: (shopId: string) => void;
@@ -184,6 +186,7 @@ interface MapViewProps {
 }
 
 export function MapView({
+  region,
   items,
   selectedShopId,
   onSelectShop,
@@ -198,6 +201,8 @@ export function MapView({
   hideResultsDock = false,
 }: MapViewProps) {
   const mapRef = useRef<L.Map | null>(null);
+  const initialRegionRef = useRef(region);
+  const prevRegionIdRef = useRef<RegionId>(region.id);
   const hasCenteredOnUserRef = useRef(false);
   const programmaticMoveRef = useRef(false);
   const lastFlownShopIdRef = useRef<string | null>(null);
@@ -224,14 +229,38 @@ export function MapView({
     setAreaDirty(true);
   }, []);
 
+  // Fly smoothly to the new region whenever the active region changes
   useEffect(() => {
-    if (userPosition && mapReady && !hasCenteredOnUserRef.current && !selectedShopId) {
-      hasCenteredOnUserRef.current = true;
-      runProgrammaticFly((map) => {
-        map.flyTo([userPosition.lat, userPosition.lng], 13, { duration: 0.7 });
-      });
+    if (!mapReady) return;
+    if (prevRegionIdRef.current === region.id) return;
+
+    prevRegionIdRef.current = region.id;
+    lastFlownShopIdRef.current = null;
+    setAreaDirty(false);
+    runProgrammaticFly((map) => {
+      map.flyTo(region.center, region.defaultZoom, { duration: 0.7 });
+    });
+  }, [region.id, region.center, region.defaultZoom, mapReady, runProgrammaticFly]);
+
+  // Auto-fly to user GPS only when reasonably near the active region (<= 100 km)
+  useEffect(() => {
+    if (!userPosition || !mapReady || hasCenteredOnUserRef.current || selectedShopId) {
+      return;
     }
-  }, [userPosition, mapReady, selectedShopId, runProgrammaticFly]);
+    const distFromRegionCenter = calculateDistanceMeters(
+      userPosition.lat,
+      userPosition.lng,
+      region.center[0],
+      region.center[1]
+    );
+    if (distFromRegionCenter > AUTO_FLY_USER_MAX_DISTANCE_METERS) {
+      return;
+    }
+    hasCenteredOnUserRef.current = true;
+    runProgrammaticFly((map) => {
+      map.flyTo([userPosition.lat, userPosition.lng], 13, { duration: 0.7 });
+    });
+  }, [userPosition, mapReady, selectedShopId, region.center, runProgrammaticFly]);
 
   useEffect(() => {
     if (!flyToUserTrigger || !userPosition || !mapReady) return;
@@ -274,9 +303,9 @@ export function MapView({
     }
   };
 
-  const handleResetParis = () => {
+  const handleResetRegion = () => {
     runProgrammaticFly((map) => {
-      map.flyTo(PARIS_CENTER, DEFAULT_ZOOM, { duration: 0.6 });
+      map.flyTo(region.center, region.defaultZoom, { duration: 0.6 });
     });
   };
 
@@ -308,9 +337,9 @@ export function MapView({
   return (
     <div className="map-wrapper">
       <MapContainer
-        center={PARIS_CENTER}
-        zoom={DEFAULT_ZOOM}
-        minZoom={9}
+        center={initialRegionRef.current.center}
+        zoom={initialRegionRef.current.defaultZoom}
+        minZoom={8}
         maxZoom={20}
         zoomControl={false}
         className="map-container"
@@ -384,8 +413,8 @@ export function MapView({
         <button
           type="button"
           className="map-control-btn"
-          onClick={handleResetParis}
-          aria-label="Réinitialiser la vue sur Paris et Île-de-France"
+          onClick={handleResetRegion}
+          aria-label={`Réinitialiser la vue sur ${region.name}`}
         >
           <RotateCcw size={19} aria-hidden="true" />
         </button>
@@ -396,9 +425,7 @@ export function MapView({
           <div>
             <div className="results-dock__eyebrow">{countLabel}</div>
             <div className="results-dock__sub">
-              {userPosition
-                ? 'Triées par proximité GPS'
-                : 'Paris & Île-de-France'}
+              {userPosition ? 'Triées par proximité GPS' : region.name}
             </div>
           </div>
 

@@ -1,7 +1,7 @@
 import type {
-  IdfDepartment,
   ProductCategory,
   Shop,
+  ShopDepartment,
   ShopType,
   UserShopState,
 } from '../types/shop';
@@ -19,7 +19,7 @@ export interface ShopFilterCriteria {
   query: string;
   categories: ProductCategory[];
   shopTypes: ShopType[];
-  departments: IdfDepartment[];
+  departments: ShopDepartment[];
   openNow: boolean;
   onlyFavorites: boolean;
   onlyVisited: boolean;

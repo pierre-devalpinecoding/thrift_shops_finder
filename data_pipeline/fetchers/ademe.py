@@ -74,13 +74,24 @@ EXCLUDED_CHAIN_KEYWORDS = (
 )
 
 
-def _fetch_live_ademe(client: httpx.Client) -> list[dict[str, Any]]:
+def _fetch_live_ademe(
+    client: httpx.Client,
+    bbox: tuple[float, float, float, float] | None = None,
+) -> list[dict[str, Any]]:
     results: list[dict[str, Any]] = []
-    params: dict[str, Any] | None = {
-        "size": 1000,
-        "nom_region_eq": "Île-de-France",
-        "q": "acheter",
-    }
+    if bbox is not None:
+        south, west, north, east = bbox
+        params: dict[str, Any] | None = {
+            "size": 1000,
+            "bbox": f"{west},{south},{east},{north}",
+            "q": "acheter",
+        }
+    else:
+        params = {
+            "size": 1000,
+            "nom_region_eq": "Île-de-France",
+            "q": "acheter",
+        }
     url: str | None = ADEME_BASE_URL
     seen_urls: set[str] = set()
 
@@ -169,10 +180,21 @@ def _clean_str(val: Any) -> str | None:
     return s if s and s.lower() not in {"null", "none", "nc"} else None
 
 
-def fetch_ademe(cache_dir: Path, refresh: bool = False) -> tuple[list[RawShopRecord], str, int]:
-    """Fetch and filter ADEME Île-de-France retail actors."""
-    cache_path = cache_dir / "ademe.json"
-    rows, fetched_at = load_or_fetch_json(cache_path, _fetch_live_ademe, refresh=refresh, timeout=90.0)
+def fetch_ademe(
+    cache_dir: Path,
+    refresh: bool = False,
+    *,
+    region_id: str = "idf",
+    bbox: tuple[float, float, float, float] | None = None,
+) -> tuple[list[RawShopRecord], str, int]:
+    """Fetch and filter ADEME retail actors (IDF or bbox region)."""
+    cache_path = cache_dir / ("ademe.json" if bbox is None and region_id == "idf" else f"ademe_{region_id}.json")
+    rows, fetched_at = load_or_fetch_json(
+        cache_path,
+        lambda client: _fetch_live_ademe(client, bbox=bbox),
+        refresh=refresh,
+        timeout=90.0,
+    )
     if not isinstance(rows, list):
         rows = []
 

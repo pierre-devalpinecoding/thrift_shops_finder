@@ -1,4 +1,4 @@
-"""OpenStreetMap Overpass API fetcher for Île-de-France second-hand shops."""
+"""OpenStreetMap Overpass API fetcher for TROUVÉ second-hand shops."""
 
 from __future__ import annotations
 
@@ -8,13 +8,17 @@ from typing import Any
 
 import httpx
 
-from data_pipeline.fetchers.common import is_excluded_brand_or_noise, load_or_fetch_json
+from data_pipeline.fetchers.common import (
+    has_known_second_hand_chain,
+    is_excluded_brand_or_noise,
+    load_or_fetch_json,
+)
 from data_pipeline.models import RawShopRecord, ShopImage
 from data_pipeline.transform.categories import map_osm_categories, map_osm_shop_type
 from data_pipeline.transform.normalize import normalize_instagram_url
 
 OVERPASS_URL = "https://overpass-api.de/api/interpreter"
-OVERPASS_QUERY = """[out:json][timeout:60];
+OVERPASS_IDF_QUERY = """[out:json][timeout:60];
 area["ISO3166-2"="FR-IDF"]->.idf;
 (
   nwr["shop"~"^(second_hand|charity|antiques)$"](area.idf);
@@ -67,6 +71,8 @@ EXCLUDED_SHOPS = {
     "garden_centre",
     "telecommunication",
     "gift",
+    "pet",
+    "rental",
     "tobacco",
     "alcohol",
 }
@@ -74,10 +80,24 @@ EXCLUDED_OSM_BRANDS = ("save", "save/psm", "point service mobiles")
 IMAGE_EXT_RE = re.compile(r"\.(?:jpe?g|png|webp|avif)(?:\?.*)?$", re.IGNORECASE)
 
 
-def _fetch_live_osm(client: httpx.Client) -> dict[str, Any]:
+def build_bbox_overpass_query(bbox: tuple[float, float, float, float]) -> str:
+    south, west, north, east = bbox
+    bbox_str = f"{south},{west},{north},{east}"
+    return (
+        "[out:json][timeout:60];\n"
+        "(\n"
+        f'  nwr["shop"~"^(second_hand|charity|antiques)$"]({bbox_str});\n'
+        f'  nwr["second_hand"~"^(only|yes)$"]({bbox_str});\n'
+        f'  nwr["shop"]["name"~"brocki|brockenstube|brocante|friperie|emma[uü]s|caritas|arm[eé]e du salut|renfile|ressourcerie|d[eé]p[oô]t[- ]vente|seconde main|second[- ]hand|v[eê]t[\' ]?shop",i]({bbox_str});\n'
+        ");\n"
+        "out center tags;\n"
+    )
+
+
+def _fetch_live_osm(client: httpx.Client, query: str = OVERPASS_IDF_QUERY) -> dict[str, Any]:
     resp = client.post(
         OVERPASS_URL,
-        data={"data": OVERPASS_QUERY},
+        data={"data": query},
         headers={"Accept": "application/json"},
     )
     resp.raise_for_status()
@@ -117,13 +137,32 @@ def _build_address(tags: dict[str, Any]) -> str | None:
     return full or None
 
 
-def fetch_osm(cache_dir: Path, refresh: bool = False) -> tuple[list[RawShopRecord], str, int]:
+def fetch_osm(
+    cache_dir: Path,
+    refresh: bool = False,
+    *,
+    region_id: str = "idf",
+    bbox: tuple[float, float, float, float] | None = None,
+) -> tuple[list[RawShopRecord], str, int]:
     """Fetch and filter OSM Overpass elements into RawShopRecords.
 
+    Uses FR-IDF area query when region_id == "idf" and bbox is None (backwards-compatible),
+    or a bounding-box Overpass query cached per region when bbox is provided.
     Returns (records, fetched_at, raw_count).
     """
-    cache_path = cache_dir / "osm.json"
-    payload, fetched_at = load_or_fetch_json(cache_path, _fetch_live_osm, refresh=refresh, timeout=90.0)
+    if bbox is not None:
+        cache_path = cache_dir / f"osm_{region_id}.json"
+        query = build_bbox_overpass_query(bbox)
+    else:
+        cache_path = cache_dir / "osm.json"
+        query = OVERPASS_IDF_QUERY
+
+    payload, fetched_at = load_or_fetch_json(
+        cache_path,
+        lambda client: _fetch_live_osm(client, query=query),
+        refresh=refresh,
+        timeout=90.0,
+    )
     elements = payload.get("elements", []) if isinstance(payload, dict) else []
 
     records: list[RawShopRecord] = []
@@ -143,10 +182,32 @@ def fetch_osm(cache_dir: Path, refresh: bool = False) -> tuple[list[RawShopRecor
             if not tags.get("shop"):
                 continue
 
-        shop_tag = str(tags.get("shop") or "").strip().lower()
-        if shop_tag in EXCLUDED_SHOPS or len(shop_tag) > 40:
+        name = (tags.get("name") or tags.get("brand") or tags.get("operator") or "").strip()
+        if not name:
             continue
-        if not shop_tag and str(tags.get("second_hand") or "").strip().lower() not in {"only", "yes"}:
+
+        shop_tag = str(tags.get("shop") or "").strip().lower()
+        second_hand_tag = str(tags.get("second_hand") or "").strip().lower()
+        if second_hand_tag == "no":
+            continue
+        if str(tags.get("fair_trade") or "").strip().lower() == "only" and second_hand_tag not in {"only", "yes"}:
+            continue
+        if len(shop_tag) > 40:
+            continue
+        if shop_tag in EXCLUDED_SHOPS:
+            # Allow large charity department/gift stores (e.g., Renfile / Brocki / La Recyclerie - Caritas / Brocante)
+            low_name = name.lower()
+            if not (
+                shop_tag in {"department_store", "gift"}
+                and (
+                    has_known_second_hand_chain(name)
+                    or second_hand_tag == "only"
+                    or "brocante" in low_name
+                    or "recyclerie" in low_name
+                )
+            ):
+                continue
+        if not shop_tag and second_hand_tag not in {"only", "yes"}:
             continue
         # If no shop= tag at all (only second_hand=yes on e.g. craft/repair), require shop tag
         if not shop_tag:
@@ -161,14 +222,13 @@ def fetch_osm(cache_dir: Path, refresh: bool = False) -> tuple[list[RawShopRecor
         if lat is None or lng is None:
             continue
 
-        name = (tags.get("name") or tags.get("brand") or tags.get("operator") or "").strip()
-        if not name:
-            continue
         description = tags.get("description:fr") or tags.get("description")
+        alt_name = tags.get("alt_name")
+        desc_ctx = " ".join(x for x in (description, alt_name) if isinstance(x, str) and x.strip()) or None
         if name.lower() in EXCLUDED_OSM_BRANDS or is_excluded_brand_or_noise(
             name,
             brand=tags.get("brand") or tags.get("operator"),
-            description=description if isinstance(description, str) else None,
+            description=desc_ctx,
         ):
             continue
 

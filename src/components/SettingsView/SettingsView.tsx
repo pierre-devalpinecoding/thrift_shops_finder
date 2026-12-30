@@ -1,7 +1,10 @@
 import { useId, useMemo, useRef, useState, type ChangeEvent } from 'react';
 import {
+  Check,
+  Compass,
   Crosshair,
   Download,
+  MapPin,
   Monitor,
   Moon,
   Sun,
@@ -12,10 +15,16 @@ import {
 import type { GeolocationStatus } from '../../hooks/useGeolocation';
 import type { ThemePreference } from '../../hooks/useTheme';
 import { validateLocalUserStore, type ImportMode } from '../../hooks/useUserShopState';
+import { REGIONS, type RegionId, type RegionSelectionMode } from '../../types/region';
 import type { ShopCatalogue } from '../../types/shop';
 import { ModalDialog } from '../ModalDialog';
 
 interface SettingsViewProps {
+  regionId: RegionId;
+  regionMode: RegionSelectionMode;
+  outOfSupportedAreas: boolean;
+  onSelectManualRegion: (regionId: RegionId) => void;
+  onEnableAutoRegion: () => void;
   catalogue: ShopCatalogue | null;
   isOnline: boolean;
   themePreference: ThemePreference;
@@ -41,6 +50,11 @@ const GPS_STATUS_LABEL: Record<GeolocationStatus, string> = {
 };
 
 export function SettingsView({
+  regionId,
+  regionMode,
+  outOfSupportedAreas,
+  onSelectManualRegion,
+  onEnableAutoRegion,
   catalogue,
   isOnline,
   themePreference,
@@ -58,6 +72,7 @@ export function SettingsView({
   const [importFeedback, setImportFeedback] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
   const [pendingImport, setPendingImport] = useState<{ json: string; count: number } | null>(null);
   const importTitleId = useId();
+  const autoRegionDescId = useId();
 
   const paternites = useMemo(() => {
     if (!catalogue) return [];
@@ -131,9 +146,93 @@ export function SettingsView({
     }
   };
 
+  const isAutoMode = regionMode === 'auto';
+
   return (
     <div className="scroll-panel">
       <div className="settings-container">
+        <section>
+          <h2 className="settings-section__title">Zone géographique &amp; catalogue</h2>
+          <div className="settings-card">
+            <div className="settings-row">
+              <div style={{ display: 'flex', alignItems: 'flex-start', gap: 10 }}>
+                <Compass size={17} style={{ color: 'var(--color-accent)', marginTop: 2, flexShrink: 0 }} aria-hidden="true" />
+                <div>
+                  <div className="settings-row__label">Automatique (GPS)</div>
+                  <div id={autoRegionDescId} className="settings-row__value">
+                    Sélectionne automatiquement Paris &amp; Île-de-France, Genève ou Lausanne selon votre position GPS lorsqu&apos;elle est active.
+                  </div>
+                  {outOfSupportedAreas && isAutoMode && (
+                    <div className="settings-row__value" style={{ color: 'var(--color-accent)', marginTop: 4 }}>
+                      Position actuelle hors des zones couvertes — sélectionnez une zone ci-dessous.
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              <button
+                type="button"
+                role="switch"
+                aria-checked={isAutoMode}
+                aria-label="Automatique (GPS)"
+                aria-describedby={autoRegionDescId}
+                className={`trouve-switch ${isAutoMode ? 'trouve-switch--on' : ''}`}
+                onClick={() => {
+                  if (isAutoMode) {
+                    onSelectManualRegion(regionId);
+                  } else {
+                    onEnableAutoRegion();
+                    if (gpsStatus !== 'granted') {
+                      onRequestLocation();
+                    }
+                  }
+                }}
+              >
+                <span className="trouve-switch__thumb" />
+              </button>
+            </div>
+
+            {REGIONS.map((region) => {
+              const isSelected = regionId === region.id;
+              return (
+                <button
+                  key={region.id}
+                  type="button"
+                  className={`settings-region-btn ${isSelected ? 'settings-region-btn--active' : ''}`}
+                  aria-pressed={isSelected}
+                  onClick={() => onSelectManualRegion(region.id)}
+                >
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
+                    <MapPin
+                      size={16}
+                      style={{
+                        color: isSelected ? 'var(--color-accent)' : 'var(--color-muted)',
+                        flexShrink: 0,
+                      }}
+                      aria-hidden="true"
+                    />
+                    <div style={{ minWidth: 0, textAlign: 'left' }}>
+                      <div className="settings-row__label">{region.name}</div>
+                      <div className="settings-row__value">
+                        {region.countryLabel}
+                        {isSelected && catalogue
+                          ? ` · ${catalogue.totalShops} boutiques · v${catalogue.catalogueVersion}`
+                          : ''}
+                      </div>
+                    </div>
+                  </div>
+
+                  {isSelected && (
+                    <span className="settings-region-check" aria-hidden="true">
+                      <Check size={16} />
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+        </section>
+
         <section>
           <h2 className="settings-section__title">Apparence</h2>
           <div className="settings-card">
@@ -307,19 +406,19 @@ export function SettingsView({
                   <strong>OpenStreetMap</strong> — © OpenStreetMap contributors (ODbL 1.0) · Fond de carte OSM France
                 </li>
                 <li>
-                  <strong>REFER</strong> — Réseau francilien du réemploi (ODbL 1.0)
+                  <strong>REFER</strong> — Réseau francilien du réemploi (ODbL 1.0, Île-de-France)
                 </li>
                 <li>
-                  <strong>Ville de Paris — DAE</strong> — Recycleries et ressourceries (Licence Ouverte v2.0)
+                  <strong>Ville de Paris — DAE</strong> — Recycleries et ressourceries (Licence Ouverte v2.0, Paris)
                 </li>
                 <li>
-                  <strong>ADEME</strong> — Que faire de mes objets et déchets (Licence Ouverte v2.0)
+                  <strong>ADEME</strong> — Que faire de mes objets et déchets (Licence Ouverte v2.0, France)
                 </li>
               </ul>
 
               {catalogue && catalogue.sources.length > 0 && (
                 <div style={{ marginTop: 10, fontSize: 11, color: 'var(--color-muted)' }}>
-                  Détail du build :{' '}
+                  Détail du build actif :{' '}
                   {catalogue.sources
                     .map((s) => `${s.name} (${s.recordCount})`)
                     .join(' · ')}

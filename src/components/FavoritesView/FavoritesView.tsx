@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
-import { CheckCircle2, Globe, Heart, Instagram } from 'lucide-react';
+import { CheckCircle2, Globe, Heart, Instagram, MapPin } from 'lucide-react';
+import { getSubregionLabel } from '../../types/region';
 import { CATEGORY_MAP, SHOP_TYPE_MAP, type Shop, type UserShopState } from '../../types/shop';
 import { calculateDistanceMeters, formatDistance } from '../../utils/distance';
 import { getDefaultShopImage } from '../../utils/images';
@@ -8,6 +9,7 @@ import { ShopMedia } from '../ShopDetail/ShopImage';
 
 interface FavoritesViewProps {
   shops: Shop[];
+  regionName: string;
   userShopStates: Record<string, UserShopState>;
   userPosition: { lat: number; lng: number } | null;
   onSelectShop: (shopId: string) => void;
@@ -18,6 +20,7 @@ interface FavoritesViewProps {
 
 export function FavoritesView({
   shops,
+  regionName,
   userShopStates,
   userPosition,
   onSelectShop,
@@ -54,14 +57,43 @@ export function FavoritesView({
       });
   }, [shops, userShopStates, segment, userPosition]);
 
-  const favCount = useMemo(
-    () => Object.values(userShopStates).filter((s) => s.isFavorite).length,
-    [userShopStates]
-  );
-  const visitedCount = useMemo(
-    () => Object.values(userShopStates).filter((s) => s.isVisited).length,
-    [userShopStates]
-  );
+  const {
+    activeFavCount,
+    activeVisitedCount,
+    otherFavCount,
+    otherVisitedCount,
+  } = useMemo(() => {
+    let activeFav = 0;
+    let activeVisited = 0;
+    for (const shop of shops) {
+      const state = userShopStates[shop.id];
+      if (!state) continue;
+      if (state.isFavorite) activeFav += 1;
+      if (state.isVisited) activeVisited += 1;
+    }
+
+    let totalFav = 0;
+    let totalVisited = 0;
+    for (const state of Object.values(userShopStates)) {
+      if (state.isFavorite) totalFav += 1;
+      if (state.isVisited) totalVisited += 1;
+    }
+
+    return {
+      activeFavCount: activeFav,
+      activeVisitedCount: activeVisited,
+      otherFavCount: shops.length > 0 ? Math.max(0, totalFav - activeFav) : 0,
+      otherVisitedCount: shops.length > 0 ? Math.max(0, totalVisited - activeVisited) : 0,
+    };
+  }, [shops, userShopStates]);
+
+  const otherSegmentCount = segment === 'favorites' ? otherFavCount : otherVisitedCount;
+  const otherRegionMessage =
+    otherSegmentCount > 0
+      ? segment === 'favorites'
+        ? `${otherSegmentCount} ${otherSegmentCount > 1 ? 'autres favoris enregistrés' : 'autre favori enregistré'} dans une autre zone — changez de zone en haut pour ${otherSegmentCount > 1 ? 'les' : 'le'} voir.`
+        : `${otherSegmentCount} ${otherSegmentCount > 1 ? 'autres boutiques visitées enregistrées' : 'autre boutique visitée enregistrée'} dans une autre zone — changez de zone en haut pour ${otherSegmentCount > 1 ? 'les' : 'la'} voir.`
+      : null;
 
   return (
     <div className="scroll-panel">
@@ -74,7 +106,7 @@ export function FavoritesView({
             className={`segmented-control__btn ${segment === 'favorites' ? 'segmented-control__btn--active' : ''}`}
             onClick={() => setSegment('favorites')}
           >
-            Favoris ({favCount})
+            Favoris ({activeFavCount})
           </button>
           <button
             type="button"
@@ -83,10 +115,19 @@ export function FavoritesView({
             className={`segmented-control__btn ${segment === 'visited' ? 'segmented-control__btn--active' : ''}`}
             onClick={() => setSegment('visited')}
           >
-            Visités ({visitedCount})
+            Visités ({activeVisitedCount})
           </button>
         </div>
+
+        <span className="eyebrow-tag">{regionName}</span>
       </div>
+
+      {otherRegionMessage && (
+        <div className="favorites-other-region-note" role="status">
+          <MapPin size={15} aria-hidden="true" style={{ flexShrink: 0 }} />
+          <span>{otherRegionMessage}</span>
+        </div>
+      )}
 
       {items.length === 0 ? (
         <div className="state-card">
@@ -102,8 +143,8 @@ export function FavoritesView({
           </h2>
           <p className="state-card__text">
             {segment === 'favorites'
-              ? 'Touchez le cœur sur une fiche boutique pour retrouver facilement vos adresses préférées ici.'
-              : 'Marquez les boutiques que vous avez déjà visitées pour suivre votre parcours de chine.'}
+              ? `Touchez le cœur sur une fiche boutique de ${regionName} pour retrouver facilement vos adresses préférées ici.`
+              : `Marquez les boutiques que vous avez déjà visitées dans ${regionName} pour suivre votre parcours de chine.`}
           </p>
           <button type="button" className="btn-primary" onClick={onExploreMap}>
             Explorer la carte
@@ -116,7 +157,9 @@ export function FavoritesView({
             const catMeta = CATEGORY_MAP[primaryCategory] ?? CATEGORY_MAP.general;
             const shopTypeLabel = SHOP_TYPE_MAP[shop.shopType]?.label ?? shop.shopType;
             const distanceLabel = formatDistance(distanceMeters);
-            const locationText = [shop.city, shop.department].filter(Boolean).join(' · ');
+            const locationText = [shop.city, getSubregionLabel(shop.department)]
+              .filter(Boolean)
+              .join(' · ');
 
             return (
               <li key={shop.id} className="favorite-card">

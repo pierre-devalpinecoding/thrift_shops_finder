@@ -1,8 +1,8 @@
 import { useCallback, useMemo, useState } from 'react';
 import type {
-  IdfDepartment,
   ProductCategory,
   Shop,
+  ShopDepartment,
   ShopType,
   UserShopState,
 } from '../types/shop';
@@ -55,7 +55,7 @@ export function useShopFilters(
     }));
   }, []);
 
-  const toggleDepartment = useCallback((dept: IdfDepartment) => {
+  const toggleDepartment = useCallback((dept: ShopDepartment) => {
     setCriteria((prev) => ({
       ...prev,
       departments: toggleItem(prev.departments, dept),
@@ -93,6 +93,15 @@ export function useShopFilters(
     }));
   }, []);
 
+  const clearRegionScopedFilters = useCallback((clearDistance = false) => {
+    setCriteria((prev) => ({
+      ...prev,
+      departments: [],
+      mapBounds: null,
+      ...(clearDistance ? { maxDistanceKm: null } : {}),
+    }));
+  }, []);
+
   const activeFilterCount = useMemo(() => countActiveFilters(criteria), [criteria]);
 
   const filteredShops: ShopWithMeta[] = useMemo(
@@ -119,5 +128,6 @@ export function useShopFilters(
     setMapBounds,
     clearAll,
     clearFiltersOnly,
+    clearRegionScopedFilters,
   };
 }

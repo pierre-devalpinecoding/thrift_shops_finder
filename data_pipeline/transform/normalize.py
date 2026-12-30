@@ -10,7 +10,8 @@ import unicodedata
 from pathlib import Path
 from typing import Any, Iterable
 
-from data_pipeline.models import IdfDepartment, ProductCategory, RawShopRecord, ShopImage
+from data_pipeline.models import CountryCode, IdfDepartment, ProductCategory, RawShopRecord, ShopImage
+from data_pipeline.regions import REGION_ORDER, RegionConfig, get_region_config
 
 REFERENCE_GEOJSON_PATH = Path(__file__).resolve().parent.parent / "reference" / "idf_departments.geojson"
 
@@ -25,6 +26,10 @@ HTML_TAG_RE = re.compile(r"<[^>]+>")
 WHITESPACE_RE = re.compile(r"\s+")
 POSTAL_CODE_RE = re.compile(r"\b(75\d{3}|77\d{3}|78\d{3}|91\d{3}|92\d{3}|93\d{3}|94\d{3}|95\d{3})\b")
 NON_IDF_POSTAL_RE = re.compile(r"^\d{5}$")
+FR_BORDER_POSTAL_RE = re.compile(r"\b((?:01|74)\d{3})\b")
+FR_ANY_POSTAL_RE = re.compile(r"^(?:F-)?(\d{5})$", re.IGNORECASE)
+CH_EXACT_POSTAL_RE = re.compile(r"^(?:CH-)?([1-9]\d{3})$", re.IGNORECASE)
+CH_ADDR_POSTAL_RE = re.compile(r"(?:CH-)?\b([1-9]\d{3})\s+[A-Za-zÀ-ÖØ-öø-ÿ]")
 INSTAGRAM_URL_RE = re.compile(
     r"(?:https?:)?(?://)?(?:www\.|m\.)?instagram\.com/([A-Za-z0-9._]+)(?:[/?#].*)?$",
     re.IGNORECASE,
@@ -165,6 +170,195 @@ CITY_DEPT_HINT: dict[str, IdfDepartment] = {
     "taverny": "95",
 }
 
+SWISS_FR_BORDER_CITY_SUBREGION: dict[str, tuple[str, CountryCode]] = {
+    # Haute-Savoie (74)
+    "annemasse": ("74", "FR"),
+    "gaillard": ("74", "FR"),
+    "ambilly": ("74", "FR"),
+    "ville-la-grand": ("74", "FR"),
+    "vetraz-monthoux": ("74", "FR"),
+    "etrembieres": ("74", "FR"),
+    "saint-julien-en-genevois": ("74", "FR"),
+    "archamps": ("74", "FR"),
+    "bossey": ("74", "FR"),
+    "collonges-sous-saleve": ("74", "FR"),
+    "neydens": ("74", "FR"),
+    "cranves-sales": ("74", "FR"),
+    "bonne": ("74", "FR"),
+    "viry": ("74", "FR"),
+    "valleiry": ("74", "FR"),
+    "veigy-foncenex": ("74", "FR"),
+    "thonon-les-bains": ("74", "FR"),
+    "evian-les-bains": ("74", "FR"),
+    "publier": ("74", "FR"),
+    "neuvecelle": ("74", "FR"),
+    "lugrin": ("74", "FR"),
+    "meillerie": ("74", "FR"),
+    "douvaine": ("74", "FR"),
+    "sciez": ("74", "FR"),
+    "bons-en-chablais": ("74", "FR"),
+    "reignier-esery": ("74", "FR"),
+    "monnetier-mornex": ("74", "FR"),
+    "feigeres": ("74", "FR"),
+    "presilly": ("74", "FR"),
+    "machilly": ("74", "FR"),
+    "loisin": ("74", "FR"),
+    # Ain / Pays de Gex (01)
+    "ferney-voltaire": ("01", "FR"),
+    "gex": ("01", "FR"),
+    "saint-genis-pouilly": ("01", "FR"),
+    "ornex": ("01", "FR"),
+    "prevessin-moens": ("01", "FR"),
+    "divonne-les-bains": ("01", "FR"),
+    "cessy": ("01", "FR"),
+    "thoiry": ("01", "FR"),
+    "segny": ("01", "FR"),
+    "crozet": ("01", "FR"),
+    "peron": ("01", "FR"),
+    "saint-jean-de-gonville": ("01", "FR"),
+    "challex": ("01", "FR"),
+    "pougny": ("01", "FR"),
+    "collonges": ("01", "FR"),
+    "versonnex": ("01", "FR"),
+    "sauverny": ("01", "FR"),
+    "grilly": ("01", "FR"),
+    "echenevex": ("01", "FR"),
+    "sergy": ("01", "FR"),
+    "vesancy": ("01", "FR"),
+    # Genève (GE)
+    "geneve": ("GE", "CH"),
+    "geneva": ("GE", "CH"),
+    "carouge": ("GE", "CH"),
+    "carouge ge": ("GE", "CH"),
+    "meyrin": ("GE", "CH"),
+    "vernier": ("GE", "CH"),
+    "lancy": ("GE", "CH"),
+    "grand-lancy": ("GE", "CH"),
+    "petit-lancy": ("GE", "CH"),
+    "onex": ("GE", "CH"),
+    "thonex": ("GE", "CH"),
+    "chene-bourg": ("GE", "CH"),
+    "chene-bougeries": ("GE", "CH"),
+    "versoix": ("GE", "CH"),
+    "plan-les-ouates": ("GE", "CH"),
+    "bernex": ("GE", "CH"),
+    "veyrier": ("GE", "CH"),
+    "confignon": ("GE", "CH"),
+    "satigny": ("GE", "CH"),
+    "bellevue": ("GE", "CH"),
+    "genthod": ("GE", "CH"),
+    "pregny-chambesy": ("GE", "CH"),
+    "chambesy": ("GE", "CH"),
+    "collonge-bellerive": ("GE", "CH"),
+    "vesenaz": ("GE", "CH"),
+    "cologny": ("GE", "CH"),
+    "vandoeuvres": ("GE", "CH"),
+    "grand-saconnex": ("GE", "CH"),
+    "le grand-saconnex": ("GE", "CH"),
+    "acacias": ("GE", "CH"),
+    "les acacias": ("GE", "CH"),
+    "plainpalais": ("GE", "CH"),
+    "eaux-vives": ("GE", "CH"),
+    "hermance": ("GE", "CH"),
+    "anieres": ("GE", "CH"),
+    "corsier": ("GE", "CH"),
+    "meinier": ("GE", "CH"),
+    "puplinge": ("GE", "CH"),
+    "presinge": ("GE", "CH"),
+    "jussy": ("GE", "CH"),
+    "choulex": ("GE", "CH"),
+    "troinex": ("GE", "CH"),
+    "bardonnex": ("GE", "CH"),
+    "perly-certoux": ("GE", "CH"),
+    "soral": ("GE", "CH"),
+    "laconnex": ("GE", "CH"),
+    "avully": ("GE", "CH"),
+    "avusy": ("GE", "CH"),
+    "chancy": ("GE", "CH"),
+    "dardagny": ("GE", "CH"),
+    "russin": ("GE", "CH"),
+    "aire-la-ville": ("GE", "CH"),
+    "cartigny": ("GE", "CH"),
+    "celigny": ("GE", "CH"),
+    "conches": ("GE", "CH"),
+    "champel": ("GE", "CH"),
+    "servette": ("GE", "CH"),
+    "jonction": ("GE", "CH"),
+    "paquis": ("GE", "CH"),
+    "grottes": ("GE", "CH"),
+    "chatelaine": ("GE", "CH"),
+    "cointrin": ("GE", "CH"),
+    # Vaud (VD)
+    "lausanne": ("VD", "CH"),
+    "renens": ("VD", "CH"),
+    "renens vd": ("VD", "CH"),
+    "morges": ("VD", "CH"),
+    "pully": ("VD", "CH"),
+    "prilly": ("VD", "CH"),
+    "vevey": ("VD", "CH"),
+    "montreux": ("VD", "CH"),
+    "nyon": ("VD", "CH"),
+    "gland": ("VD", "CH"),
+    "crissier": ("VD", "CH"),
+    "ecublens": ("VD", "CH"),
+    "ecublens vd": ("VD", "CH"),
+    "chavannes-pres-renens": ("VD", "CH"),
+    "bussigny": ("VD", "CH"),
+    "lutry": ("VD", "CH"),
+    "paudex": ("VD", "CH"),
+    "belmont-sur-lausanne": ("VD", "CH"),
+    "epalinges": ("VD", "CH"),
+    "le mont-sur-lausanne": ("VD", "CH"),
+    "cully": ("VD", "CH"),
+    "bourg-en-lavaux": ("VD", "CH"),
+    "chexbres": ("VD", "CH"),
+    "saint-sulpice": ("VD", "CH"),
+    "saint-sulpice vd": ("VD", "CH"),
+    "preverenges": ("VD", "CH"),
+    "tolochenaz": ("VD", "CH"),
+    "rolle": ("VD", "CH"),
+    "aubonne": ("VD", "CH"),
+    "allaman": ("VD", "CH"),
+    "etoy": ("VD", "CH"),
+    "coppet": ("VD", "CH"),
+    "commugny": ("VD", "CH"),
+    "founex": ("VD", "CH"),
+    "mies": ("VD", "CH"),
+    "tannay": ("VD", "CH"),
+    "chavannes-de-bogis": ("VD", "CH"),
+    "chavannes-des-bois": ("VD", "CH"),
+    "prangins": ("VD", "CH"),
+    "clarens": ("VD", "CH"),
+    "la tour-de-peilz": ("VD", "CH"),
+    "blonay": ("VD", "CH"),
+    "blonay - saint-legier": ("VD", "CH"),
+    "saint-legier-la chiesaz": ("VD", "CH"),
+    "villeneuve": ("VD", "CH"),
+    "villeneuve vd": ("VD", "CH"),
+    "corsier-sur-vevey": ("VD", "CH"),
+    "corseaux": ("VD", "CH"),
+    "chardonne": ("VD", "CH"),
+    "jongny": ("VD", "CH"),
+    "cossonay": ("VD", "CH"),
+    "echallens": ("VD", "CH"),
+    "oron": ("VD", "CH"),
+    "oron-la-ville": ("VD", "CH"),
+    "palezieux": ("VD", "CH"),
+    "savigny": ("VD", "CH"),
+    "puidoux": ("VD", "CH"),
+    "cugy": ("VD", "CH"),
+    "romanel-sur-lausanne": ("VD", "CH"),
+    "jouxtens-mezery": ("VD", "CH"),
+    "lonay": ("VD", "CH"),
+    "denges": ("VD", "CH"),
+    "echandens": ("VD", "CH"),
+    "saint-prex": ("VD", "CH"),
+    "buchillon": ("VD", "CH"),
+    "perroy": ("VD", "CH"),
+    "fechy": ("VD", "CH"),
+    "begnins": ("VD", "CH"),
+}
+
 
 def strip_accents(text: str) -> str:
     return "".join(
@@ -187,7 +381,32 @@ def clean_text(val: str | None) -> str | None:
     return text or None
 
 
-def normalize_postal_code(postal_code: str | None, address: str | None = None) -> str | None:
+def normalize_postal_code(
+    postal_code: str | None,
+    address: str | None = None,
+    region_id: str = "idf",
+) -> str | None:
+    if region_id != "idf":
+        if postal_code:
+            cleaned = postal_code.strip()
+            m_fr = FR_ANY_POSTAL_RE.match(cleaned)
+            if m_fr:
+                return m_fr.group(1)
+            m_ch = CH_EXACT_POSTAL_RE.match(cleaned)
+            if m_ch:
+                return m_ch.group(1)
+            m_any = re.search(r"\b(\d{4,5})\b", cleaned)
+            if m_any:
+                return m_any.group(1)
+        if address:
+            m_fr_border = FR_BORDER_POSTAL_RE.search(address)
+            if m_fr_border:
+                return m_fr_border.group(1)
+            m_ch_addr = CH_ADDR_POSTAL_RE.search(address)
+            if m_ch_addr:
+                return m_ch_addr.group(1)
+        return None
+
     for candidate in (postal_code, address):
         if not candidate:
             continue
@@ -268,6 +487,119 @@ def reverse_lookup_idf_department(lat: float, lng: float) -> IdfDepartment | Non
             if _point_in_geometry(lng, lat, geom):
                 return code
     return None
+
+
+def _swiss_postal_to_subregion(code_int: int) -> tuple[str, CountryCode] | None:
+    if (1200 <= code_int <= 1258) or (1281 <= code_int <= 1294):
+        return ("GE", "CH")
+    if (
+        (1260 <= code_int <= 1280)
+        or (1295 <= code_int <= 1299)
+        or (1000 <= code_int <= 1199)
+        or (1300 <= code_int <= 1499)
+        or (1607 <= code_int <= 1610)
+        or code_int in {1612, 1613}
+        or (1800 <= code_int <= 1899)
+    ):
+        return ("VD", "CH")
+    return None
+
+
+def _geneva_coord_fallback(lat: float, lng: float, country_hint: str) -> tuple[str, CountryCode]:
+    # Explicitly French (via addr:country or +33 phone prefix)
+    if country_hint == "FR":
+        if (lat >= 46.215 and lng <= 6.148) or (lat >= 46.14 and lng <= 5.99):
+            return "01", "FR"
+        return "74", "FR"
+    if country_hint == "CH":
+        if lat >= 46.305 and lng >= 6.175:
+            return "VD", "CH"
+        return "GE", "CH"
+
+    # Terre Sainte (VD: Coppet / Tannay / Mies / Founex / Commugny)
+    if lat >= 46.305 and lng >= 6.175:
+        return "VD", "CH"
+    # Pays de Gex (01: Ferney-Voltaire, Saint-Genis-Pouilly, Ornex, Gex, Divonne)
+    if (lat >= 46.243 and lng <= 6.148) or (lat >= 46.14 and lat < 46.243 and lng <= 5.99):
+        return "01", "FR"
+    # Haute-Savoie (74: Annemasse, Gaillard, Cranves-Sales, Saint-Julien, Veigy/Douvaine)
+    if (
+        (lng >= 6.206 and lat <= 46.235)
+        or (lng >= 6.255 and lat > 46.235)
+        or (lat <= 46.148 and 6.03 <= lng <= 6.21)
+        or lat <= 46.125
+    ):
+        return "74", "FR"
+    return "GE", "CH"
+
+
+def derive_subregion_and_country(
+    postal_code: str | None,
+    city: str | None,
+    explicit_dept: str | None,
+    lat: float,
+    lng: float,
+    *,
+    region: RegionConfig | None = None,
+    addr_country: str | None = None,
+    phone_hint: str | None = None,
+) -> tuple[str, CountryCode] | tuple[None, None]:
+    """Derive (department/canton, country) for the given region.
+
+    Returns (None, None) when the record belongs outside the target region.
+    """
+    cfg = region or get_region_config("idf")
+    if cfg.id == "idf":
+        dept = derive_department(postal_code, city, explicit_dept, lat, lng)
+        return (dept, "FR") if dept is not None else (None, None)
+
+    if explicit_dept in cfg.allowed_subregions:
+        country: CountryCode = "FR" if explicit_dept in {"01", "74"} else "CH"
+        return explicit_dept, country
+
+    if postal_code:
+        cleaned = postal_code.strip()
+        if len(cleaned) == 5 and cleaned.isdigit():
+            prefix = cleaned[:2]
+            if prefix in {"01", "74"} and prefix in cfg.allowed_subregions:
+                return prefix, "FR"
+            return None, None
+        if len(cleaned) == 4 and cleaned.isdigit():
+            res = _swiss_postal_to_subregion(int(cleaned))
+            if res is not None:
+                sub, ctry = res
+                return (sub, ctry) if sub in cfg.allowed_subregions else (None, None)
+            # Explicit Swiss postal code outside GE/VD (e.g. Fribourg 1618/1623/1680)
+            return None, None
+
+    if city:
+        norm_city = strip_accents(city).strip()
+        if norm_city in SWISS_FR_BORDER_CITY_SUBREGION:
+            sub, ctry = SWISS_FR_BORDER_CITY_SUBREGION[norm_city]
+            return (sub, ctry) if sub in cfg.allowed_subregions else (None, None)
+
+    country_hint = (addr_country or "").strip().upper()
+    if not country_hint and phone_hint:
+        p_digits = re.sub(r"[^\d+]", "", phone_hint)
+        if p_digits.startswith(("+33", "0033")):
+            country_hint = "FR"
+        elif p_digits.startswith(("+41", "0041")):
+            country_hint = "CH"
+
+    # Coordinate fallback when postal code & city are absent
+    if cfg.id == "lausanne":
+        if country_hint == "FR":
+            return None, None
+        # South shore of Lake Geneva (Évian/Thonon/Meillerie in Haute-Savoie 74)
+        if lat < 46.425 and lng < 6.80:
+            return None, None
+        return "VD", "CH"
+
+    if cfg.id == "geneva":
+        sub, ctry = _geneva_coord_fallback(lat, lng, country_hint)
+        return (sub, ctry) if sub in cfg.allowed_subregions else (None, None)
+
+    return None, None
 
 
 def derive_department(
@@ -385,7 +717,7 @@ def normalize_website_url(raw: str | None) -> tuple[str | None, str | None]:
     return s, None
 
 
-def normalize_phone(raw: str | None) -> str | None:
+def normalize_phone(raw: str | None, country: CountryCode | None = None) -> str | None:
     if not raw:
         return None
     s = raw.split(";")[0].split("/")[0].strip()
@@ -394,11 +726,21 @@ def normalize_phone(raw: str | None) -> str | None:
         return None
     if digits.startswith("0033"):
         digits = "+33" + digits[4:]
+    elif digits.startswith("0041"):
+        digits = "+41" + digits[4:]
+    if digits.startswith("+330") and len(digits) == 13:
+        digits = "+33" + digits[4:]
+    elif digits.startswith("+410") and len(digits) == 13:
+        digits = "+41" + digits[4:]
     if digits.startswith("0") and len(digits) == 10:
-        digits = "+33" + digits[1:]
+        prefix = "+41" if country == "CH" else "+33"
+        digits = prefix + digits[1:]
     if digits.startswith("+33") and len(digits) == 12:
         rest = digits[3:]
         return f"+33 {rest[0]} {rest[1:3]} {rest[3:5]} {rest[5:7]} {rest[7:9]}"
+    if digits.startswith("+41") and len(digits) == 12:
+        rest = digits[3:]
+        return f"+41 {rest[0:2]} {rest[2:5]} {rest[5:7]} {rest[7:9]}"
     return s
 
 
@@ -424,9 +766,13 @@ def sort_shop_images(images: list[ShopImage]) -> list[ShopImage]:
     return sorted(unique, key=lambda img: 1 if img.source == "instagram" else 0)
 
 
-def normalize_record(rec: RawShopRecord) -> RawShopRecord | None:
-    """Validate bbox/department and normalize fields in-place on a copy. Returns None if out of IDF."""
-    if not is_in_idf_bbox(rec.latitude, rec.longitude):
+def normalize_record(
+    rec: RawShopRecord,
+    region: RegionConfig | None = None,
+) -> RawShopRecord | None:
+    """Validate bbox/subregion and normalize fields on a copy. Returns None if out of region."""
+    cfg = region or get_region_config("idf")
+    if not cfg.contains(rec.latitude, rec.longitude):
         return None
     assert rec.latitude is not None and rec.longitude is not None
 
@@ -435,15 +781,29 @@ def normalize_record(rec: RawShopRecord) -> RawShopRecord | None:
         return None
 
     address = clean_text(rec.address)
-    postal_code = normalize_postal_code(rec.postal_code, address)
+    postal_code = normalize_postal_code(rec.postal_code, address, region_id=cfg.id)
     city = clean_text(rec.city)
-    dept = derive_department(postal_code, city, rec.department, rec.latitude, rec.longitude)
-    if dept is None:
+    addr_country = rec.country or (
+        str(rec.raw_tags.get("addr:country")).strip().upper()
+        if rec.raw_tags.get("addr:country")
+        else None
+    )
+    dept, country = derive_subregion_and_country(
+        postal_code,
+        city,
+        rec.department,
+        rec.latitude,
+        rec.longitude,
+        region=cfg,
+        addr_country=addr_country,
+        phone_hint=rec.phone,
+    )
+    if dept is None or country is None:
         return None
 
     website, ig_from_web = normalize_website_url(rec.website)
     instagram = normalize_instagram_url(rec.instagram_url) or ig_from_web
-    phone = normalize_phone(rec.phone)
+    phone = normalize_phone(rec.phone, country=country)
     description = clean_text(rec.description)
     opening_hours = clean_text(rec.opening_hours)
     categories = ensure_categories(rec.categories)
@@ -456,6 +816,7 @@ def normalize_record(rec: RawShopRecord) -> RawShopRecord | None:
             "postal_code": postal_code,
             "city": city,
             "department": dept,
+            "country": country,
             "categories": categories,
             "opening_hours": opening_hours,
             "phone": phone,

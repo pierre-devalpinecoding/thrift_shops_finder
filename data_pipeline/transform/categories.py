@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 import unicodedata
 from typing import Any
 
@@ -18,7 +19,7 @@ def _infer_categories_from_text(text: str) -> set[ProductCategory]:
     norm = _strip_accents(text)
     cats: set[ProductCategory] = set()
 
-    if any(k in norm for k in ("friperie", "vetement", "textile", "mode", "chaussure", "habillement", "maroquinerie", "lingerie", "couture", "dressing", "kilo shop", "guerrisol", "ding fring")):
+    if any(k in norm for k in ("friperie", "freeperie", "vetement", "textile", "mode", "chaussure", "habillement", "maroquinerie", "lingerie", "couture", "dressing", "kilo shop", "guerrisol", "ding fring", "vet'shop", "vet shop", "vetshop")):
         cats.add("clothing")
     if any(k in norm for k in ("meuble", "mobilier", "ameublement", "canape", "chaise", "table", "armoire", "literie")):
         cats.add("furniture")
@@ -38,7 +39,7 @@ def _infer_categories_from_text(text: str) -> set[ProductCategory]:
     return cats
 
 
-def _infer_shop_type_from_name(name: str, default: ShopType = "general_second_hand") -> ShopType:
+def infer_shop_type(name: str, default: ShopType = "general_second_hand") -> ShopType:
     norm = _strip_accents(name)
     if "emmaus" in norm:
         return "emmaus"
@@ -46,15 +47,58 @@ def _infer_shop_type_from_name(name: str, default: ShopType = "general_second_ha
         return "ressourcerie"
     if "recyclerie" in norm:
         return "recyclerie"
-    if any(k in norm for k in ("friperie", "frip'", "fripes", "kilo shop", "kiloshop", "guerrisol", "ding fring", "free'p'star", "freepstar", "episode")):
+    if any(
+        k in norm
+        for k in (
+            "friperie",
+            "freeperie",
+            "frip'",
+            "fripes",
+            "kilo shop",
+            "kiloshop",
+            "guerrisol",
+            "ding fring",
+            "free'p'star",
+            "freepstar",
+            "episode",
+            "vet'shop",
+            "vet shop",
+            "vetshop",
+        )
+    ):
         return "friperie"
     if any(k in norm for k in ("depot-vente", "depot vente", "trocante", "troc.com", "easy cash", "cash converters", "cash express")):
         return "depot_vente"
-    if any(k in norm for k in ("secours populaire", "secours catholique", "croix-rouge", "croix rouge", "oxfam", "armee du salut", "boutique solidaire", "vestiaire")):
+    if (
+        any(
+            k in norm
+            for k in (
+                "secours populaire",
+                "secours catholique",
+                "croix-rouge",
+                "croix rouge",
+                "oxfam",
+                "armee du salut",
+                "boutique solidaire",
+                "vestiaire",
+                "renfile",
+                "brocki",
+                "brockenstube",
+                "caritas",
+                "terre des hommes",
+                "hioba",
+            )
+        )
+        or re.search(r"\bcsp\b", norm)
+    ):
         return "charity_shop"
     if any(k in norm for k in ("vintage", "brocante", "antiquaire", "antiquites", "retro")):
         return "vintage_shop"
     return default
+
+
+def _infer_shop_type_from_name(name: str, default: ShopType = "general_second_hand") -> ShopType:
+    return infer_shop_type(name, default=default)
 
 
 # --- OpenStreetMap ---

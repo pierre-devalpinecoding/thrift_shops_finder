@@ -1,3 +1,5 @@
+import type { RegionId } from './region';
+
 export type ProductCategory =
   | 'clothing'
   | 'furniture'
@@ -20,6 +22,8 @@ export type ShopType =
   | 'general_second_hand';
 
 export type IdfDepartment = '75' | '77' | '78' | '91' | '92' | '93' | '94' | '95';
+
+export type ShopDepartment = IdfDepartment | 'GE' | 'VD' | '01' | '74' | (string & {});
 
 export type ImageType = 'exterior' | 'interior' | 'products' | 'logo' | 'other';
 
@@ -50,7 +54,8 @@ export interface Shop {
   address: string | null;
   postalCode: string | null;
   city: string | null;
-  department: IdfDepartment;
+  department: ShopDepartment;
+  country?: 'FR' | 'CH' | string;
   categories: ProductCategory[];
   shopType: ShopType;
   openingHours: string | null;
@@ -78,6 +83,8 @@ export interface CatalogueSourceMeta {
 export interface ShopCatalogue {
   schemaVersion: '1.0.0';
   catalogueVersion: string;
+  regionId?: RegionId;
+  regionName?: string;
   generatedAt: string;
   totalShops: number;
   sources: CatalogueSourceMeta[];

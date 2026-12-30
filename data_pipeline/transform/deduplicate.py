@@ -10,15 +10,17 @@ from difflib import SequenceMatcher
 from typing import Any
 
 from data_pipeline.models import (
+    CountryCode,
     DataConfidence,
     DataSourceRef,
-    IdfDepartment,
     ProductCategory,
     RawShopRecord,
     Shop,
+    ShopDepartment,
     ShopImage,
     ShopType,
 )
+from data_pipeline.regions import RegionConfig, get_region_config
 from data_pipeline.transform.normalize import build_google_maps_url, ensure_categories, strip_accents
 
 SOURCE_PRIORITY: dict[str, int] = {
@@ -56,6 +58,8 @@ NAME_STOPWORDS = {
     "pour",
     "chez",
     "paris",
+    "geneve",
+    "lausanne",
 }
 
 ADDR_ABBREV = {
@@ -169,12 +173,19 @@ class _UnionFind:
         return True
 
 
-def _make_stable_id(dept: IdfDepartment, name: str, lat: float, lng: float, used_ids: set[str]) -> str:
+def _make_stable_id(
+    id_prefix: str,
+    dept: str,
+    name: str,
+    lat: float,
+    lng: float,
+    used_ids: set[str],
+) -> str:
     norm = normalize_name_key(name)
     slug = re.sub(r"\s+", "-", norm).strip("-")[:28].strip("-") or "shop"
     digest_input = f"{dept}|{norm}|{lat:.3f}|{lng:.3f}"
     short_hash = hashlib.sha256(digest_input.encode("utf-8")).hexdigest()[:6]
-    candidate = f"idf-{dept}-{slug}-{short_hash}"
+    candidate = f"{id_prefix}-{dept}-{slug}-{short_hash}"
     if candidate not in used_ids:
         used_ids.add(candidate)
         return candidate
@@ -345,11 +356,13 @@ def _compute_confidence(
 def deduplicate_and_merge(
     records: list[RawShopRecord],
     build_date: str,
+    region: RegionConfig | None = None,
 ) -> tuple[list[Shop], dict[str, Any]]:
     """Run 4-stage deduplication over normalized RawShopRecords and merge clusters into Shops.
 
     Returns (shops, dedup_stats).
     """
+    cfg = region or get_region_config("idf")
     n = len(records)
     uf = _UnionFind(n)
     stage_matches = {"siret": 0, "contributor_id": 0, "name_address": 0, "geo_proximity": 0}
@@ -480,7 +493,7 @@ def deduplicate_and_merge(
     # Sort clusters deterministically before assigning IDs
     sorted_clusters = sorted(
         clusters.values(),
-        key=lambda grp: (grp[0].department or "99", normalize_name_key(grp[0].name), grp[0].latitude or 0.0),
+        key=lambda grp: (grp[0].department or "ZZ", normalize_name_key(grp[0].name), grp[0].latitude or 0.0),
     )
 
     for group in sorted_clusters:
@@ -493,8 +506,10 @@ def deduplicate_and_merge(
         lat = round(coord_primary.latitude, 6)
         lng = round(coord_primary.longitude, 6)
 
-        dept = primary.department
-        assert dept in {"75", "77", "78", "91", "92", "93", "94", "95"}
+        dept_source = primary if primary.postal_code else next((r for r in ordered if r.postal_code), primary)
+        dept = dept_source.department
+        assert dept in cfg.allowed_subregions
+        country: CountryCode = dept_source.country or ("CH" if dept in {"GE", "VD"} else "FR")
 
         name = primary.name
         description = next((r.description for r in ordered if r.description), None)
@@ -549,7 +564,7 @@ def deduplicate_and_merge(
                 conflict_field_counts[str(c["field"])] += 1
 
         confidence = _compute_confidence(ordered, address, opening_hours)
-        shop_id = _make_stable_id(dept, name, lat, lng, used_ids)  # type: ignore[arg-type]
+        shop_id = _make_stable_id(cfg.id_prefix, dept, name, lat, lng, used_ids)
 
         shops.append(
             Shop(
@@ -562,6 +577,7 @@ def deduplicate_and_merge(
                 postalCode=postal_code,
                 city=city,
                 department=dept,  # type: ignore[arg-type]
+                country=country,
                 categories=categories,
                 shopType=shop_type,
                 openingHours=opening_hours,

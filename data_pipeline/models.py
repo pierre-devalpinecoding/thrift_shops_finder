@@ -31,6 +31,10 @@ ShopType = Literal[
 
 IdfDepartment = Literal["75", "77", "78", "91", "92", "93", "94", "95"]
 
+ShopDepartment = Literal["75", "77", "78", "91", "92", "93", "94", "95", "GE", "VD", "01", "74"]
+
+CountryCode = Literal["FR", "CH"]
+
 ImageType = Literal["exterior", "interior", "products", "logo", "other"]
 
 DataConfidence = Literal["high", "medium", "low"]
@@ -69,7 +73,8 @@ class Shop(BaseModel):
     address: str | None = None
     postalCode: str | None = None
     city: str | None = None
-    department: IdfDepartment
+    department: ShopDepartment
+    country: CountryCode | None = None
     categories: list[ProductCategory] = Field(min_length=1)
     shopType: ShopType
     openingHours: str | None = None
@@ -101,6 +106,8 @@ class ShopCatalogue(BaseModel):
 
     schemaVersion: Literal["1.0.0"] = "1.0.0"
     catalogueVersion: str
+    regionId: str | None = None
+    regionName: str | None = None
     generatedAt: str
     totalShops: int
     sources: list[CatalogueSourceMeta]
@@ -120,6 +127,7 @@ class RawShopRecord(BaseModel):
     postal_code: str | None = None
     city: str | None = None
     department: str | None = None
+    country: CountryCode | None = None
     categories: list[ProductCategory] = Field(default_factory=list)
     shop_type: ShopType = "general_second_hand"
     opening_hours: str | None = None
