@@ -10,7 +10,7 @@ import unicodedata
 from pathlib import Path
 from typing import Any, Iterable
 
-from data_pipeline.models import IdfDepartment, ProductCategory, RawShopRecord
+from data_pipeline.models import IdfDepartment, ProductCategory, RawShopRecord, ShopImage
 
 REFERENCE_GEOJSON_PATH = Path(__file__).resolve().parent.parent / "reference" / "idf_departments.geojson"
 
@@ -411,6 +411,17 @@ def ensure_categories(cats: Iterable[ProductCategory]) -> list[ProductCategory]:
     if len(unique) > 1 and "general" in unique:
         unique.remove("general")
     return unique if unique else ["general"]
+
+
+def sort_shop_images(images: list[ShopImage]) -> list[ShopImage]:
+    """Order shop images canonically: non-Instagram sources first, Instagram photos after."""
+    seen: set[str] = set()
+    unique: list[ShopImage] = []
+    for img in images:
+        if img.url not in seen:
+            seen.add(img.url)
+            unique.append(img)
+    return sorted(unique, key=lambda img: 1 if img.source == "instagram" else 0)
 
 
 def normalize_record(rec: RawShopRecord) -> RawShopRecord | None:

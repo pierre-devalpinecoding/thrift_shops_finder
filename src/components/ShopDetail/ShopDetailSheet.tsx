@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import {
   Check,
   CheckCircle2,
@@ -21,6 +21,7 @@ import {
 } from '../../types/shop';
 import { formatDistance } from '../../utils/distance';
 import type { ShopWithMeta } from '../../utils/filterShops';
+import { orderShopImages } from '../../utils/images';
 import { getOpenStatusLabel } from '../../utils/openingHours';
 import {
   buildAppleMapsUrl,
@@ -31,7 +32,7 @@ import {
 import { CategoryIcon } from '../CategoryIcon';
 import { ModalDialog } from '../ModalDialog';
 import { PhotoGalleryDialog } from './PhotoGalleryDialog';
-import { ShopMedia } from './ShopImage';
+import { ShopDetailCarousel } from './ShopDetailCarousel';
 
 interface ShopDetailProps {
   item: ShopWithMeta;
@@ -78,6 +79,7 @@ export function ShopDetailContent({
   onClose,
 }: ShopDetailProps) {
   const [galleryOpen, setGalleryOpen] = useState(false);
+  const [galleryIndex, setGalleryIndex] = useState(0);
   const [shareState, setShareState] = useState<'idle' | 'copied' | 'error'>('idle');
   const shareTimerRef = useRef<number | null>(null);
   const noteInputId = useId();
@@ -86,6 +88,8 @@ export function ShopDetailContent({
   const { shop, distanceMeters, openStatus } = item;
 
   useEffect(() => {
+    setGalleryOpen(false);
+    setGalleryIndex(0);
     setShareState('idle');
     if (shareTimerRef.current !== null) {
       window.clearTimeout(shareTimerRef.current);
@@ -160,7 +164,8 @@ export function ShopDetailContent({
     .filter(Boolean)
     .join(', ');
 
-  const hasImages = shop.images.length > 0;
+  const orderedImages = useMemo(() => orderShopImages(shop.images), [shop.images]);
+  const hasImages = orderedImages.length > 0;
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', height: '100%', minHeight: 0 }}>
@@ -180,29 +185,17 @@ export function ShopDetailContent({
       </div>
 
       <div className="shop-detail-scroll">
-        <div className="shop-detail__hero">
-          {hasImages ? (
-            <button
-              type="button"
-              className="shop-detail__hero-btn"
-              onClick={() => setGalleryOpen(true)}
-              aria-label={`Agrandir les photos de ${shop.name}`}
-            >
-              <ShopMedia
-                image={shop.images[0]}
-                primaryCategory={primaryCategory}
-                shopName={shop.name}
-                showProvenance
-              />
-            </button>
-          ) : (
-            <ShopMedia
-              image={null}
-              primaryCategory={primaryCategory}
-              shopName={shop.name}
-            />
-          )}
-        </div>
+        <ShopDetailCarousel
+          shopId={shop.id}
+          shopName={shop.name}
+          primaryCategory={primaryCategory}
+          images={orderedImages}
+          instagramUrl={shop.instagramUrl}
+          onOpenGallery={(index) => {
+            setGalleryIndex(index);
+            setGalleryOpen(true);
+          }}
+        />
 
         <h2 id={titleId} className="shop-detail__title">
           {shop.name}
@@ -409,7 +402,8 @@ export function ShopDetailContent({
           open={galleryOpen}
           onClose={() => setGalleryOpen(false)}
           shopName={shop.name}
-          images={shop.images}
+          images={orderedImages}
+          initialIndex={galleryIndex}
         />
       )}
     </div>

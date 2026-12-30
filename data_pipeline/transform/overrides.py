@@ -14,6 +14,7 @@ from data_pipeline.transform.normalize import (
     ensure_categories,
     normalize_instagram_url,
     normalize_website_url,
+    sort_shop_images,
     strip_accents,
 )
 
@@ -109,10 +110,12 @@ def apply_post_dedup_overrides(
             if "categories" in updates and updates["categories"]:
                 updates["categories"] = ensure_categories(updates["categories"])
             if "images" in updates and isinstance(updates["images"], list):
-                updates["images"] = [
-                    img if isinstance(img, ShopImage) else ShopImage.model_validate(img)
-                    for img in updates["images"]
-                ]
+                updates["images"] = sort_shop_images(
+                    [
+                        img if isinstance(img, ShopImage) else ShopImage.model_validate(img)
+                        for img in updates["images"]
+                    ]
+                )
 
             updated = updated.model_copy(update=updates)
             if "latitude" in updates or "longitude" in updates:
@@ -155,6 +158,8 @@ def apply_post_dedup_overrides(
         item.setdefault("lastUpdated", build_date)
         item.setdefault("dataConfidence", "high")
         manual_shop = Shop.model_validate(item)
+        if manual_shop.images:
+            manual_shop = manual_shop.model_copy(update={"images": sort_shop_images(manual_shop.images)})
         if manual_shop.id not in existing_ids:
             result.append(manual_shop)
             existing_ids.add(manual_shop.id)

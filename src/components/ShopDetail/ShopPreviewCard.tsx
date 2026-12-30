@@ -2,6 +2,7 @@ import { Globe, Heart, Instagram, Navigation, X } from 'lucide-react';
 import { CATEGORY_MAP, SHOP_TYPE_MAP, type UserShopState } from '../../types/shop';
 import { formatDistance } from '../../utils/distance';
 import type { ShopWithMeta } from '../../utils/filterShops';
+import { getDefaultShopImage } from '../../utils/images';
 import { getOpenStatusLabel } from '../../utils/openingHours';
 import { buildGoogleMapsUrl } from '../../utils/urls';
 import { CategoryIcon } from '../CategoryIcon';
@@ -34,7 +35,7 @@ export function ShopPreviewCard({
       <div className="shop-preview-card__top">
         <div className="shop-preview-card__thumb">
           <ShopMedia
-            image={shop.images[0]}
+            image={getDefaultShopImage(shop.images)}
             primaryCategory={primaryCategory}
             shopName={shop.name}
             compact

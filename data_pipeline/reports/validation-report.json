@@ -192,17 +192,19 @@
     "withPhone": 606,
     "withWebsite": 775,
     "withWebsitePct": 46.9,
-    "withInstagramUrl": 341,
-    "withInstagramUrlPct": 20.6,
-    "withImages": 279,
-    "withImagesPct": 16.9,
+    "withInstagramUrl": 369,
+    "withInstagramUrlPct": 22.3,
+    "withImages": 518,
+    "withImagesPct": 31.3,
+    "withMultiImages": 434,
+    "totalImages": 1879,
     "imagesBySource": {
-      "official_website": 277,
+      "official_website": 1875,
       "osm_tag": 3,
       "wikimedia_commons": 1
     },
     "shopsWithImageBySource": {
-      "official_website": 277,
+      "official_website": 518,
       "osm_tag": 3,
       "wikimedia_commons": 1
     }
@@ -211,28 +213,33 @@
     "totalShops": 1653,
     "withWebsite": 775,
     "withWebsitePct": 46.9,
-    "withInstagramUrl": 341,
-    "withInstagramUrlPct": 20.6,
-    "withImages": 279,
-    "withImagesPct": 16.9,
+    "withInstagramUrl": 369,
+    "withInstagramUrlPct": 22.3,
+    "withImages": 518,
+    "withImagesPct": 31.3,
+    "withMultiImages": 434,
+    "totalImages": 1879,
     "imagesBySource": {
-      "official_website": 277,
+      "official_website": 1875,
       "osm_tag": 3,
       "wikimedia_commons": 1
     },
     "shopsWithImageBySource": {
-      "official_website": 277,
+      "official_website": 518,
       "osm_tag": 3,
       "wikimedia_commons": 1
     },
     "runStats": {
+      "cacheVersion": 2,
       "uniqueWebsitesFetchedOrCached": 567,
-      "websitesOk": 448,
-      "websitesRobotsBlocked": 2,
-      "websitesErrored": 117,
-      "addedInstagramFromWebsites": 280,
+      "websitesOk": 469,
+      "websitesRobotsBlocked": 1,
+      "websitesErrored": 97,
+      "addedInstagramFromWebsites": 308,
       "addedWikimediaImages": 1,
-      "addedWebsiteImages": 277,
+      "addedWebsiteImages": 1875,
+      "addedWebsiteGalleryImages": 1570,
+      "addedInstagramImages": 0,
       "rejectedGenericBannerUrls": []
     }
   },

@@ -53,6 +53,8 @@ def validate_and_summarize(
     shops_with_phone = sum(1 for s in valid_shops if s.phone)
     shops_with_address = sum(1 for s in valid_shops if s.address)
     shops_with_images = sum(1 for s in valid_shops if s.images)
+    shops_with_multi_images = sum(1 for s in valid_shops if len(s.images) >= 2)
+    total_images = sum(len(s.images) for s in valid_shops)
 
     total = len(valid_shops) or 1
     images_by_source = Counter(img.source for s in valid_shops for img in s.images)
@@ -99,6 +101,8 @@ def validate_and_summarize(
             "withInstagramUrlPct": round(shops_with_instagram / total * 100, 1),
             "withImages": shops_with_images,
             "withImagesPct": round(shops_with_images / total * 100, 1),
+            "withMultiImages": shops_with_multi_images,
+            "totalImages": total_images,
             "imagesBySource": dict(sorted(images_by_source.items())),
             "shopsWithImageBySource": dict(sorted(shops_with_image_by_source.items())),
         },
@@ -110,6 +114,8 @@ def validate_and_summarize(
             "withInstagramUrlPct": round(shops_with_instagram / total * 100, 1),
             "withImages": shops_with_images,
             "withImagesPct": round(shops_with_images / total * 100, 1),
+            "withMultiImages": shops_with_multi_images,
+            "totalImages": total_images,
             "imagesBySource": dict(sorted(images_by_source.items())),
             "shopsWithImageBySource": dict(sorted(shops_with_image_by_source.items())),
             "runStats": enrichment_stats or {},

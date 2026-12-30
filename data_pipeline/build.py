@@ -17,7 +17,7 @@ from data_pipeline.fetchers.paris_open_data import fetch_paris_open_data
 from data_pipeline.fetchers.refer import fetch_refer
 from data_pipeline.models import CatalogueSourceMeta, RawShopRecord, ShopCatalogue
 from data_pipeline.transform.deduplicate import deduplicate_and_merge
-from data_pipeline.transform.normalize import normalize_record
+from data_pipeline.transform.normalize import normalize_record, sort_shop_images
 from data_pipeline.transform.overrides import (
     apply_post_dedup_overrides,
     filter_excluded_raw_records,
@@ -139,6 +139,10 @@ def run_pipeline(
         overrides_cfg,
         build_date=build_date,
     )
+    final_shops = [
+        s.model_copy(update={"images": sort_shop_images(s.images)}) if s.images else s
+        for s in final_shops
+    ]
 
     # 4b. Collect intermediate image hints from raw_tags & enrich with public photos / Instagram
     image_hints_by_source: dict[tuple[str, str], dict[str, str]] = {}
@@ -157,6 +161,10 @@ def run_pipeline(
         image_hints_by_source=image_hints_by_source,
         refresh_enrichment=refresh_enrichment,
     )
+    enriched_shops = [
+        s.model_copy(update={"images": sort_shop_images(s.images)}) if s.images else s
+        for s in enriched_shops
+    ]
 
     # 5. Validate & generate audit report
     valid_shops, report = validate_and_summarize(

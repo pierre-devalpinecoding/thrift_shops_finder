@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { CATEGORY_MAP, SHOP_TYPE_MAP, type UserShopState } from '../../types/shop';
 import { formatDistance } from '../../utils/distance';
 import type { ShopWithMeta } from '../../utils/filterShops';
+import { getDefaultShopImage } from '../../utils/images';
 import { getOpenStatusLabel } from '../../utils/openingHours';
 import { CategoryIcon } from '../CategoryIcon';
 import { ShopMedia } from '../ShopDetail/ShopImage';
@@ -144,7 +145,7 @@ export function ShopList({
                 >
                   <div className="shop-list-card__media">
                     <ShopMedia
-                      image={shop.images[0]}
+                      image={getDefaultShopImage(shop.images)}
                       primaryCategory={primaryCategory}
                       shopName={shop.name}
                       compact

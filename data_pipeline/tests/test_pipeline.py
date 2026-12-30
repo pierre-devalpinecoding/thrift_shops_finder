@@ -10,17 +10,21 @@ import pytest
 from data_pipeline.fetchers.ademe import _is_excluded_chain, fetch_ademe
 from data_pipeline.fetchers.common import is_excluded_brand_or_noise
 from data_pipeline.fetchers.enrich import (
+    ENRICHMENT_CACHE_VERSION,
     enrich_shops,
     extract_image_from_html,
+    extract_images_from_html,
     extract_instagram_from_html,
+    is_expiring_instagram_cdn_url,
     is_valid_public_image_url,
     normalize_commons_title,
     parse_wikidata_p18_filename,
     parse_wikimedia_imageinfo_response,
+    sort_shop_images,
 )
 from data_pipeline.fetchers.osm import fetch_osm
 from data_pipeline.fetchers.refer import _is_retail_element
-from data_pipeline.models import RawShopRecord, ShopCatalogue
+from data_pipeline.models import RawShopRecord, ShopCatalogue, ShopImage
 from data_pipeline.transform.categories import (
     map_ademe_categories,
     map_osm_categories,
@@ -660,6 +664,7 @@ def test_html_instagram_and_og_image_extraction():
     assert is_valid_public_image_url("https://example.org/anim.gif") is False
     assert is_valid_public_image_url("https://example.org/pixel.png") is False
     assert is_valid_public_image_url("https://example.org/og_default_image.png") is False
+    assert is_valid_public_image_url('https://example.org/\\"https:/cdn.example.org/a.jpg\\"') is False
     assert is_valid_public_image_url("https://example.org/boutique.webp") is True
 
     # Fallback skips SVG og:image and selects valid twitter:image
@@ -764,6 +769,7 @@ def test_enrich_shops_uses_cache_and_rejects_generic_banners(tmp_path: Path):
     cache_path.write_text(
         json.dumps(
             {
+                "version": ENRICHMENT_CACHE_VERSION,
                 "websites": websites_cache,
                 "wikimedia": {
                     "commons:File:UniqueFripe.jpg": {
@@ -787,6 +793,176 @@ def test_enrich_shops_uses_cache_and_rejects_generic_banners(tmp_path: Path):
     unique_shop = next(s for s in enriched if s.name == "Unique Fripe")
     assert unique_shop.instagramUrl == "https://www.instagram.com/uniquefripe/"
     assert [img.source for img in unique_shop.images] == ["wikimedia_commons", "official_website"]
+
+
+def test_multi_image_extraction_filters_noise_and_keeps_gallery():
+    html_sample = """
+    <html>
+      <head>
+        <meta property="og:image" content="https://fripe-marais.fr/media/hero.jpg?width=1200" />
+      </head>
+      <body>
+        <!-- Logos, payment badges, icons, partner logos, small thumbnails -> ALL REJECTED -->
+        <img src="/assets/site-logo.png" class="custom-logo" alt="Logo boutique" />
+        <img src="/assets/payment-visa-mastercard.png" alt="Visa Mastercard" />
+        <img src="/assets/cb-paypal-stripe.png" alt="Paiement" />
+        <img src="/wp-content/uploads/2025/01/rayon-150x150.jpg" alt="Petit thumb" />
+        <img src="/wp-content/uploads/2025/01/thumb-100x100.png" alt="Thumb" />
+        <img src="/wp-content/uploads/2025/01/photo-petite.jpg" width="200" height="300" alt="Too narrow" />
+        <img src="/wp-content/uploads/2025/01/bandeau-bas.jpg" width="800" height="120" alt="Too short" />
+        <img src="/assets/partenaire-ville-de-paris.png" alt="Partenaire Ville de Paris" />
+        <img src="/assets/ademe-badge.png" alt="ADEME" />
+        <img src="/assets/facebook-icon.png" alt="Facebook" />
+        <img src="/assets/spinner.gif" alt="Loading" />
+        <img src="data:image/png;base64,AAA" alt="Inline" />
+
+        <!-- Duplicate of og:image with resize noise -> DEDUPED -->
+        <img src="/media/hero.jpg?width=400" alt="Hero duplicate" />
+
+        <!-- Valid storefront/gallery photos (including lazy-src, data-src, srcset, striped shirt!) -->
+        <img src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" data-lazy-src="/photos/vitrine-ext.jpg" alt="Vitrine" />
+        <img data-src="/photos/interieur-rayons.jpg" alt="Rayons vêtements" />
+        <img srcset="/photos/vestes-400.jpg 400w, /photos/vestes-1200.jpg 1200w" src="/photos/vestes-400.jpg" alt="Vestes" />
+        <img src="/photos/striped-jacket.jpg" alt="Veste rayée vintage" />
+        <img src="/photos/fifth-extra-ignored.jpg" alt="5th gallery photo capped at 4" />
+      </body>
+    </html>
+    """
+    og_img, gallery_imgs, ig_imgs = extract_images_from_html(html_sample, "https://fripe-marais.fr/")
+    assert og_img == "https://fripe-marais.fr/media/hero.jpg?width=1200"
+    assert ig_imgs == []
+    assert gallery_imgs == [
+        "https://fripe-marais.fr/photos/vitrine-ext.jpg",
+        "https://fripe-marais.fr/photos/interieur-rayons.jpg",
+        "https://fripe-marais.fr/photos/vestes-1200.jpg",
+        "https://fripe-marais.fr/photos/striped-jacket.jpg",
+    ]
+
+
+def test_embedded_instagram_photo_extraction_and_expiring_cdn_skip(tmp_path: Path):
+    html_sample = """
+    <html>
+      <head>
+        <meta property="og:image" content="/assets/storefront.jpg" />
+      </head>
+      <body>
+        <!-- Social icon inside profile link (NOT a /p/ or /reel/ link) -> REJECTED -->
+        <a href="https://www.instagram.com/fripetest/"><img src="/icons/instagram.png" alt="Instagram" /></a>
+
+        <!-- Expiring Meta signed scontent CDN URL -> MUST BE SKIPPED -->
+        <a href="https://www.instagram.com/p/C9expiring/">
+          <img src="https://scontent-cdg4-1.cdninstagram.com/v/t51.29350-15/999_n.jpg?stp=dst-jpg&oe=6789ABCD" />
+        </a>
+
+        <!-- Durable shop-hosted Smash Balloon / WP Instagram feed image -> KEPT -->
+        <div id="sb_instagram" class="sbi">
+          <a class="sbi_photo" href="https://www.instagram.com/p/C9durable1/">
+            <img src="/wp-content/uploads/sb-instagram-feed-images/look1_n.jpg" alt="Look du jour" />
+          </a>
+        </div>
+
+        <!-- Durable Behold CDN Instagram feed image -> KEPT -->
+        <div class="behold-feed">
+          <img src="https://behold.pictures/feed-123/look2.webp" alt="Nouveauté" />
+        </div>
+
+        <!-- Durable Shopify CDN inside <a href="...instagram.com/reel/..."> -> KEPT -->
+        <a href="https://www.instagram.com/reel/C9reel1/">
+          <img src="https://cdn.shopify.com/s/files/1/0001/look3.jpg?width=900" alt="Reel tenue" />
+        </a>
+      </body>
+    </html>
+    """
+    assert is_expiring_instagram_cdn_url(
+        "https://scontent-cdg4-1.cdninstagram.com/v/t51.29350-15/999_n.jpg?oe=6789ABCD"
+    )
+    assert not is_expiring_instagram_cdn_url(
+        "https://fripetest.fr/wp-content/uploads/sb-instagram-feed-images/look1_n.jpg"
+    )
+
+    og_img, gallery_imgs, ig_imgs = extract_images_from_html(html_sample, "https://fripetest.fr/")
+    assert og_img == "https://fripetest.fr/assets/storefront.jpg"
+    assert gallery_imgs == []
+    assert ig_imgs == [
+        "https://fripetest.fr/wp-content/uploads/sb-instagram-feed-images/look1_n.jpg",
+        "https://behold.pictures/feed-123/look2.webp",
+        "https://cdn.shopify.com/s/files/1/0001/look3.jpg?width=900",
+    ]
+
+    # Verify enrich_shops tags embedded Instagram photos with source="instagram", imageType="products"
+    raw = normalize_record(
+        _make_raw(source="osm", source_id="node/888", name="Fripe Test", website="https://fripetest.fr/")
+    )
+    assert raw is not None
+    shops, _ = deduplicate_and_merge([raw], build_date="2026-12-30")
+    cache_path = tmp_path / "enrichment_cache.json"
+    cache_path.write_text(
+        json.dumps(
+            {
+                "version": ENRICHMENT_CACHE_VERSION,
+                "websites": {
+                    "https://fripetest.fr/": {
+                        "status": "ok",
+                        "final_url": "https://fripetest.fr/",
+                        "og_image": og_img,
+                        "gallery_images": gallery_imgs,
+                        "instagram_images": ig_imgs,
+                        "instagram_url": "https://www.instagram.com/fripetest/",
+                        "fetched_at": "2026-12-30T12:00:00Z",
+                    }
+                },
+                "wikimedia": {},
+                "https_upgrades": {},
+            }
+        ),
+        encoding="utf-8",
+    )
+    enriched, stats = enrich_shops(shops, cache_dir=tmp_path, refresh_enrichment=False)
+    assert stats["addedInstagramImages"] == 3
+    shop = enriched[0]
+    assert [img.source for img in shop.images] == ["official_website", "instagram", "instagram", "instagram"]
+    assert all(img.imageType == "products" for img in shop.images if img.source == "instagram")
+    assert all(img.attribution == "Instagram via fripetest.fr" for img in shop.images if img.source == "instagram")
+
+
+def test_sort_shop_images_canonical_ordering():
+    web_img = ShopImage(
+        url="https://example.fr/storefront.jpg",
+        source="official_website",
+        imageType="other",
+        attribution="Site officiel — example.fr",
+    )
+    curated_img = ShopImage(
+        url="images/shops/curated.jpg",
+        source="curated_local",
+        imageType="exterior",
+    )
+    ig_1 = ShopImage(
+        url="https://example.fr/wp-content/uploads/sb-instagram-feed-images/ig1.jpg",
+        source="instagram",
+        imageType="products",
+        attribution="Instagram via example.fr",
+    )
+    ig_2 = ShopImage(
+        url="https://behold.pictures/ig2.jpg",
+        source="instagram",
+        imageType="products",
+        attribution="Instagram via example.fr",
+    )
+
+    # When both website and instagram exist, non-instagram comes first regardless of input order
+    ordered_mixed = sort_shop_images([ig_1, web_img, ig_2, curated_img])
+    assert [img.source for img in ordered_mixed] == [
+        "official_website",
+        "curated_local",
+        "instagram",
+        "instagram",
+    ]
+    assert ordered_mixed[0] == web_img
+
+    # When ONLY instagram photos exist, instagram_1 leads at index 0
+    ordered_ig_only = sort_shop_images([ig_1, ig_2])
+    assert [img.url for img in ordered_ig_only] == [ig_1.url, ig_2.url]
 
 
 def test_generated_shops_json_matches_pydantic_schema():

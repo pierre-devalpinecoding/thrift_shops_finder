@@ -9,6 +9,10 @@ exclude_ids:
   - "osm:node/13108704404"
 
 # 2) overrides: match by {source, source_id}, {id}, or {name_contains}
+#    Note: images are automatically sorted so non-Instagram photos come first
+#    and source: "instagram" photos follow (or lead if no website photo exists).
+#    Do NOT use expiring signed scontent-*.cdninstagram.com?...oe=... URLs;
+#    prefer durable shop-hosted/CDN URLs or curated local paths.
 #    Example:
 #      - match:
 #          source: osm
@@ -20,6 +24,11 @@ exclude_ids:
 #              source: "curated_local"
 #              imageType: "exterior"
 #              publishedAt: "2026-12-01"
+#            - url: "https://example-shop.fr/wp-content/uploads/sb-instagram-feed-images/rack-vintage.jpg"
+#              source: "instagram"
+#              imageType: "products"
+#              attribution: "Instagram — @example"
+#              publishedAt: "2026-12-15"
 overrides: []
 
 # 3) manual_shops: fully curated shop entries conforming to Shop schema

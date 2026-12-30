@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { CheckCircle2, Globe, Heart, Instagram } from 'lucide-react';
 import { CATEGORY_MAP, SHOP_TYPE_MAP, type Shop, type UserShopState } from '../../types/shop';
 import { calculateDistanceMeters, formatDistance } from '../../utils/distance';
+import { getDefaultShopImage } from '../../utils/images';
 import { CategoryIcon } from '../CategoryIcon';
 import { ShopMedia } from '../ShopDetail/ShopImage';
 
@@ -121,7 +122,7 @@ export function FavoritesView({
               <li key={shop.id} className="favorite-card">
                 <div className="favorite-card__media">
                   <ShopMedia
-                    image={shop.images[0]}
+                    image={getDefaultShopImage(shop.images)}
                     primaryCategory={primaryCategory}
                     shopName={shop.name}
                     compact
