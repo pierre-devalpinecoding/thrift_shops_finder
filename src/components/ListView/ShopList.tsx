@@ -154,21 +154,15 @@ export function ShopList({
                   </div>
 
                   <div className="shop-list-card__body">
-                    <div>
-                      <div
-                        style={{
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'space-between',
-                          gap: 8,
-                        }}
-                      >
-                        <span className="eyebrow-tag">{shopTypeLabel}</span>
+                    <div className="shop-list-card__top">
+                      <div className="shop-list-card__eyebrow-row">
+                        <span className="eyebrow-tag shop-list-card__type">{shopTypeLabel}</span>
                         {isFav && (
                           <Heart
                             size={14}
                             fill="var(--color-accent)"
                             color="var(--color-accent)"
+                            style={{ flexShrink: 0 }}
                             aria-label="En favori"
                           />
                         )}
@@ -179,37 +173,29 @@ export function ShopList({
                       <div className="shop-list-card__address">
                         <MapPin
                           size={11}
-                          style={{ display: 'inline', verticalAlign: '-1px', marginRight: 4 }}
+                          style={{ flexShrink: 0 }}
                           aria-hidden="true"
                         />
-                        {locationLine || getSubregionLabel(shop.department)}
+                        <span className="shop-list-card__address-text">
+                          {locationLine || getSubregionLabel(shop.department)}
+                        </span>
                       </div>
                     </div>
 
                     <div className="shop-list-card__footer">
-                      <span
-                        style={{
-                          display: 'inline-flex',
-                          alignItems: 'center',
-                          gap: 5,
-                          fontSize: 11,
-                          fontWeight: 600,
-                        }}
-                      >
+                      <span className="shop-list-card__category">
                         <span
                           className="category-tag__dot"
                           style={{ backgroundColor: catMeta.color }}
                           aria-hidden="true"
                         />
                         <CategoryIcon category={primaryCategory} size={12} />
-                        <span>{catMeta.shortLabel}</span>
+                        <span className="shop-list-card__category-label">{catMeta.shortLabel}</span>
                       </span>
 
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+                      <div className="shop-list-card__meta-right">
                         {distanceLabel && (
-                          <span style={{ fontSize: 11, fontWeight: 600, color: 'var(--color-muted)' }}>
-                            {distanceLabel}
-                          </span>
+                          <span className="shop-list-card__distance">{distanceLabel}</span>
                         )}
                         <span className={`status-badge status-badge--${openStatus}`}>
                           {getOpenStatusLabel(openStatus)}
