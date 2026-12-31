@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { ChevronLeft, ChevronRight, X } from 'lucide-react';
 import type { ShopImage } from '../../types/shop';
+import { formatShopName } from '../../utils/formatDisplay';
 import { resolveAssetUrl } from '../../utils/urls';
 import { ModalDialog } from '../ModalDialog';
 import { formatImageProvenance } from './ShopImage';
@@ -32,6 +33,7 @@ export function PhotoGalleryDialog({
     return null;
   }
 
+  const displayShopName = formatShopName(shopName);
   const current = images[index] ?? images[0];
   const hasMultiple = images.length > 1;
 
@@ -40,21 +42,23 @@ export function PhotoGalleryDialog({
       open={open}
       onClose={onClose}
       variant="fullscreen"
-      ariaLabel={`Galerie photo de ${shopName}`}
+      ariaLabel={`Galerie photo de ${displayShopName}`}
     >
       <div className="gallery-dialog__layout">
         <header className="gallery-dialog__header">
           <div>
-            <div className="eyebrow-tag" style={{ color: '#A9A69E' }}>
+            <div className="eyebrow-tag" style={{ color: '#A8A297' }}>
               Galerie ({index + 1} / {images.length})
             </div>
-            <div style={{ fontFamily: 'var(--font-display)', fontSize: 20 }}>{shopName}</div>
+            <div style={{ fontFamily: 'var(--font-display)', fontSize: 20, fontWeight: 600 }}>
+              {displayShopName}
+            </div>
           </div>
 
           <button
             type="button"
             className="icon-btn"
-            style={{ background: '#242729', color: '#F4F0E8', borderColor: '#3A3D3E' }}
+            style={{ background: '#383630', color: '#EDE8DD', borderColor: '#49453F' }}
             onClick={onClose}
             aria-label="Fermer la galerie"
           >
@@ -70,9 +74,9 @@ export function PhotoGalleryDialog({
               style={{
                 position: 'absolute',
                 left: 12,
-                background: 'rgba(25,25,22,0.75)',
-                color: '#F4F0E8',
-                borderColor: 'rgba(255,255,255,0.2)',
+                background: 'rgba(36, 35, 31, 0.78)',
+                color: '#EDE8DD',
+                borderColor: 'rgba(237, 232, 221, 0.22)',
               }}
               onClick={() => setIndex((i) => (i - 1 + images.length) % images.length)}
               aria-label="Photo précédente"
@@ -83,7 +87,7 @@ export function PhotoGalleryDialog({
 
           <img
             src={resolveAssetUrl(current.url)}
-            alt={`${shopName} — ${formatImageProvenance(current)}`}
+            alt={`${displayShopName} — ${formatImageProvenance(current)}`}
             className="gallery-dialog__img"
           />
 
@@ -94,9 +98,9 @@ export function PhotoGalleryDialog({
               style={{
                 position: 'absolute',
                 right: 12,
-                background: 'rgba(25,25,22,0.75)',
-                color: '#F4F0E8',
-                borderColor: 'rgba(255,255,255,0.2)',
+                background: 'rgba(36, 35, 31, 0.78)',
+                color: '#EDE8DD',
+                borderColor: 'rgba(237, 232, 221, 0.22)',
               }}
               onClick={() => setIndex((i) => (i + 1) % images.length)}
               aria-label="Photo suivante"

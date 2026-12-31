@@ -29,8 +29,8 @@ export default defineConfig({
         scope: base,
         display: 'standalone',
         orientation: 'portrait-primary',
-        background_color: '#F4F0E8',
-        theme_color: '#F4F0E8',
+        background_color: '#FBF9F4',
+        theme_color: '#FBF9F4',
         icons: [
           {
             src: 'icons/icon-192.png',

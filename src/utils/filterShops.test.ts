@@ -114,6 +114,17 @@ describe('filterShops', () => {
     expect(res[0].distanceMeters).toBeLessThan(100);
   });
 
+  it('falls back to referencePosition (map centre) for distance and closest-first sort when GPS is unavailable', () => {
+    const res = filterShops(BASE_SHOPS, EMPTY_CRITERIA, {
+      userPosition: null,
+      referencePosition: { lat: 48.9365, lng: 2.3575 }, // right next to shop-3 in Saint-Denis
+      userShopStates: {},
+    });
+    expect(res.map((r) => r.shop.id)).toEqual(['shop-3', 'shop-1', 'shop-2']);
+    expect(res[0].distanceMeters).not.toBeNull();
+    expect(res[0].distanceMeters!).toBeLessThan(100);
+  });
+
   it('filters by accent-insensitive text query across name, city, and postalCode', () => {
     const byCity = filterShops(
       BASE_SHOPS,

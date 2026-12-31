@@ -27,16 +27,17 @@ export function BottomNavigation({ activeTab, onSelectTab, favoritesCount }: Bot
             aria-current={isActive ? 'page' : undefined}
             onClick={() => onSelectTab(item.id)}
           >
-            {item.id === 'map' && <MapIcon size={20} aria-hidden="true" />}
-            {item.id === 'list' && <List size={20} aria-hidden="true" />}
+            {item.id === 'map' && <MapIcon size={19} strokeWidth={1.8} aria-hidden="true" />}
+            {item.id === 'list' && <List size={19} strokeWidth={1.8} aria-hidden="true" />}
             {item.id === 'favorites' && (
               <Heart
-                size={20}
+                size={19}
+                strokeWidth={1.8}
                 fill={isActive ? 'currentColor' : 'none'}
                 aria-hidden="true"
               />
             )}
-            {item.id === 'settings' && <Settings size={20} aria-hidden="true" />}
+            {item.id === 'settings' && <Settings size={19} strokeWidth={1.8} aria-hidden="true" />}
             <span>
               {item.label}
               {item.id === 'favorites' && favoritesCount > 0 ? ` (${favoritesCount})` : ''}

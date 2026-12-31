@@ -1,9 +1,16 @@
 import 'leaflet/dist/leaflet.css';
 import 'leaflet.markercluster/dist/MarkerCluster.css';
 import 'leaflet.markercluster/dist/MarkerCluster.Default.css';
+import 'maplibre-gl/dist/maplibre-gl.css';
+import './MapView.css';
+import maplibreGL from '@maplibre/maplibre-gl-leaflet';
 import L from 'leaflet';
 import 'leaflet.markercluster';
-import { Crosshair, List, RotateCcw, Search, X } from 'lucide-react';
+import { setWorkerUrl } from 'maplibre-gl';
+import maplibreWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
+import { ArrowLeft, Crosshair, List, RotateCcw, Search, X } from 'lucide-react';
+
+setWorkerUrl(maplibreWorkerUrl);
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Circle, MapContainer, Marker, TileLayer, useMap } from 'react-leaflet';
 import type { GeoPosition, GeolocationStatus } from '../../hooks/useGeolocation';
@@ -11,20 +18,174 @@ import type { RegionConfig, RegionId } from '../../types/region';
 import { CATEGORY_MAP, type ProductCategory } from '../../types/shop';
 import { calculateDistanceMeters } from '../../utils/distance';
 import type { MapBounds, ShopWithMeta } from '../../utils/filterShops';
+import { formatShopName } from '../../utils/formatDisplay';
 import { getCategoryMarkerSvg } from '../CategoryIcon';
+import { buildTrouveMapStyle, getMapGlyphsUrl, type MapTheme } from './mapStyles';
 
 const AUTO_FLY_USER_MAX_DISTANCE_METERS = 100_000;
+const NEIGHBOURHOOD_RETURN_MIN_ZOOM = 15;
+const MOBILE_SHEET_CLEARANCE_PX = 192;
+const VECTOR_ATTRIBUTION =
+  '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> · <a href="https://openfreemap.org">OpenFreeMap</a>';
+
+function isWebGLSupported(): boolean {
+  if (typeof document === 'undefined') return false;
+  try {
+    const canvas = document.createElement('canvas');
+    return Boolean(canvas.getContext('webgl2') || canvas.getContext('webgl'));
+  } catch {
+    return false;
+  }
+}
+
+function resolveDocumentTheme(): MapTheme {
+  if (typeof document === 'undefined' || typeof window === 'undefined') {
+    return 'light';
+  }
+  const datasetTheme = document.documentElement.dataset.theme;
+  if (datasetTheme === 'dark' || datasetTheme === 'light') {
+    return datasetTheme;
+  }
+  const metaContent = document
+    .querySelector<HTMLMetaElement>('meta[name="color-scheme"]')
+    ?.getAttribute('content')
+    ?.trim();
+  if (metaContent === 'dark' || metaContent === 'light') {
+    return metaContent;
+  }
+  return window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+}
+
+function useResolvedTheme(): MapTheme {
+  const [theme, setTheme] = useState<MapTheme>(() => resolveDocumentTheme());
+
+  useEffect(() => {
+    const syncTheme = () => {
+      setTheme(resolveDocumentTheme());
+    };
+
+    syncTheme();
+
+    const rootObserver = new MutationObserver(syncTheme);
+    rootObserver.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['data-theme'],
+    });
+
+    const headObserver = new MutationObserver(syncTheme);
+    if (document.head) {
+      headObserver.observe(document.head, {
+        childList: true,
+        subtree: true,
+        attributes: true,
+        attributeFilter: ['content', 'name'],
+      });
+    }
+
+    const media = window.matchMedia?.('(prefers-color-scheme: dark)');
+    media?.addEventListener('change', syncTheme);
+
+    return () => {
+      rootObserver.disconnect();
+      headObserver.disconnect();
+      media?.removeEventListener('change', syncTheme);
+    };
+  }, []);
+
+  return theme;
+}
+
+function VectorBaseLayer({ webglSupported }: { webglSupported: boolean }) {
+  const map = useMap();
+  const theme = useResolvedTheme();
+  const layerRef = useRef<L.MaplibreGL | null>(null);
+  const themeRef = useRef<MapTheme>(theme);
+  const mountedThemeRef = useRef<MapTheme>(theme);
+  themeRef.current = theme;
+
+  useEffect(() => {
+    if (!webglSupported) return;
+
+    const initialTheme = themeRef.current;
+    mountedThemeRef.current = initialTheme;
+    const layer = maplibreGL({
+      style: buildTrouveMapStyle(initialTheme, getMapGlyphsUrl()),
+      interactive: false,
+      attributionControl: false,
+    });
+
+    layerRef.current = layer;
+    map.addLayer(layer);
+    map.attributionControl?.addAttribution(VECTOR_ATTRIBUTION);
+
+    return () => {
+      map.attributionControl?.removeAttribution(VECTOR_ATTRIBUTION);
+      map.removeLayer(layer);
+      layerRef.current = null;
+    };
+  }, [map, webglSupported]);
+
+  useEffect(() => {
+    if (!webglSupported) return;
+    if (mountedThemeRef.current === theme) return;
+    mountedThemeRef.current = theme;
+    const glMap = layerRef.current?.getMaplibreMap();
+    if (!glMap) return;
+    glMap.setStyle(buildTrouveMapStyle(theme, getMapGlyphsUrl()));
+  }, [theme, webglSupported]);
+
+  if (!webglSupported) {
+    return (
+      <TileLayer
+        url="https://{s}.tile.openstreetmap.fr/osmfr/{z}/{x}/{y}.png"
+        maxZoom={20}
+        attribution='données © <a href="https://osm.org/copyright">OpenStreetMap</a>/ODbL - rendu <a href="https://openstreetmap.fr">OSM France</a>'
+      />
+    );
+  }
+
+  return null;
+}
+
+function getRegionReturnLabel(regionId: RegionId): string {
+  switch (regionId) {
+    case 'geneva':
+      return 'Tout Genève';
+    case 'lausanne':
+      return 'Tout Lausanne';
+    case 'idf':
+    default:
+      return 'Tout Paris';
+  }
+}
 
 function createShopDivIcon(category: ProductCategory, isSelected: boolean): L.DivIcon {
   const color = CATEGORY_MAP[category]?.color ?? CATEGORY_MAP.general.color;
-  const svg = getCategoryMarkerSvg(category);
+  const svg = getCategoryMarkerSvg(category, isSelected ? 18 : 12);
   const selectedClass = isSelected ? 'trouve-marker--selected' : '';
 
   return L.divIcon({
     className: 'trouve-marker-wrapper',
-    iconSize: [28, 28],
-    iconAnchor: [14, 14],
-    html: `<div class="trouve-marker ${selectedClass}" style="background-color:${color}">${svg}</div>`,
+    iconSize: [44, 44],
+    iconAnchor: [22, 22],
+    html: `<div class="trouve-marker ${selectedClass}" style="--marker-color:${color}">${svg}</div>`,
+  });
+}
+
+function createClusterDivIcon(cluster: L.MarkerCluster): L.DivIcon {
+  const count = cluster.getChildCount();
+  let tierClass = 'trouve-cluster--sm';
+  if (count > 90) {
+    tierClass = 'trouve-cluster--lg';
+  } else if (count >= 46) {
+    tierClass = 'trouve-cluster--md';
+  }
+
+  return L.divIcon({
+    className: 'trouve-cluster-wrapper',
+    iconSize: [44, 44],
+    iconAnchor: [22, 22],
+    html: `<div class="trouve-cluster ${tierClass}">${count}</div>`,
   });
 }
 
@@ -60,17 +221,10 @@ function ShopClusterLayer({ items, selectedShopId, onSelectShop }: ClusterLayerP
     const group = L.markerClusterGroup({
       chunkedLoading: true,
       maxClusterRadius: 46,
+      disableClusteringAtZoom: 16,
       spiderfyOnMaxZoom: true,
       showCoverageOnHover: false,
-      iconCreateFunction: (cluster) => {
-        const count = cluster.getChildCount();
-        return L.divIcon({
-          className: 'trouve-cluster-wrapper',
-          iconSize: [36, 36],
-          iconAnchor: [18, 18],
-          html: `<div class="trouve-cluster">${count}</div>`,
-        });
-      },
+      iconCreateFunction: createClusterDivIcon,
     });
 
     clusterGroupRef.current = group;
@@ -95,11 +249,12 @@ function ShopClusterLayer({ items, selectedShopId, onSelectShop }: ClusterLayerP
     const markers: L.Marker[] = items.map(({ shop }) => {
       const primaryCategory = shop.categories[0] ?? 'general';
       const isSelected = shop.id === currentSelectedId;
+      const displayName = formatShopName(shop.name);
       const marker = L.marker([shop.latitude, shop.longitude], {
         icon: createShopDivIcon(primaryCategory, isSelected),
-        title: shop.name,
-        alt: shop.name,
-        zIndexOffset: isSelected ? 500 : 0,
+        title: displayName,
+        alt: displayName,
+        zIndexOffset: isSelected ? 600 : 0,
       });
       marker.on('click', () => {
         onSelectRef.current(shop.id);
@@ -112,7 +267,7 @@ function ShopClusterLayer({ items, selectedShopId, onSelectShop }: ClusterLayerP
     prevSelectedShopIdRef.current = currentSelectedId;
   }, [items]);
 
-  // Lightweight selection update: touch ONLY the previous and newly selected markers
+  // O(1) selection update: touch ONLY the previous and newly selected markers
   useEffect(() => {
     const prevId = prevSelectedShopIdRef.current;
     if (prevId && prevId !== selectedShopId) {
@@ -127,7 +282,7 @@ function ShopClusterLayer({ items, selectedShopId, onSelectShop }: ClusterLayerP
       const nextEntry = markersByIdRef.current.get(selectedShopId);
       if (nextEntry) {
         nextEntry.marker.setIcon(createShopDivIcon(nextEntry.category, true));
-        nextEntry.marker.setZIndexOffset(500);
+        nextEntry.marker.setZIndexOffset(600);
       }
     }
 
@@ -137,15 +292,22 @@ function ShopClusterLayer({ items, selectedShopId, onSelectShop }: ClusterLayerP
   return null;
 }
 
-interface MapResizeHandlerProps {
+interface MapInstanceBridgeProps {
   onMapReady: (map: L.Map) => void;
   onUserMoveEnd: () => void;
+  onViewportChange: (center: { lat: number; lng: number }, zoom: number) => void;
 }
 
-function MapInstanceBridge({ onMapReady, onUserMoveEnd }: MapResizeHandlerProps) {
+function MapInstanceBridge({
+  onMapReady,
+  onUserMoveEnd,
+  onViewportChange,
+}: MapInstanceBridgeProps) {
   const map = useMap();
   const onUserMoveEndRef = useRef(onUserMoveEnd);
+  const onViewportChangeRef = useRef(onViewportChange);
   onUserMoveEndRef.current = onUserMoveEnd;
+  onViewportChangeRef.current = onViewportChange;
 
   useEffect(() => {
     onMapReady(map);
@@ -155,21 +317,47 @@ function MapInstanceBridge({ onMapReady, onUserMoveEnd }: MapResizeHandlerProps)
     });
     observer.observe(container);
 
+    let lastLat = Number.NaN;
+    let lastLng = Number.NaN;
+    let lastZoom = Number.NaN;
+
+    const emitViewportIfChanged = () => {
+      const center = map.getCenter();
+      const zoom = map.getZoom();
+      if (center.lat === lastLat && center.lng === lastLng && zoom === lastZoom) {
+        return;
+      }
+      lastLat = center.lat;
+      lastLng = center.lng;
+      lastZoom = zoom;
+      onViewportChangeRef.current({ lat: center.lat, lng: center.lng }, zoom);
+    };
+
+    emitViewportIfChanged();
+
     const handleMoveEnd = () => {
+      emitViewportIfChanged();
       onUserMoveEndRef.current();
     };
+
+    const handleZoomEnd = () => {
+      emitViewportIfChanged();
+    };
+
     map.on('moveend', handleMoveEnd);
+    map.on('zoomend', handleZoomEnd);
 
     return () => {
       observer.disconnect();
       map.off('moveend', handleMoveEnd);
+      map.off('zoomend', handleZoomEnd);
     };
   }, [map, onMapReady]);
 
   return null;
 }
 
-interface MapViewProps {
+export interface MapViewProps {
   region: RegionConfig;
   items: ShopWithMeta[];
   selectedShopId: string | null;
@@ -178,11 +366,15 @@ interface MapViewProps {
   gpsStatus: GeolocationStatus;
   onRequestLocation: () => void;
   onSwitchToList: () => void;
-  activeMapBounds: MapBounds | null;
-  onSearchInBounds: (bounds: MapBounds) => void;
+  mapBoundsActive?: boolean;
+  onApplyMapBounds?: (bounds: MapBounds) => void;
   onClearMapBounds: () => void;
-  flyToUserTrigger?: number;
+  onMapCenterChange?: (center: { lat: number; lng: number }, zoom: number) => void;
   hideResultsDock?: boolean;
+  // Backwards-compatible aliases currently passed by App.tsx
+  activeMapBounds?: MapBounds | null;
+  onSearchInBounds?: (bounds: MapBounds) => void;
+  flyToUserTrigger?: number;
 }
 
 export function MapView({
@@ -194,20 +386,32 @@ export function MapView({
   gpsStatus,
   onRequestLocation,
   onSwitchToList,
+  mapBoundsActive,
+  onApplyMapBounds,
+  onClearMapBounds,
+  onMapCenterChange,
+  hideResultsDock = false,
   activeMapBounds,
   onSearchInBounds,
-  onClearMapBounds,
   flyToUserTrigger = 0,
-  hideResultsDock = false,
 }: MapViewProps) {
+  const isMapBoundsActive =
+    mapBoundsActive ?? (activeMapBounds !== undefined && activeMapBounds !== null);
+  const applyMapBounds = onApplyMapBounds ?? onSearchInBounds;
+
   const mapRef = useRef<L.Map | null>(null);
   const initialRegionRef = useRef(region);
   const prevRegionIdRef = useRef<RegionId>(region.id);
   const hasCenteredOnUserRef = useRef(false);
   const programmaticMoveRef = useRef(false);
   const lastFlownShopIdRef = useRef<string | null>(null);
+  const onMapCenterChangeRef = useRef(onMapCenterChange);
+  onMapCenterChangeRef.current = onMapCenterChange;
+
+  const [webglSupported] = useState<boolean>(() => isWebGLSupported());
   const [mapReady, setMapReady] = useState(false);
   const [areaDirty, setAreaDirty] = useState(false);
+  const [currentZoom, setCurrentZoom] = useState<number>(region.defaultZoom);
 
   const runProgrammaticFly = useCallback((fn: (map: L.Map) => void) => {
     const map = mapRef.current;
@@ -228,6 +432,14 @@ export function MapView({
     }
     setAreaDirty(true);
   }, []);
+
+  const handleViewportChange = useCallback(
+    (center: { lat: number; lng: number }, zoom: number) => {
+      setCurrentZoom(zoom);
+      onMapCenterChangeRef.current?.(center, zoom);
+    },
+    []
+  );
 
   // Fly smoothly to the new region whenever the active region changes
   useEffect(() => {
@@ -266,7 +478,9 @@ export function MapView({
     if (!flyToUserTrigger || !userPosition || !mapReady) return;
     hasCenteredOnUserRef.current = true;
     runProgrammaticFly((map) => {
-      map.flyTo([userPosition.lat, userPosition.lng], Math.max(map.getZoom(), 14), { duration: 0.65 });
+      map.flyTo([userPosition.lat, userPosition.lng], Math.max(map.getZoom(), 14), {
+        duration: 0.65,
+      });
     });
   }, [flyToUserTrigger, userPosition, mapReady, runProgrammaticFly]);
 
@@ -285,9 +499,22 @@ export function MapView({
     const map = mapRef.current;
     const target: [number, number] = [match.shop.latitude, match.shop.longitude];
     const targetZoom = Math.max(map.getZoom(), 15);
-    if (!map.getBounds().contains(target) || map.getZoom() < 14) {
+    const size = map.getSize();
+    const isMobileViewport = size.x < 768;
+    const point = map.latLngToContainerPoint(target);
+    const isCoveredByMobileSheet =
+      isMobileViewport && size.y > 420 && point.y > size.y - MOBILE_SHEET_CLEARANCE_PX - 24;
+
+    if (!map.getBounds().contains(target) || map.getZoom() < 14 || isCoveredByMobileSheet) {
       runProgrammaticFly((m) => {
-        m.flyTo(target, targetZoom, { duration: 0.55 });
+        if (isMobileViewport && size.y > 420) {
+          const offsetPx = Math.round(MOBILE_SHEET_CLEARANCE_PX / 2);
+          const projected = m.project(target, targetZoom);
+          const adjustedCenter = m.unproject(projected.add([0, offsetPx]), targetZoom);
+          m.flyTo(adjustedCenter, targetZoom, { duration: 0.55 });
+        } else {
+          m.flyTo(target, targetZoom, { duration: 0.55 });
+        }
       });
     }
   }, [selectedShopId, items, mapReady, runProgrammaticFly]);
@@ -304,8 +531,19 @@ export function MapView({
   };
 
   const handleResetRegion = () => {
+    setAreaDirty(false);
     runProgrammaticFly((map) => {
       map.flyTo(region.center, region.defaultZoom, { duration: 0.6 });
+    });
+  };
+
+  const handleBackToRegion = () => {
+    setAreaDirty(false);
+    if (isMapBoundsActive) {
+      onClearMapBounds();
+    }
+    runProgrammaticFly((map) => {
+      map.flyTo(region.center, region.defaultZoom, { duration: 0.65 });
     });
   };
 
@@ -314,7 +552,7 @@ export function MapView({
     if (!map) return;
     const bounds = map.getBounds();
     setAreaDirty(false);
-    onSearchInBounds({
+    applyMapBounds?.({
       south: bounds.getSouth(),
       west: bounds.getWest(),
       north: bounds.getNorth(),
@@ -327,6 +565,9 @@ export function MapView({
     onClearMapBounds();
   };
 
+  const showRegionReturnBtn = currentZoom >= NEIGHBOURHOOD_RETURN_MIN_ZOOM;
+  const regionReturnLabel = getRegionReturnLabel(region.id);
+
   const countLabel =
     items.length === 0
       ? 'Aucune boutique trouvée'
@@ -334,8 +575,18 @@ export function MapView({
         ? '1 boutique trouvée'
         : `${items.length} boutiques trouvées`;
 
+  const wrapperClasses = [
+    'map-wrapper',
+    webglSupported ? 'map-wrapper--vector' : '',
+    selectedShopId ? 'map-wrapper--has-sheet' : '',
+    !hideResultsDock ? 'map-wrapper--has-dock' : '',
+    showRegionReturnBtn ? 'map-wrapper--has-return' : '',
+  ]
+    .filter(Boolean)
+    .join(' ');
+
   return (
-    <div className="map-wrapper">
+    <div className={wrapperClasses}>
       <MapContainer
         center={initialRegionRef.current.center}
         zoom={initialRegionRef.current.defaultZoom}
@@ -344,12 +595,12 @@ export function MapView({
         zoomControl={false}
         className="map-container"
       >
-        <MapInstanceBridge onMapReady={handleMapReady} onUserMoveEnd={handleUserMoveEnd} />
-        <TileLayer
-          url="https://{s}.tile.openstreetmap.fr/osmfr/{z}/{x}/{y}.png"
-          maxZoom={20}
-          attribution='données © <a href="https://osm.org/copyright">OpenStreetMap</a>/ODbL - rendu <a href="https://openstreetmap.fr">OSM France</a>'
+        <MapInstanceBridge
+          onMapReady={handleMapReady}
+          onUserMoveEnd={handleUserMoveEnd}
+          onViewportChange={handleViewportChange}
         />
+        <VectorBaseLayer webglSupported={webglSupported} />
 
         <ShopClusterLayer
           items={items}
@@ -374,7 +625,19 @@ export function MapView({
         )}
       </MapContainer>
 
-      {(areaDirty || activeMapBounds !== null) && (
+      {showRegionReturnBtn && (
+        <button
+          type="button"
+          className="map-return-btn"
+          onClick={handleBackToRegion}
+          aria-label={`Revenir à la vue ${regionReturnLabel}`}
+        >
+          <ArrowLeft size={14} aria-hidden="true" />
+          <span>{regionReturnLabel}</span>
+        </button>
+      )}
+
+      {(areaDirty || isMapBoundsActive) && (
         <div className="map-area-actions">
           {areaDirty && (
             <button
@@ -386,15 +649,15 @@ export function MapView({
               <span>Chercher dans cette zone</span>
             </button>
           )}
-          {activeMapBounds !== null && (
+          {isMapBoundsActive && (
             <button
               type="button"
               className="map-area-pill map-area-pill--active"
               onClick={handleClearAreaClick}
               aria-label="Désactiver le filtre de zone de la carte"
             >
-              <span>Zone de la carte active</span>
-              <X size={14} aria-hidden="true" />
+              <span>Zone active</span>
+              <X size={14} className="map-area-pill__close" aria-hidden="true" />
             </button>
           )}
         </div>

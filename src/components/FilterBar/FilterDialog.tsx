@@ -2,7 +2,6 @@ import { useId } from 'react';
 import { Check, X } from 'lucide-react';
 import { getSubregionLabel } from '../../types/region';
 import {
-  CATEGORY_MAP,
   PRODUCT_CATEGORIES,
   SHOP_TYPES,
   type ProductCategory,
@@ -10,7 +9,6 @@ import {
   type ShopType,
 } from '../../types/shop';
 import type { ShopFilterCriteria } from '../../utils/filterShops';
-import { CategoryIcon } from '../CategoryIcon';
 import { ModalDialog } from '../ModalDialog';
 
 interface FilterDialogProps {
@@ -18,6 +16,8 @@ interface FilterDialogProps {
   onClose: () => void;
   criteria: ShopFilterCriteria;
   hasGps: boolean;
+  aroundMeActive: boolean;
+  aroundMePending: boolean;
   resultCount: number;
   availableSubregions: string[];
   subregionLabel: string;
@@ -27,17 +27,21 @@ interface FilterDialogProps {
   onToggleOpenNow: (next: boolean) => void;
   onToggleOnlyFavorites: (next: boolean) => void;
   onToggleOnlyVisited: (next: boolean) => void;
+  onToggleAroundMe: () => void;
   onSelectMaxDistanceKm: (km: number | null) => void;
   onClearAll: () => void;
 }
 
 const RADIUS_CHOICES: readonly (number | null)[] = [1, 2, 5, 10, null];
+const COUNT_FORMATTER = new Intl.NumberFormat('fr-FR');
 
 export function FilterDialog({
   open,
   onClose,
   criteria,
   hasGps,
+  aroundMeActive,
+  aroundMePending,
   resultCount,
   availableSubregions,
   subregionLabel,
@@ -47,11 +51,13 @@ export function FilterDialog({
   onToggleOpenNow,
   onToggleOnlyFavorites,
   onToggleOnlyVisited,
+  onToggleAroundMe,
   onSelectMaxDistanceKm,
   onClearAll,
 }: FilterDialogProps) {
   const titleId = useId();
   const openNowDescId = useId();
+  const aroundMeDescId = useId();
 
   return (
     <ModalDialog open={open} onClose={onClose} variant="sheet" ariaLabelledBy={titleId}>
@@ -76,8 +82,8 @@ export function FilterDialog({
           <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
             <div className="switch-row">
               <div>
-                <div style={{ fontSize: 13, fontWeight: 600 }}>Ouvert maintenant</div>
-                <div id={openNowDescId} style={{ fontSize: 11, color: 'var(--color-muted)' }}>
+                <div style={{ fontSize: 14, fontWeight: 500 }}>Ouvert maintenant</div>
+                <div id={openNowDescId} style={{ fontSize: 12, color: 'var(--color-muted)' }}>
                   Affiche uniquement les boutiques aux horaires confirmés et lisibles.
                 </div>
               </div>
@@ -119,26 +125,50 @@ export function FilterDialog({
         </section>
 
         <section>
-          <h3 className="filter-section__heading">Rayon autour de moi</h3>
-          <div className="dept-chips">
-            {RADIUS_CHOICES.map((km) => {
-              const selected = criteria.maxDistanceKm === km;
-              const label = km === null ? 'Toute la zone' : `${km} km`;
-              return (
-                <button
-                  key={km ?? 'all'}
-                  type="button"
-                  className={`dept-chip ${selected ? 'dept-chip--selected' : ''}`}
-                  aria-pressed={selected}
-                  onClick={() => onSelectMaxDistanceKm(km)}
-                >
-                  {label}
-                </button>
-              );
-            })}
+          <h3 className="filter-section__heading">Autour de moi (GPS)</h3>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+            <div className="switch-row">
+              <div>
+                <div style={{ fontSize: 14, fontWeight: 500 }}>
+                  {aroundMePending ? 'Localisation en cours…' : 'Filtrer autour de moi'}
+                </div>
+                <div id={aroundMeDescId} style={{ fontSize: 12, color: 'var(--color-muted)' }}>
+                  Limite les résultats à un rayon autour de votre position GPS.
+                </div>
+              </div>
+              <button
+                type="button"
+                role="switch"
+                aria-checked={aroundMeActive}
+                aria-label="Filtrer autour de moi"
+                aria-describedby={aroundMeDescId}
+                className={`trouve-switch ${aroundMeActive ? 'trouve-switch--on' : ''}`}
+                onClick={onToggleAroundMe}
+              >
+                <span className="trouve-switch__thumb" />
+              </button>
+            </div>
+
+            <div className="dept-chips">
+              {RADIUS_CHOICES.map((km) => {
+                const selected = criteria.maxDistanceKm === km;
+                const label = km === null ? 'Toute la zone' : `${km} km`;
+                return (
+                  <button
+                    key={km ?? 'all'}
+                    type="button"
+                    className={`dept-chip ${selected ? 'dept-chip--selected' : ''}`}
+                    aria-pressed={selected}
+                    onClick={() => onSelectMaxDistanceKm(km)}
+                  >
+                    {label}
+                  </button>
+                );
+              })}
+            </div>
           </div>
           {!hasGps && (
-            <p style={{ fontSize: 11, color: 'var(--color-muted)', margin: '8px 0 0' }}>
+            <p style={{ fontSize: 12, color: 'var(--color-muted)', margin: '8px 0 0' }}>
               Sélectionner un rayon demandera l&apos;accès à votre position GPS.
             </p>
           )}
@@ -149,7 +179,6 @@ export function FilterDialog({
           <div className="filter-grid-2">
             {PRODUCT_CATEGORIES.map((cat) => {
               const selected = criteria.categories.includes(cat.id);
-              const meta = CATEGORY_MAP[cat.id];
               return (
                 <button
                   key={cat.id}
@@ -158,12 +187,7 @@ export function FilterDialog({
                   aria-pressed={selected}
                   onClick={() => onToggleCategory(cat.id)}
                 >
-                  <span
-                    className="category-chip__dot"
-                    style={{ backgroundColor: meta.color }}
-                    aria-hidden="true"
-                  />
-                  <CategoryIcon category={cat.id} size={14} />
+                  {selected && <Check size={14} aria-hidden="true" />}
                   <span>{cat.shortLabel}</span>
                 </button>
               );
@@ -229,11 +253,11 @@ export function FilterDialog({
 
         <button
           type="button"
-          className="btn-primary"
+          className="btn-accent"
           style={{ flex: 1 }}
           onClick={onClose}
         >
-          Voir {resultCount} {resultCount <= 1 ? 'boutique' : 'boutiques'}
+          Voir {COUNT_FORMATTER.format(resultCount)} {resultCount <= 1 ? 'boutique' : 'boutiques'}
         </button>
       </div>
     </ModalDialog>

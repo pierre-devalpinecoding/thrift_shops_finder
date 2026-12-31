@@ -113,15 +113,15 @@ export interface CategoryMeta {
 }
 
 export const PRODUCT_CATEGORIES: readonly CategoryMeta[] = [
-  { id: 'clothing', label: 'Vêtements & Friperies', shortLabel: 'Friperies', color: '#D94A32', icon: 'shirt' },
-  { id: 'furniture', label: 'Mobilier', shortLabel: 'Mobilier', color: '#496B86', icon: 'armchair' },
-  { id: 'home_decor', label: 'Maison & Déco', shortLabel: 'Maison & Déco', color: '#B96D4B', icon: 'lamp' },
-  { id: 'books_media', label: 'Livres & Médias', shortLabel: 'Livres', color: '#80647B', icon: 'book-open' },
-  { id: 'electronics', label: 'Électronique', shortLabel: 'Électronique', color: '#8A83A5', icon: 'headphones' },
-  { id: 'toys_children', label: 'Jouets & Enfants', shortLabel: 'Jouets', color: '#B18A42', icon: 'blocks' },
-  { id: 'sports_outdoor', label: 'Sports & Plein air', shortLabel: 'Sports', color: '#73806C', icon: 'bike' },
-  { id: 'antiques_vintage', label: 'Antiquités & Vintage', shortLabel: 'Vintage', color: '#92734E', icon: 'hourglass' },
-  { id: 'general', label: 'Seconde main générale', shortLabel: 'Général', color: '#686B66', icon: 'sparkles' },
+  { id: 'clothing', label: 'Vêtements et friperies', shortLabel: 'Friperies', color: '#B84C36', icon: 'shirt' },
+  { id: 'furniture', label: 'Mobilier', shortLabel: 'Mobilier', color: '#52758A', icon: 'armchair' },
+  { id: 'home_decor', label: 'Maison et déco', shortLabel: 'Maison et déco', color: '#B18A43', icon: 'lamp' },
+  { id: 'books_media', label: 'Livres et médias', shortLabel: 'Livres', color: '#82718F', icon: 'book-open' },
+  { id: 'electronics', label: 'Électronique', shortLabel: 'Électronique', color: '#62666A', icon: 'headphones' },
+  { id: 'toys_children', label: 'Jouets et enfants', shortLabel: 'Jouets', color: '#C18C43', icon: 'blocks' },
+  { id: 'sports_outdoor', label: 'Sports et plein air', shortLabel: 'Sports', color: '#798A74', icon: 'mountain' },
+  { id: 'antiques_vintage', label: 'Antiquités et vintage', shortLabel: 'Vintage', color: '#927456', icon: 'hourglass' },
+  { id: 'general', label: 'Généraliste', shortLabel: 'Généraliste', color: '#77736B', icon: 'tag' },
 ] as const;
 
 export const CATEGORY_MAP: Record<ProductCategory, CategoryMeta> = Object.fromEntries(

@@ -1,25 +1,28 @@
-import { Globe, Heart, Instagram, MapPin, SearchX } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
+import { SearchX } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { getSubregionLabel } from '../../types/region';
-import { CATEGORY_MAP, SHOP_TYPE_MAP, type UserShopState } from '../../types/shop';
+import { CATEGORY_MAP, type UserShopState } from '../../types/shop';
 import { formatDistance } from '../../utils/distance';
 import type { ShopWithMeta } from '../../utils/filterShops';
-import { getDefaultShopImage } from '../../utils/images';
-import { getOpenStatusLabel } from '../../utils/openingHours';
-import { CategoryIcon } from '../CategoryIcon';
-import { ShopMedia } from '../ShopDetail/ShopImage';
+import { formatShopAddress, formatShopName } from '../../utils/formatDisplay';
+import { buildGoogleMapsUrl } from '../../utils/urls';
 
 const CHUNK_SIZE = 40;
+const COUNT_FORMATTER = new Intl.NumberFormat('fr-FR');
 
 interface ShopListProps {
   items: ShopWithMeta[];
   isLoading: boolean;
   error: string | null;
   hasGps: boolean;
+  selectedShopId: string | null;
   userShopStates: Record<string, UserShopState>;
   onSelectShop: (shopId: string) => void;
+  onToggleFavorite: (shopId: string) => void;
+  onOpenDetail: (shopId: string) => void;
   onResetFilters: () => void;
   onRetryLoad: () => void;
+  constrainWidth?: boolean;
 }
 
 export function ShopList({
@@ -27,14 +30,19 @@ export function ShopList({
   isLoading,
   error,
   hasGps,
+  selectedShopId,
   userShopStates,
   onSelectShop,
+  onToggleFavorite,
+  onOpenDetail,
   onResetFilters,
   onRetryLoad,
+  constrainWidth = false,
 }: ShopListProps) {
   const [visibleCount, setVisibleCount] = useState(CHUNK_SIZE);
   const scrollContainerRef = useRef<HTMLDivElement | null>(null);
   const sentinelRef = useRef<HTMLDivElement | null>(null);
+  const rowRefs = useRef<Map<string, HTMLElement>>(new Map());
 
   useEffect(() => {
     setVisibleCount(CHUNK_SIZE);
@@ -42,6 +50,42 @@ export function ShopList({
       scrollContainerRef.current.scrollTop = 0;
     }
   }, [items]);
+
+  const selectedIndex = useMemo(() => {
+    if (!selectedShopId) return -1;
+    return items.findIndex((entry) => entry.shop.id === selectedShopId);
+  }, [items, selectedShopId]);
+
+  const isSelectedPromoted = selectedIndex >= visibleCount;
+
+  const visibleItems = useMemo(() => {
+    const slice = items.slice(0, visibleCount);
+    if (isSelectedPromoted && items[selectedIndex]) {
+      return [items[selectedIndex], ...slice];
+    }
+    return slice;
+  }, [items, visibleCount, isSelectedPromoted, selectedIndex]);
+
+  // Keep the selected row visible when selected from the map
+  useEffect(() => {
+    if (!selectedShopId) return;
+    if (isSelectedPromoted) {
+      if (scrollContainerRef.current) {
+        scrollContainerRef.current.scrollTop = 0;
+      }
+      return;
+    }
+    const rowEl = rowRefs.current.get(selectedShopId);
+    if (rowEl && typeof rowEl.scrollIntoView === 'function') {
+      const reduced =
+        typeof window !== 'undefined' &&
+        window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+      rowEl.scrollIntoView({
+        block: 'nearest',
+        behavior: reduced ? 'auto' : 'smooth',
+      });
+    }
+  }, [selectedShopId, isSelectedPromoted]);
 
   const hasMore = visibleCount < items.length;
 
@@ -69,11 +113,24 @@ export function ShopList({
 
   if (isLoading) {
     return (
-      <div className="scroll-panel" aria-label="Chargement des boutiques">
-        <div className="shop-list">
-          {Array.from({ length: 6 }).map((_, idx) => (
-            <div key={idx} className="skeleton-card" />
-          ))}
+      <div
+        className={`scroll-panel scroll-panel--flush ${constrainWidth ? 'scroll-panel--constrained' : ''}`}
+        aria-label="Chargement des boutiques"
+      >
+        <div className="shop-list-inner">
+          <div className="list-header">
+            <div className="skeleton-line skeleton-line--title" />
+            <div className="skeleton-line skeleton-line--sub" />
+          </div>
+          <ul className="shop-list" aria-hidden="true">
+            {Array.from({ length: 8 }).map((_, idx) => (
+              <li key={idx} className="skeleton-row">
+                <div className="skeleton-line skeleton-line--name" />
+                <div className="skeleton-line skeleton-line--address" />
+                <div className="skeleton-line skeleton-line--category" />
+              </li>
+            ))}
+          </ul>
         </div>
       </div>
     );
@@ -87,7 +144,7 @@ export function ShopList({
           <p className="state-card__text">
             Impossible de charger les boutiques ({error}). Vérifiez votre connexion et réessayez.
           </p>
-          <button type="button" className="btn-primary" onClick={onRetryLoad}>
+          <button type="button" className="btn-accent" onClick={onRetryLoad}>
             Réessayer
           </button>
         </div>
@@ -99,12 +156,12 @@ export function ShopList({
     return (
       <div className="scroll-panel">
         <div className="state-card">
-          <SearchX size={28} style={{ color: 'var(--color-muted)' }} aria-hidden="true" />
+          <SearchX size={26} style={{ color: 'var(--color-muted)' }} aria-hidden="true" />
           <h2 className="state-card__title">Aucune boutique trouvée</h2>
           <p className="state-card__text">
             Essayez d&apos;élargir votre recherche, de retirer certains filtres ou de réinitialiser les critères.
           </p>
-          <button type="button" className="btn-primary" onClick={onResetFilters}>
+          <button type="button" className="btn-accent" onClick={onResetFilters}>
             Réinitialiser les filtres
           </button>
         </div>
@@ -112,146 +169,139 @@ export function ShopList({
     );
   }
 
-  const visibleItems = items.slice(0, visibleCount);
   const remainingCount = Math.max(0, items.length - visibleItems.length);
+  const formattedTotal = COUNT_FORMATTER.format(items.length);
 
   return (
-    <div ref={scrollContainerRef} className="scroll-panel">
-      <div className="list-header">
-        <span className="eyebrow-tag">
-          {items.length} {items.length <= 1 ? 'boutique' : 'boutiques'}
-        </span>
-        <span style={{ fontSize: 12, color: 'var(--color-muted)' }}>
-          {hasGps ? 'Triées par distance GPS' : 'Tri alphabétique (sans GPS)'}
-        </span>
-      </div>
-
-      <ul className="shop-list">
-        {visibleItems.map(({ shop, distanceMeters, openStatus }) => {
-          const primaryCategory = shop.categories[0] ?? 'general';
-          const catMeta = CATEGORY_MAP[primaryCategory] ?? CATEGORY_MAP.general;
-          const shopTypeLabel = SHOP_TYPE_MAP[shop.shopType]?.label ?? shop.shopType;
-          const distanceLabel = formatDistance(distanceMeters);
-          const isFav = Boolean(userShopStates[shop.id]?.isFavorite);
-          const locationLine = [shop.address, shop.postalCode, shop.city].filter(Boolean).join(', ');
-          const hasExternalLinks = Boolean(shop.website || shop.instagramUrl);
-
-          return (
-            <li key={shop.id}>
-              <article className="shop-list-card">
-                <button
-                  type="button"
-                  className="shop-list-card__main"
-                  onClick={() => onSelectShop(shop.id)}
-                >
-                  <div className="shop-list-card__media">
-                    <ShopMedia
-                      image={getDefaultShopImage(shop.images)}
-                      primaryCategory={primaryCategory}
-                      shopName={shop.name}
-                      compact
-                    />
-                  </div>
-
-                  <div className="shop-list-card__body">
-                    <div className="shop-list-card__top">
-                      <div className="shop-list-card__eyebrow-row">
-                        <span className="eyebrow-tag shop-list-card__type">{shopTypeLabel}</span>
-                        {isFav && (
-                          <Heart
-                            size={14}
-                            fill="var(--color-accent)"
-                            color="var(--color-accent)"
-                            style={{ flexShrink: 0 }}
-                            aria-label="En favori"
-                          />
-                        )}
-                      </div>
-
-                      <h3 className="shop-list-card__title">{shop.name}</h3>
-
-                      <div className="shop-list-card__address">
-                        <MapPin
-                          size={11}
-                          style={{ flexShrink: 0 }}
-                          aria-hidden="true"
-                        />
-                        <span className="shop-list-card__address-text">
-                          {locationLine || getSubregionLabel(shop.department)}
-                        </span>
-                      </div>
-                    </div>
-
-                    <div className="shop-list-card__footer">
-                      <span className="shop-list-card__category">
-                        <span
-                          className="category-tag__dot"
-                          style={{ backgroundColor: catMeta.color }}
-                          aria-hidden="true"
-                        />
-                        <CategoryIcon category={primaryCategory} size={12} />
-                        <span className="shop-list-card__category-label">{catMeta.shortLabel}</span>
-                      </span>
-
-                      <div className="shop-list-card__meta-right">
-                        {distanceLabel && (
-                          <span className="shop-list-card__distance">{distanceLabel}</span>
-                        )}
-                        <span className={`status-badge status-badge--${openStatus}`}>
-                          {getOpenStatusLabel(openStatus)}
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-                </button>
-
-                {hasExternalLinks && (
-                  <div className="shop-list-card__links" aria-label={`Liens externes de ${shop.name}`}>
-                    {shop.website && (
-                      <a
-                        href={shop.website}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="shop-tile-link"
-                        aria-label={`Site web de ${shop.name}`}
-                      >
-                        <Globe size={13} aria-hidden="true" />
-                        <span>Site</span>
-                      </a>
-                    )}
-                    {shop.instagramUrl && (
-                      <a
-                        href={shop.instagramUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="shop-tile-link"
-                        aria-label={`Instagram de ${shop.name}`}
-                      >
-                        <Instagram size={13} aria-hidden="true" />
-                        <span>Instagram</span>
-                      </a>
-                    )}
-                  </div>
-                )}
-              </article>
-            </li>
-          );
-        })}
-      </ul>
-
-      {remainingCount > 0 && (
-        <div className="shop-list__more-wrap">
-          <div ref={sentinelRef} className="shop-list__sentinel" aria-hidden="true" />
-          <button
-            type="button"
-            className="btn-secondary"
-            style={{ width: '100%', minHeight: 44 }}
-            onClick={() => setVisibleCount((prev) => Math.min(items.length, prev + CHUNK_SIZE))}
-          >
-            Afficher plus ({remainingCount} {remainingCount === 1 ? 'restante' : 'restantes'})
-          </button>
+    <div
+      ref={scrollContainerRef}
+      className={`scroll-panel scroll-panel--flush ${constrainWidth ? 'scroll-panel--constrained' : ''}`}
+    >
+      <div className="shop-list-inner">
+        <div className="list-header">
+          <h2 className="list-header__title">
+            {formattedTotal} {items.length <= 1 ? 'boutique' : 'boutiques'}
+          </h2>
+          <p className="list-header__subtitle">
+            {hasGps ? 'Les plus proches de vous' : 'Les plus proches du centre de la carte'}
+          </p>
         </div>
-      )}
+
+        <ul className="shop-list">
+          {visibleItems.map(({ shop, distanceMeters }) => {
+            const isSelected = shop.id === selectedShopId;
+            const displayName = formatShopName(shop.name);
+            const displayAddress =
+              formatShopAddress(shop.address, shop.postalCode, shop.city) ||
+              getSubregionLabel(shop.department);
+            const primaryCategory = shop.categories[0] ?? 'general';
+            const catLabel = (CATEGORY_MAP[primaryCategory] ?? CATEGORY_MAP.general).shortLabel;
+            const distanceLabel = formatDistance(distanceMeters);
+            const isFav = Boolean(userShopStates[shop.id]?.isFavorite);
+
+            return (
+              <li
+                key={shop.id}
+                ref={(el) => {
+                  if (el) {
+                    rowRefs.current.set(shop.id, el);
+                  } else {
+                    rowRefs.current.delete(shop.id);
+                  }
+                }}
+              >
+                <article className={`shop-row ${isSelected ? 'shop-row--selected' : ''}`}>
+                  <button
+                    type="button"
+                    className="shop-row__trigger"
+                    aria-expanded={isSelected}
+                    onClick={() => onSelectShop(shop.id)}
+                  >
+                    <div className="shop-row__line1">
+                      <h3 className="shop-row__name">{displayName}</h3>
+                      {distanceLabel && (
+                        <span className="shop-row__distance">{distanceLabel}</span>
+                      )}
+                    </div>
+                    <div className="shop-row__address">{displayAddress}</div>
+                    <div className="shop-row__category">{catLabel}</div>
+                  </button>
+
+                  {isSelected && (
+                    <div className="shop-row__actions" aria-label={`Actions pour ${displayName}`}>
+                      <a
+                        href={buildGoogleMapsUrl(shop)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="shop-row__btn-primary"
+                        aria-label={`Itinéraire vers ${displayName}`}
+                      >
+                        Itinéraire
+                      </a>
+
+                      {shop.instagramUrl && (
+                        <a
+                          href={shop.instagramUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="shop-row__btn-link"
+                          aria-label={`Instagram de ${displayName}`}
+                        >
+                          Instagram
+                        </a>
+                      )}
+
+                      {shop.website && (
+                        <a
+                          href={shop.website}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="shop-row__btn-link"
+                          aria-label={`Site web de ${displayName}`}
+                        >
+                          Site
+                        </a>
+                      )}
+
+                      <button
+                        type="button"
+                        className="shop-row__btn-link"
+                        aria-pressed={isFav}
+                        onClick={() => onToggleFavorite(shop.id)}
+                      >
+                        {isFav ? 'Gardé' : 'Garder'}
+                      </button>
+
+                      <button
+                        type="button"
+                        className="shop-row__btn-link"
+                        onClick={() => onOpenDetail(shop.id)}
+                      >
+                        Fiche
+                      </button>
+                    </div>
+                  )}
+                </article>
+              </li>
+            );
+          })}
+        </ul>
+
+        {remainingCount > 0 && (
+          <div className="shop-list__more-wrap">
+            <div ref={sentinelRef} className="shop-list__sentinel" aria-hidden="true" />
+            <button
+              type="button"
+              className="btn-secondary"
+              style={{ width: '100%' }}
+              onClick={() => setVisibleCount((prev) => Math.min(items.length, prev + CHUNK_SIZE))}
+            >
+              Afficher plus ({COUNT_FORMATTER.format(remainingCount)}{' '}
+              {remainingCount === 1 ? 'restante' : 'restantes'})
+            </button>
+          </div>
+        )}
+      </div>
     </div>
   );
 }

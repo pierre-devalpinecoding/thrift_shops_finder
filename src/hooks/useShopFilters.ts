@@ -33,7 +33,8 @@ function toggleItem<T>(list: T[], item: T): T[] {
 export function useShopFilters(
   shops: readonly Shop[],
   userPosition: { lat: number; lng: number } | null,
-  userShopStates: Record<string, UserShopState>
+  userShopStates: Record<string, UserShopState>,
+  referencePosition: { lat: number; lng: number } | null = null
 ) {
   const [criteria, setCriteria] = useState<ShopFilterCriteria>(INITIAL_FILTERS);
 
@@ -46,6 +47,10 @@ export function useShopFilters(
       ...prev,
       categories: toggleItem(prev.categories, category),
     }));
+  }, []);
+
+  const clearCategories = useCallback(() => {
+    setCriteria((prev) => (prev.categories.length === 0 ? prev : { ...prev, categories: [] }));
   }, []);
 
   const toggleShopType = useCallback((shopType: ShopType) => {
@@ -108,9 +113,10 @@ export function useShopFilters(
     () =>
       filterShops(shops, criteria, {
         userPosition,
+        referencePosition,
         userShopStates,
       }),
-    [shops, criteria, userPosition, userShopStates]
+    [shops, criteria, userPosition, referencePosition, userShopStates]
   );
 
   return {
@@ -119,6 +125,7 @@ export function useShopFilters(
     filteredShops,
     setQuery,
     toggleCategory,
+    clearCategories,
     toggleShopType,
     toggleDepartment,
     setOpenNow,

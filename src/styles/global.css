@@ -15,9 +15,9 @@ body,
 html {
   font-family: var(--font-ui);
   font-size: 16px;
-  line-height: 1.45;
+  line-height: 1.4;
   color: var(--color-ink);
-  background-color: var(--color-paper);
+  background-color: var(--color-surface);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-size-adjust: 100%;
@@ -26,6 +26,8 @@ html {
 body {
   overflow: hidden;
   overscroll-behavior: none;
+  font-size: var(--text-ui-size);
+  line-height: var(--text-ui-line);
 }
 
 button,
@@ -75,7 +77,7 @@ dialog.trouve-dialog {
   padding: 0;
   border: 1px solid var(--color-border);
   border-radius: var(--radius-sheet);
-  background: var(--color-paper);
+  background: var(--color-surface);
   color: var(--color-ink);
   box-shadow: var(--shadow-sheet);
   max-width: min(560px, calc(100vw - 24px));
@@ -118,8 +120,8 @@ dialog.trouve-dialog--fullscreen {
   margin: 0;
   border: none;
   border-radius: 0;
-  background: #121210;
-  color: #F4F0E8;
+  background: #171614;
+  color: #EDE8DD;
 }
 
 /* App Shell */
@@ -128,44 +130,47 @@ dialog.trouve-dialog--fullscreen {
   flex-direction: column;
   height: 100dvh;
   width: 100%;
-  background: var(--color-paper);
+  background: var(--color-surface);
   overflow: hidden;
   position: relative;
 }
 
 .app-header {
   flex-shrink: 0;
-  background: var(--color-paper);
+  background: var(--color-surface);
   border-bottom: 1px solid var(--color-border);
   padding-top: var(--safe-top);
   z-index: 30;
 }
 
+/* Mobile Top Bar (< 768px) */
 .top-bar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2) var(--space-3);
-  padding: 10px var(--space-4) 8px;
+  padding: var(--space-2) var(--space-4);
 }
 
-.brand-group {
+.top-bar__left {
   display: flex;
   align-items: center;
-  flex-wrap: wrap;
-  gap: 6px var(--space-3);
+  justify-content: space-between;
+  gap: var(--space-3);
+  width: 100%;
   min-width: 0;
-  max-width: 100%;
 }
 
 .brand-wordmark {
   font-family: var(--font-display);
-  font-size: 26px;
-  font-weight: 400;
-  line-height: 1;
+  font-size: var(--text-display-size);
+  line-height: var(--text-display-line);
+  font-weight: 600;
   letter-spacing: 0.4px;
+  text-transform: uppercase;
   margin: 0;
   color: var(--color-ink);
+  flex-shrink: 0;
 }
 
 .region-switcher {
@@ -187,30 +192,24 @@ dialog.trouve-dialog--fullscreen {
 .region-select {
   appearance: none;
   -webkit-appearance: none;
+  height: var(--touch-min);
   min-height: var(--touch-min);
   max-width: 100%;
-  padding: 0 30px 0 30px;
-  border-radius: var(--radius-pill);
+  padding: 0 32px 0 12px;
+  border-radius: var(--radius-control);
   border: 1px solid var(--color-border);
   background: var(--color-surface);
   color: var(--color-ink);
-  font-size: 12px;
-  font-weight: 600;
-  line-height: 1.2;
+  font-size: var(--text-ui-size);
+  line-height: var(--text-ui-line);
+  font-weight: 500;
   cursor: pointer;
   text-overflow: ellipsis;
-  transition: border-color var(--motion-chip), background-color var(--motion-chip);
+  transition: border-color var(--motion-chip);
 }
 
 .region-select:hover {
   border-color: var(--color-ink);
-}
-
-.region-select__icon {
-  position: absolute;
-  left: 11px;
-  color: var(--color-accent);
-  pointer-events: none;
 }
 
 .region-select__chevron {
@@ -225,12 +224,12 @@ dialog.trouve-dialog--fullscreen {
   align-items: center;
   justify-content: center;
   padding: 3px 7px;
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-xs);
   background: var(--color-open-bg);
   color: var(--color-open-text);
   font-size: 10px;
-  font-weight: 700;
-  letter-spacing: 0.7px;
+  font-weight: 600;
+  letter-spacing: 0.6px;
   text-transform: uppercase;
   flex-shrink: 0;
 }
@@ -267,12 +266,12 @@ dialog.trouve-dialog--fullscreen {
   width: 100%;
   height: var(--touch-min);
   padding: 0 40px 0 38px;
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--color-border);
-  background: var(--color-surface);
+  border-radius: var(--radius-control);
+  border: 1px solid transparent;
+  background: var(--color-surface-muted);
   color: var(--color-ink);
-  font-size: 13px;
-  line-height: 1.25;
+  font-size: var(--text-ui-size);
+  line-height: var(--text-ui-line);
 }
 
 .search-field__input::placeholder {
@@ -292,11 +291,10 @@ dialog.trouve-dialog--fullscreen {
 }
 
 .filter-trigger-btn {
-  position: relative;
   height: var(--touch-min);
   min-width: var(--touch-min);
   padding: 0 12px;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-control);
   border: 1px solid var(--color-border);
   background: var(--color-surface);
   color: var(--color-ink);
@@ -304,111 +302,92 @@ dialog.trouve-dialog--fullscreen {
   align-items: center;
   justify-content: center;
   gap: 6px;
-  font-size: 12px;
-  font-weight: 600;
-  flex-shrink: 0;
-  transition: background-color var(--motion-chip), border-color var(--motion-chip);
-}
-
-.filter-trigger-btn--active {
-  background: var(--color-chip-active-bg);
-  color: var(--color-chip-active-text);
-  border-color: var(--color-chip-active-bg);
-}
-
-.filter-trigger-btn__badge {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 18px;
-  height: 18px;
-  padding: 0 5px;
-  border-radius: var(--radius-pill);
-  background: var(--color-accent);
-  color: #FFFEFA;
-  font-size: 10px;
-  font-weight: 700;
-}
-
-/* Category Rail */
-.category-rail {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  padding: 2px var(--space-4) 10px;
-  overflow-x: auto;
-  scrollbar-width: none;
-  -webkit-overflow-scrolling: touch;
-}
-
-.category-rail::-webkit-scrollbar {
-  display: none;
-}
-
-.category-chip {
-  height: 36px;
-  min-height: 36px;
-  padding: 0 14px;
-  border-radius: var(--radius-pill);
-  border: 1px solid var(--color-border);
-  background: var(--color-surface);
-  color: var(--color-ink);
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  font-size: 12px;
+  font-size: var(--text-ui-size);
+  line-height: var(--text-ui-line);
   font-weight: 500;
-  white-space: nowrap;
   flex-shrink: 0;
-  position: relative;
-  transition: background-color var(--motion-chip), color var(--motion-chip), border-color var(--motion-chip);
+  transition: border-color var(--motion-chip), background-color var(--motion-chip);
 }
 
-/* Ensure >=44px vertical touch hitbox while keeping 34-36px pill look */
-.category-chip::after {
-  content: '';
-  position: absolute;
-  inset: -4px 0;
-}
-
-.category-chip__dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  flex-shrink: 0;
-}
-
-.category-chip--selected {
-  background: var(--color-chip-active-bg);
-  color: var(--color-chip-active-text);
-  border-color: var(--color-chip-active-bg);
-}
-
-.around-me-chip {
-  font-weight: 600;
+.filter-trigger-btn:hover {
   border-color: var(--color-ink);
 }
 
-.around-me-chip--active {
-  background: var(--color-accent);
-  color: #FFFEFA;
+.filter-trigger-btn--active {
   border-color: var(--color-accent);
+  color: var(--color-accent);
 }
 
-.category-rail__divider {
-  width: 1px;
-  height: 20px;
-  background: var(--color-border);
-  flex-shrink: 0;
+.filter-trigger-btn__label {
+  display: none;
+}
+
+.filter-trigger-btn__count {
+  font-size: 13px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Category Tabs Bar (48px height, plain text + 2px accent underline) */
+.category-tabs {
+  display: flex;
+  align-items: stretch;
+  gap: 20px;
+  height: var(--tabs-height);
+  padding: 0 var(--space-4);
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  border-top: 1px solid var(--color-border);
+  background: var(--color-surface);
+}
+
+.category-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.category-tab {
+  position: relative;
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch-min);
+  padding: 0;
+  font-size: var(--text-ui-size);
+  line-height: var(--text-ui-line);
+  font-weight: 500;
+  color: var(--color-muted);
+  white-space: nowrap;
+  transition: color var(--motion-chip);
+}
+
+.category-tab:hover {
+  color: var(--color-ink);
+}
+
+.category-tab--active {
+  color: var(--color-ink);
+}
+
+.category-tab--active::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: var(--color-accent);
 }
 
 .radius-bar {
   display: flex;
   align-items: center;
-  gap: 6px;
-  padding: 2px var(--space-4) 10px;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-4);
   overflow-x: auto;
   scrollbar-width: none;
+  border-top: 1px solid var(--color-border);
+  background: var(--color-surface);
 }
 
 .radius-bar::-webkit-scrollbar {
@@ -419,12 +398,12 @@ dialog.trouve-dialog--fullscreen {
   height: 32px;
   min-height: 32px;
   padding: 0 12px;
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-control);
   border: 1px solid var(--color-border);
   background: var(--color-surface);
   color: var(--color-ink);
-  font-size: 11px;
-  font-weight: 600;
+  font-size: 13px;
+  font-weight: 500;
   white-space: nowrap;
   flex-shrink: 0;
   position: relative;
@@ -438,9 +417,9 @@ dialog.trouve-dialog--fullscreen {
 }
 
 .radius-pill--active {
-  background: var(--color-chip-active-bg);
-  color: var(--color-chip-active-text);
-  border-color: var(--color-chip-active-bg);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  border-color: var(--color-accent);
 }
 
 .around-me-hint {
@@ -449,10 +428,10 @@ dialog.trouve-dialog--fullscreen {
   justify-content: space-between;
   gap: var(--space-2);
   padding: 6px var(--space-4);
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.35;
-  background: var(--color-unknown-bg);
-  color: var(--color-unknown-text);
+  background: var(--color-surface-muted);
+  color: var(--color-ink);
   border-top: 1px solid var(--color-border);
 }
 
@@ -460,7 +439,6 @@ dialog.trouve-dialog--fullscreen {
 .status-banners {
   display: flex;
   flex-direction: column;
-  gap: 1px;
   flex-shrink: 0;
   z-index: 25;
 }
@@ -470,14 +448,14 @@ dialog.trouve-dialog--fullscreen {
   align-items: center;
   justify-content: space-between;
   gap: var(--space-3);
-  padding: 8px var(--space-4);
-  font-size: 12px;
+  padding: var(--space-2) var(--space-4);
+  font-size: 13px;
   line-height: 1.35;
   border-bottom: 1px solid var(--color-border);
 }
 
 .status-banner--offline {
-  background: var(--color-unknown-bg);
+  background: var(--color-surface-muted);
   color: var(--color-ink);
 }
 
@@ -506,22 +484,22 @@ dialog.trouve-dialog--fullscreen {
 }
 
 .status-banner__btn {
-  min-height: 36px;
+  min-height: 44px;
   padding: 0 10px;
-  border-radius: var(--radius-xs);
-  font-size: 11px;
-  font-weight: 600;
+  border-radius: var(--radius-control);
+  font-size: 13px;
+  font-weight: 500;
   text-decoration: underline;
   text-underline-offset: 2px;
 }
 
 .status-banner__close {
-  width: 36px;
-  height: 36px;
+  width: 44px;
+  height: 44px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border-radius: var(--radius-xs);
+  border-radius: var(--radius-control);
 }
 
 /* Main Workspace */
@@ -552,8 +530,13 @@ dialog.trouve-dialog--fullscreen {
   overflow-y: auto;
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
-  padding: 12px;
+  padding: var(--space-4);
   padding-bottom: calc(var(--space-6) + 16px);
+  background: var(--color-surface);
+}
+
+.scroll-panel--flush {
+  padding: 0;
 }
 
 /* Map View */
@@ -568,6 +551,7 @@ dialog.trouve-dialog--fullscreen {
   width: 100%;
   height: 100%;
   background: var(--color-map-base);
+  font-family: var(--font-map);
 }
 
 /* Editorial warm map styling in light mode, muted dark styling in dark mode */
@@ -586,51 +570,7 @@ dialog.trouve-dialog--fullscreen {
   }
 }
 
-/* Leaflet Marker & Cluster Customization */
-.trouve-marker-wrapper {
-  background: transparent;
-  border: none;
-}
-
-.trouve-marker {
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  border: 3.5px solid #FFFEFA;
-  box-shadow: 0 2px 8px rgba(25, 25, 22, 0.34);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: #FFFEFA;
-  transition: transform var(--motion-marker), box-shadow var(--motion-marker);
-}
-
-.trouve-marker--selected {
-  transform: scale(1.18);
-  box-shadow: 0 0 0 2.5px var(--color-accent), 0 4px 12px rgba(25, 25, 22, 0.42);
-}
-
-.trouve-cluster-wrapper {
-  background: transparent;
-  border: none;
-}
-
-.trouve-cluster {
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  background: #191916;
-  color: #F4F0E8;
-  border: 3px solid #FFFEFA;
-  box-shadow: 0 3px 10px rgba(25, 25, 22, 0.32);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-family: var(--font-ui);
-  font-size: 12px;
-  font-weight: 700;
-}
-
+/* User Location Marker & Attribution */
 .trouve-user-wrapper {
   background: transparent;
   border: none;
@@ -641,85 +581,19 @@ dialog.trouve-dialog--fullscreen {
   height: 20px;
   border-radius: 50%;
   background: var(--color-gps);
-  border: 3.5px solid #FFFFFF;
+  border: 3px solid #FFFFFF;
   box-shadow: 0 0 0 6px rgba(37, 99, 235, 0.22), 0 2px 6px rgba(0, 0, 0, 0.3);
 }
 
 .leaflet-control-attribution {
   font-size: 10px !important;
-  background: rgba(255, 254, 250, 0.86) !important;
-  color: #191916 !important;
+  background: rgba(251, 249, 244, 0.88) !important;
+  color: #24231F !important;
   padding: 2px 6px !important;
 }
 
 .leaflet-control-attribution a {
-  color: #191916 !important;
-}
-
-/* Map Controls */
-.map-area-actions {
-  position: absolute;
-  top: 14px;
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 455;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 6px;
-  max-width: calc(100% - 132px);
-  pointer-events: none;
-}
-
-.map-area-pill {
-  pointer-events: auto;
-  min-height: var(--touch-min);
-  padding: 0 16px;
-  border-radius: var(--radius-pill);
-  background: var(--color-surface);
-  color: var(--color-ink);
-  border: 1px solid var(--color-border);
-  box-shadow: var(--shadow-popover);
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  font-size: 12px;
-  font-weight: 600;
-  white-space: nowrap;
-}
-
-.map-area-pill--active {
-  background: var(--color-chip-active-bg);
-  color: var(--color-chip-active-text);
-  border-color: var(--color-chip-active-bg);
-}
-
-.map-controls {
-  position: absolute;
-  top: 14px;
-  right: 14px;
-  z-index: 450;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-}
-
-.map-control-btn {
-  width: var(--touch-pref);
-  height: var(--touch-pref);
-  border-radius: var(--radius-md);
-  background: var(--color-surface);
-  color: var(--color-ink);
-  border: 1px solid var(--color-border);
-  box-shadow: var(--shadow-popover);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.map-control-btn--active {
-  color: var(--color-gps);
-  border-color: var(--color-gps);
+  color: #24231F !important;
 }
 
 /* Results Dock (Mobile Map) */
@@ -729,12 +603,12 @@ dialog.trouve-dialog--fullscreen {
   right: 14px;
   bottom: 14px;
   z-index: 450;
-  min-height: 60px;
+  min-height: 58px;
   padding: 10px 14px;
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-control);
   background: var(--color-surface);
   border: 1px solid var(--color-border);
-  box-shadow: var(--shadow-sheet);
+  box-shadow: var(--shadow-map-control);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -742,116 +616,118 @@ dialog.trouve-dialog--fullscreen {
 }
 
 .results-dock__eyebrow {
-  font-size: 10px;
-  font-weight: 700;
+  font-size: 11px;
+  font-weight: 600;
   text-transform: uppercase;
-  letter-spacing: 1.1px;
+  letter-spacing: 0.8px;
   color: var(--color-muted);
 }
 
 .results-dock__sub {
-  font-size: 12px;
+  font-size: 13px;
   color: var(--color-ink);
   margin-top: 2px;
 }
 
 .results-dock__btn {
-  height: 40px;
-  min-width: var(--touch-min);
+  min-height: var(--touch-min);
   padding: 0 14px;
-  border-radius: var(--radius-pill);
-  background: var(--color-chip-active-bg);
-  color: var(--color-chip-active-text);
-  font-size: 12px;
-  font-weight: 600;
+  border-radius: var(--radius-control);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  font-size: var(--text-ui-size);
+  font-weight: 500;
   display: inline-flex;
   align-items: center;
   gap: 6px;
   flex-shrink: 0;
 }
 
-/* Mobile Map Preview Card */
-.shop-preview-card {
+/* Mobile Selected Shop Bottom Sheet */
+.shop-preview-sheet {
   position: absolute;
-  left: 12px;
-  right: 12px;
-  bottom: 12px;
+  left: 0;
+  right: 0;
+  bottom: 0;
   z-index: 460;
   background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
+  border-top: 1px solid var(--color-border);
+  border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
   box-shadow: var(--shadow-sheet);
-  padding: 12px;
+  padding: var(--space-4) var(--space-4) 14px;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: var(--space-1);
 }
 
-.shop-preview-card__top {
+.shop-preview-sheet__header {
   display: flex;
-  gap: 12px;
   align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-2);
 }
 
-.shop-preview-card__thumb {
-  width: 78px;
-  height: 78px;
-  border-radius: var(--radius-sm);
-  overflow: hidden;
-  flex-shrink: 0;
-}
-
-.shop-preview-card__body {
+.shop-preview-sheet__line1 {
   flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.shop-preview-sheet__name {
+  font-family: var(--font-display);
+  font-size: var(--text-shop-size);
+  line-height: var(--text-shop-line);
+  font-weight: 600;
+  margin: 0;
+  color: var(--color-ink);
   min-width: 0;
 }
 
-.shop-preview-card__title {
-  font-family: var(--font-display);
-  font-size: 18px;
-  line-height: 1.18;
-  margin: 2px 0 4px;
+.shop-preview-sheet__distance {
+  font-size: var(--text-ui-size);
+  line-height: var(--text-ui-line);
+  font-weight: 500;
   color: var(--color-ink);
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
+  flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
 }
 
-.shop-preview-card__meta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
-  font-size: 11px;
-  color: var(--color-muted);
-}
-
-.shop-preview-card__actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-}
-
-.shop-preview-card__close {
-  width: 40px;
-  height: 40px;
-  margin: -6px -6px 0 0;
+.shop-preview-sheet__close {
+  width: var(--touch-min);
+  height: var(--touch-min);
+  margin: -10px -10px -10px 0;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   color: var(--color-muted);
-  border-radius: var(--radius-xs);
+  border-radius: var(--radius-control);
   flex-shrink: 0;
+}
+
+.shop-preview-sheet__address,
+.shop-preview-sheet__category {
+  font-size: var(--text-ui-size);
+  line-height: var(--text-ui-line);
+  color: var(--color-muted);
+}
+
+.shop-preview-sheet__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  margin-top: var(--space-2);
 }
 
 /* Badges & Status Pills */
 .eyebrow-tag {
-  font-size: 10px;
-  font-weight: 700;
+  font-size: 11px;
+  font-weight: 600;
   text-transform: uppercase;
-  letter-spacing: 1.1px;
+  letter-spacing: 0.9px;
   color: var(--color-muted);
 }
 
@@ -860,9 +736,9 @@ dialog.trouve-dialog--fullscreen {
   align-items: center;
   gap: 5px;
   padding: 3px 8px;
-  border-radius: var(--radius-pill);
-  font-size: 11px;
-  font-weight: 600;
+  border-radius: var(--radius-xs);
+  font-size: 12px;
+  font-weight: 500;
   line-height: 1.2;
 }
 
@@ -886,10 +762,10 @@ dialog.trouve-dialog--fullscreen {
   align-items: center;
   gap: 6px;
   padding: 4px 10px;
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-control);
   border: 1px solid var(--color-border);
   background: var(--color-surface);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 500;
   color: var(--color-ink);
 }
@@ -901,15 +777,16 @@ dialog.trouve-dialog--fullscreen {
   flex-shrink: 0;
 }
 
-/* Buttons */
+/* Buttons (8px radius, zero shadows) */
 .btn-primary {
   min-height: var(--touch-pref);
-  padding: 0 18px;
-  border-radius: var(--radius-pill);
-  background: var(--color-chip-active-bg);
-  color: var(--color-chip-active-text);
-  font-size: 13px;
-  font-weight: 600;
+  padding: 0 16px;
+  border-radius: var(--radius-control);
+  background: var(--color-ink);
+  color: var(--color-surface);
+  font-size: var(--text-ui-size);
+  line-height: var(--text-ui-line);
+  font-weight: 500;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -920,19 +797,22 @@ dialog.trouve-dialog--fullscreen {
 
 .btn-accent {
   min-height: var(--touch-pref);
-  padding: 0 18px;
-  border-radius: var(--radius-pill);
+  padding: 0 16px;
+  border-radius: var(--radius-control);
   background: var(--color-accent);
-  color: #FFFEFA;
-  font-size: 13px;
-  font-weight: 600;
+  color: var(--color-on-accent);
+  font-size: var(--text-ui-size);
+  line-height: var(--text-ui-line);
+  font-weight: 500;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
   text-decoration: none;
+  transition: background-color var(--motion-chip);
 }
 
+.btn-accent:hover,
 .btn-accent:active {
   background: var(--color-accent-pressed);
 }
@@ -940,17 +820,23 @@ dialog.trouve-dialog--fullscreen {
 .btn-secondary {
   min-height: var(--touch-min);
   padding: 0 14px;
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-control);
   border: 1px solid var(--color-border);
   background: var(--color-surface);
   color: var(--color-ink);
-  font-size: 12px;
-  font-weight: 600;
+  font-size: var(--text-ui-size);
+  line-height: var(--text-ui-line);
+  font-weight: 500;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 7px;
   text-decoration: none;
+  transition: border-color var(--motion-chip), background-color var(--motion-chip);
+}
+
+.btn-secondary:hover {
+  border-color: var(--color-ink);
 }
 
 .btn-secondary--copied {
@@ -962,7 +848,7 @@ dialog.trouve-dialog--fullscreen {
 .icon-btn {
   width: var(--touch-pref);
   height: var(--touch-pref);
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-control);
   border: 1px solid var(--color-border);
   background: var(--color-surface);
   color: var(--color-ink);
@@ -977,7 +863,7 @@ dialog.trouve-dialog--fullscreen {
   color: var(--color-accent);
 }
 
-/* Shop Image & Editorial Placeholder */
+/* Shop Image & Editorial Placeholder (Detail & Favorites) */
 .shop-media {
   position: relative;
   width: 100%;
@@ -1008,8 +894,8 @@ dialog.trouve-dialog--fullscreen {
   width: 22px;
   height: 22px;
   border-radius: 50%;
-  background: rgba(25, 25, 22, 0.72);
-  color: #FFFEFA;
+  background: rgba(36, 35, 31, 0.72);
+  color: #FBF9F4;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -1056,7 +942,7 @@ dialog.trouve-dialog--fullscreen {
   position: relative;
   z-index: 1;
   font-size: 10px;
-  font-weight: 700;
+  font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.9px;
   color: var(--color-ink);
@@ -1070,9 +956,9 @@ dialog.trouve-dialog--fullscreen {
   z-index: 2;
   padding: 3px 8px;
   border-radius: var(--radius-xs);
-  background: rgba(25, 25, 22, 0.78);
-  color: #FFFEFA;
-  font-size: 10px;
+  background: rgba(36, 35, 31, 0.78);
+  color: #FBF9F4;
+  font-size: 11px;
   font-weight: 500;
   max-width: calc(100% - 16px);
   white-space: nowrap;
@@ -1080,56 +966,13 @@ dialog.trouve-dialog--fullscreen {
   text-overflow: ellipsis;
 }
 
-/* Shop Detail Sheet / Side Panel */
-.shop-detail-sheet-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 600;
-  background: var(--color-backdrop);
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-}
-
-.shop-detail-sheet {
-  width: 100%;
-  max-width: 600px;
-  max-height: 84dvh;
-  background: var(--color-paper);
-  border-top-left-radius: var(--radius-sheet);
-  border-top-right-radius: var(--radius-sheet);
-  box-shadow: var(--shadow-sheet);
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  animation: sheetSlideUp var(--motion-sheet);
-}
-
-@keyframes sheetSlideUp {
-  from {
-    transform: translateY(24px);
-    opacity: 0.85;
-  }
-  to {
-    transform: translateY(0);
-    opacity: 1;
-  }
-}
-
+/* Shop Detail Sheet */
 .shop-detail-sheet__handle-bar {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 10px var(--space-4) 4px;
+  padding: 12px var(--space-4) 4px;
   flex-shrink: 0;
-}
-
-.shop-detail-sheet__handle {
-  width: 50px;
-  height: 4px;
-  border-radius: var(--radius-pill);
-  background: var(--color-border);
-  margin: 0 auto;
 }
 
 .shop-detail-scroll {
@@ -1144,7 +987,7 @@ dialog.trouve-dialog--fullscreen {
   position: relative;
   width: 100%;
   aspect-ratio: 16 / 9;
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-control);
   overflow: hidden;
   border: 1px solid var(--color-border);
   margin-bottom: var(--space-4);
@@ -1153,13 +996,6 @@ dialog.trouve-dialog--fullscreen {
 .shop-detail__hero--carousel {
   aspect-ratio: 16 / 10;
   background: var(--color-map-base);
-}
-
-.shop-detail__hero-btn {
-  width: 100%;
-  height: 100%;
-  display: block;
-  text-align: left;
 }
 
 /* Shop Detail Photo Carousel */
@@ -1231,10 +1067,9 @@ dialog.trouve-dialog--fullscreen {
   width: var(--touch-min);
   height: var(--touch-min);
   border-radius: 50%;
-  background: rgba(25, 25, 22, 0.58);
-  color: #FFFEFA;
-  border: 1px solid rgba(255, 254, 250, 0.24);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.24);
+  background: rgba(36, 35, 31, 0.58);
+  color: #FBF9F4;
+  border: 1px solid rgba(251, 249, 244, 0.24);
   backdrop-filter: blur(6px);
   display: inline-flex;
   align-items: center;
@@ -1244,7 +1079,7 @@ dialog.trouve-dialog--fullscreen {
 }
 
 .shop-carousel__nav-btn:hover {
-  background: rgba(25, 25, 22, 0.8);
+  background: rgba(36, 35, 31, 0.8);
 }
 
 .shop-carousel__nav-btn:active {
@@ -1257,9 +1092,9 @@ dialog.trouve-dialog--fullscreen {
   right: 10px;
   z-index: 3;
   padding: 3px 9px;
-  border-radius: var(--radius-pill);
-  background: rgba(25, 25, 22, 0.74);
-  color: #FFFEFA;
+  border-radius: var(--radius-control);
+  background: rgba(36, 35, 31, 0.74);
+  color: #FBF9F4;
   font-size: 11px;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
@@ -1278,7 +1113,7 @@ dialog.trouve-dialog--fullscreen {
   gap: 2px;
   padding: 2px 8px;
   border-radius: var(--radius-pill);
-  background: rgba(25, 25, 22, 0.48);
+  background: rgba(36, 35, 31, 0.48);
   backdrop-filter: blur(4px);
 }
 
@@ -1296,14 +1131,14 @@ dialog.trouve-dialog--fullscreen {
   width: 7px;
   height: 7px;
   border-radius: var(--radius-pill);
-  background: rgba(255, 254, 250, 0.58);
+  background: rgba(251, 249, 244, 0.58);
   transition: width var(--motion-chip), background-color var(--motion-chip);
 }
 
 .shop-carousel__dot--active .shop-carousel__dot-pip {
   width: 18px;
   background: var(--color-accent);
-  box-shadow: 0 0 0 1px rgba(255, 254, 250, 0.88);
+  box-shadow: 0 0 0 1px rgba(251, 249, 244, 0.88);
 }
 
 .shop-carousel__slide--instagram {
@@ -1326,7 +1161,7 @@ dialog.trouve-dialog--fullscreen {
   width: 38px;
   height: 38px;
   border-radius: 50%;
-  background: var(--color-surface-elevated);
+  background: var(--color-surface);
   border: 1px solid var(--color-border);
   color: var(--color-accent);
   display: inline-flex;
@@ -1347,6 +1182,7 @@ dialog.trouve-dialog--fullscreen {
 .shop-carousel__ig-handle {
   font-family: var(--font-display);
   font-size: 20px;
+  font-weight: 600;
   line-height: 1.15;
   color: var(--color-ink);
   max-width: 100%;
@@ -1356,7 +1192,7 @@ dialog.trouve-dialog--fullscreen {
 }
 
 .shop-carousel__ig-sub {
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.35;
   color: var(--color-muted);
   margin: 0;
@@ -1366,7 +1202,7 @@ dialog.trouve-dialog--fullscreen {
 .shop-carousel__ig-cta {
   min-height: var(--touch-min);
   padding: 0 16px;
-  font-size: 12px;
+  font-size: 13px;
   flex-shrink: 0;
 }
 
@@ -1378,16 +1214,15 @@ dialog.trouve-dialog--fullscreen {
   z-index: 3;
   min-height: var(--touch-min);
   padding: 0 14px;
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-control);
   background: var(--color-surface);
   color: var(--color-ink);
   border: 1px solid var(--color-border);
-  box-shadow: var(--shadow-popover);
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  font-size: 12px;
-  font-weight: 600;
+  font-size: 13px;
+  font-weight: 500;
   text-decoration: none;
   white-space: nowrap;
   max-width: calc(100% - 24px);
@@ -1404,9 +1239,9 @@ dialog.trouve-dialog--fullscreen {
 
 .shop-detail__title {
   font-family: var(--font-display);
-  font-size: 28px;
-  line-height: 1.12;
-  font-weight: 400;
+  font-size: var(--text-display-size);
+  line-height: var(--text-display-line);
+  font-weight: 600;
   margin: 6px 0 8px;
   color: var(--color-ink);
 }
@@ -1427,7 +1262,7 @@ dialog.trouve-dialog--fullscreen {
 }
 
 .shop-detail__desc {
-  font-size: 14px;
+  font-size: var(--text-ui-size);
   line-height: 1.55;
   color: var(--color-ink);
   margin: 0 0 var(--space-4);
@@ -1448,7 +1283,7 @@ dialog.trouve-dialog--fullscreen {
 .shop-detail__meta-card {
   background: var(--color-surface);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-control);
   padding: var(--space-3) var(--space-4);
   display: flex;
   flex-direction: column;
@@ -1460,7 +1295,7 @@ dialog.trouve-dialog--fullscreen {
   display: flex;
   align-items: flex-start;
   gap: 10px;
-  font-size: 13px;
+  font-size: var(--text-ui-size);
 }
 
 .shop-detail__meta-icon {
@@ -1470,10 +1305,10 @@ dialog.trouve-dialog--fullscreen {
 }
 
 .shop-detail__meta-label {
-  font-size: 10px;
-  font-weight: 700;
+  font-size: 11px;
+  font-weight: 600;
   text-transform: uppercase;
-  letter-spacing: 1px;
+  letter-spacing: 0.8px;
   color: var(--color-muted);
   margin-bottom: 2px;
 }
@@ -1481,7 +1316,7 @@ dialog.trouve-dialog--fullscreen {
 .shop-detail__note-box {
   background: var(--color-surface);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-control);
   padding: var(--space-3) var(--space-4);
   margin-bottom: var(--space-4);
 }
@@ -1491,158 +1326,201 @@ dialog.trouve-dialog--fullscreen {
   min-height: 76px;
   margin-top: 8px;
   padding: 10px 12px;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-control);
   border: 1px solid var(--color-border);
-  background: var(--color-paper);
+  background: var(--color-surface-muted);
   color: var(--color-ink);
-  font-size: 13px;
+  font-size: var(--text-ui-size);
   resize: vertical;
 }
 
 .shop-detail__provenance {
-  font-size: 11px;
+  font-size: 12px;
   color: var(--color-muted);
   border-top: 1px solid var(--color-border);
   padding-top: var(--space-3);
   line-height: 1.5;
 }
 
-/* Shop List View */
+/* Editorial Shop List View */
+.shop-list-inner {
+  width: 100%;
+  background: var(--color-surface);
+}
+
+.scroll-panel--constrained .shop-list-inner {
+  max-width: 720px;
+  margin: 0 auto;
+}
+
+@media (min-width: 720px) {
+  .scroll-panel--constrained .shop-list-inner {
+    border-left: 1px solid var(--color-border);
+    border-right: 1px solid var(--color-border);
+    min-height: 100%;
+  }
+}
+
 .list-header {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: var(--space-3);
-  gap: var(--space-2);
+  padding: var(--space-4) 20px var(--space-3);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.list-header__title {
+  font-family: var(--font-display);
+  font-size: var(--text-display-size);
+  line-height: var(--text-display-line);
+  font-weight: 600;
+  margin: 0;
+  color: var(--color-ink);
+}
+
+.list-header__subtitle {
+  font-size: var(--text-ui-size);
+  line-height: var(--text-ui-line);
+  color: var(--color-muted);
+  margin: var(--space-1) 0 0;
 }
 
 .shop-list {
   list-style: none;
   margin: 0;
   padding: 0;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 10px;
+  display: flex;
+  flex-direction: column;
   width: 100%;
-  max-width: 100%;
 }
 
 .shop-list > li {
   min-width: 0;
-  max-width: 100%;
+  width: 100%;
 }
 
-.shop-list-card {
+.shop-row {
+  position: relative;
   width: 100%;
-  max-width: 100%;
-  min-width: 0;
   background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
+  border-bottom: 1px solid var(--color-border);
   content-visibility: auto;
-  contain-intrinsic-size: auto 128px;
-  transition: border-color var(--motion-chip);
+  contain-intrinsic-size: auto 96px;
+  transition: background-color var(--motion-chip);
 }
 
-.shop-list-card:hover {
-  border-color: var(--color-ink);
+.shop-row:hover {
+  background: var(--color-surface-muted);
 }
 
-.shop-list-card__main {
+.shop-row--selected {
+  background: var(--color-surface-muted);
+}
+
+.shop-row--selected::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: var(--color-accent);
+}
+
+.shop-row__trigger {
   width: 100%;
-  max-width: 100%;
-  min-width: 0;
   text-align: left;
-  display: flex;
-  align-items: stretch;
-  min-height: 104px;
-}
-
-.shop-list-card__media {
-  width: 88px;
-  min-height: 104px;
-  flex-shrink: 0;
-}
-
-.shop-list-card__body {
-  flex: 1 1 0%;
-  min-width: 0;
-  max-width: 100%;
-  padding: 10px 12px;
+  padding: 14px 20px;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  gap: 6px;
-  overflow: hidden;
+  gap: var(--space-1);
 }
 
-.shop-list-card__top {
-  min-width: 0;
-  max-width: 100%;
-}
-
-.shop-list-card__eyebrow-row {
+.shop-row__line1 {
   display: flex;
-  align-items: center;
+  align-items: baseline;
   justify-content: space-between;
-  gap: 6px;
-  min-width: 0;
+  gap: var(--space-3);
 }
 
-.shop-list-card__type {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+.shop-row__name {
+  font-family: var(--font-display);
+  font-size: var(--text-shop-size);
+  line-height: var(--text-shop-line);
+  font-weight: 600;
+  color: var(--color-ink);
+  margin: 0;
   min-width: 0;
+  overflow-wrap: anywhere;
 }
 
-.shop-list-card__links {
+.shop-row__distance {
+  font-size: var(--text-ui-size);
+  line-height: var(--text-ui-line);
+  font-weight: 500;
+  color: var(--color-ink);
+  flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.shop-row__address,
+.shop-row__category {
+  font-size: var(--text-ui-size);
+  line-height: var(--text-ui-line);
+  color: var(--color-muted);
+}
+
+.shop-row__actions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px;
-  padding: 6px 10px;
-  border-top: 1px solid var(--color-border);
-  background: var(--color-paper);
+  gap: var(--space-2) 14px;
+  padding: 0 20px 14px;
 }
 
-.shop-tile-link {
-  position: relative;
-  min-height: 34px;
-  padding: 0 10px;
-  border-radius: var(--radius-pill);
-  border: 1px solid var(--color-border);
-  background: var(--color-surface);
-  color: var(--color-ink);
-  font-size: 11px;
-  font-weight: 600;
+.shop-row__btn-primary {
+  min-height: var(--touch-min);
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-control);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  font-size: var(--text-ui-size);
+  line-height: var(--text-ui-line);
+  font-weight: 500;
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  justify-content: center;
   text-decoration: none;
-  transition: border-color var(--motion-chip);
+  transition: background-color var(--motion-chip);
 }
 
-.shop-tile-link::after {
-  content: '';
-  position: absolute;
-  inset: -5px 0;
+.shop-row__btn-primary:hover,
+.shop-row__btn-primary:active {
+  background: var(--color-accent-pressed);
 }
 
-.shop-tile-link:hover {
-  border-color: var(--color-ink);
+.shop-row__btn-link {
+  min-height: var(--touch-min);
+  padding: 0 6px;
+  color: var(--color-accent);
+  font-size: var(--text-ui-size);
+  line-height: var(--text-ui-line);
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  border-radius: var(--radius-control);
+}
+
+.shop-row__btn-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .shop-list__more-wrap {
-  margin-top: var(--space-4);
+  padding: var(--space-4) 20px var(--space-6);
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 8px;
+  gap: var(--space-2);
 }
 
 .shop-list__sentinel {
@@ -1650,105 +1528,43 @@ dialog.trouve-dialog--fullscreen {
   height: 1px;
 }
 
-.shop-list-card__title {
-  font-family: var(--font-display);
-  font-size: 16px;
-  line-height: 1.18;
-  margin: 2px 0;
-  color: var(--color-ink);
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-  overflow-wrap: anywhere;
+/* Favorites & Visited Grid */
+.favorites-container {
+  max-width: 1040px;
+  margin: 0 auto;
 }
 
-.shop-list-card__address {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  min-width: 0;
-  max-width: 100%;
-  font-size: 11.5px;
-  color: var(--color-muted);
-}
-
-.shop-list-card__address-text {
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.shop-list-card__footer {
+.favorites-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 6px;
   flex-wrap: wrap;
-  min-width: 0;
-  max-width: 100%;
-}
-
-.shop-list-card__category {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  min-width: 0;
-  max-width: 100%;
-  font-size: 11px;
-  font-weight: 600;
-}
-
-.shop-list-card__category-label {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.shop-list-card__meta-right {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  flex-wrap: wrap;
-  max-width: 100%;
-}
-
-.shop-list-card__distance {
-  font-size: 11px;
-  font-weight: 600;
-  color: var(--color-muted);
-  white-space: nowrap;
-}
-
-.shop-list-card .status-badge {
-  font-size: 10px;
-  padding: 2px 7px;
-  white-space: nowrap;
-}
-
-/* Favorites & Visited Grid */
-.segmented-control {
-  display: inline-flex;
-  padding: 4px;
-  border-radius: var(--radius-pill);
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
+  gap: var(--space-3);
   margin-bottom: var(--space-4);
 }
 
+.segmented-control {
+  display: inline-flex;
+  padding: 4px;
+  border-radius: var(--radius-control);
+  background: var(--color-surface-muted);
+  border: 1px solid var(--color-border);
+}
+
 .segmented-control__btn {
-  min-height: 38px;
-  padding: 0 18px;
-  border-radius: var(--radius-pill);
-  font-size: 13px;
-  font-weight: 600;
+  min-height: var(--touch-min);
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-xs);
+  font-size: var(--text-ui-size);
+  line-height: var(--text-ui-line);
+  font-weight: 500;
   color: var(--color-muted);
+  transition: background-color var(--motion-chip), color var(--motion-chip);
 }
 
 .segmented-control__btn--active {
-  background: var(--color-chip-active-bg);
-  color: var(--color-chip-active-text);
+  background: var(--color-surface);
+  color: var(--color-ink);
 }
 
 .favorites-grid {
@@ -1756,8 +1572,8 @@ dialog.trouve-dialog--fullscreen {
   margin: 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-  gap: 10px;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: var(--space-3);
   width: 100%;
   max-width: 100%;
 }
@@ -1773,7 +1589,7 @@ dialog.trouve-dialog--fullscreen {
   max-width: 100%;
   background: var(--color-surface);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-control);
   overflow: hidden;
   display: flex;
   flex-direction: column;
@@ -1785,6 +1601,7 @@ dialog.trouve-dialog--fullscreen {
   position: relative;
   width: 100%;
   aspect-ratio: 4 / 5;
+  border-bottom: 1px solid var(--color-border);
 }
 
 .favorite-card__overlay-actions {
@@ -1793,12 +1610,12 @@ dialog.trouve-dialog--fullscreen {
   right: 6px;
   z-index: 3;
   display: flex;
-  gap: 4px;
+  gap: 2px;
 }
 
 .favorite-card__circle-btn {
-  width: 44px;
-  height: 44px;
+  width: var(--touch-min);
+  height: var(--touch-min);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -1808,9 +1625,9 @@ dialog.trouve-dialog--fullscreen {
   width: 34px;
   height: 34px;
   border-radius: 50%;
-  background: rgba(255, 254, 250, 0.94);
-  color: #191916;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+  background: rgba(251, 249, 244, 0.94);
+  color: #24231F;
+  border: 1px solid rgba(36, 35, 31, 0.14);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -1818,38 +1635,89 @@ dialog.trouve-dialog--fullscreen {
 
 .favorite-card__open-btn {
   text-align: left;
-  padding: 10px 12px 12px;
+  padding: var(--space-3);
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: var(--space-1);
   flex: 1;
+}
+
+.favorite-card__top-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
 }
 
 .favorite-card__title {
   font-family: var(--font-display);
-  font-size: 16px;
-  line-height: 1.2;
+  font-size: var(--text-shop-size);
+  line-height: var(--text-shop-line);
+  font-weight: 600;
   color: var(--color-ink);
   margin: 0;
+  min-width: 0;
+}
+
+.favorite-card__distance {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--color-ink);
+  flex-shrink: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.favorite-card__address,
+.favorite-card__category {
+  font-size: 13px;
+  line-height: 17px;
+  color: var(--color-muted);
 }
 
 .favorite-card__note {
-  font-size: 11px;
+  font-size: 13px;
   color: var(--color-muted);
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
-  margin-top: 2px;
+  margin: var(--space-1) 0 0;
 }
 
 .favorite-card__links {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
-  padding: 8px 10px 10px;
+  padding: 8px var(--space-3);
   border-top: 1px solid var(--color-border);
-  background: var(--color-paper);
+  background: var(--color-surface-muted);
+}
+
+.shop-tile-link {
+  position: relative;
+  min-height: 36px;
+  padding: 0 10px;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font-size: 12px;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  text-decoration: none;
+  transition: border-color var(--motion-chip);
+}
+
+.shop-tile-link::after {
+  content: '';
+  position: absolute;
+  inset: -4px 0;
+}
+
+.shop-tile-link:hover {
+  border-color: var(--color-ink);
 }
 
 /* Filter Dialog */
@@ -1857,7 +1725,7 @@ dialog.trouve-dialog--fullscreen {
   position: sticky;
   top: 0;
   z-index: 2;
-  background: var(--color-paper);
+  background: var(--color-surface);
   border-bottom: 1px solid var(--color-border);
   padding: 14px var(--space-4);
   display: flex;
@@ -1867,7 +1735,9 @@ dialog.trouve-dialog--fullscreen {
 
 .filter-dialog__title {
   font-family: var(--font-display);
-  font-size: 22px;
+  font-size: var(--text-display-size);
+  line-height: var(--text-display-line);
+  font-weight: 600;
   margin: 0;
 }
 
@@ -1875,14 +1745,14 @@ dialog.trouve-dialog--fullscreen {
   padding: var(--space-4);
   display: flex;
   flex-direction: column;
-  gap: var(--space-5);
+  gap: var(--space-6);
 }
 
 .filter-section__heading {
-  font-size: 10px;
-  font-weight: 700;
+  font-size: 11px;
+  font-weight: 600;
   text-transform: uppercase;
-  letter-spacing: 1.1px;
+  letter-spacing: 0.9px;
   color: var(--color-muted);
   margin: 0 0 10px;
 }
@@ -1890,43 +1760,46 @@ dialog.trouve-dialog--fullscreen {
 .filter-grid-2 {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
+  gap: var(--space-2);
 }
 
 .filter-option-btn {
   min-height: var(--touch-min);
-  padding: 8px 10px;
-  border-radius: var(--radius-sm);
+  padding: 8px 12px;
+  border-radius: var(--radius-control);
   border: 1px solid var(--color-border);
   background: var(--color-surface);
   color: var(--color-ink);
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 12px;
+  font-size: var(--text-ui-size);
+  line-height: var(--text-ui-line);
   font-weight: 500;
   text-align: left;
+  transition: background-color var(--motion-chip), border-color var(--motion-chip), color var(--motion-chip);
 }
 
 .filter-option-btn--selected {
-  background: var(--color-chip-active-bg);
-  color: var(--color-chip-active-text);
-  border-color: var(--color-chip-active-bg);
+  background: var(--color-ink);
+  color: var(--color-surface);
+  border-color: var(--color-ink);
 }
 
 .dept-chips {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: var(--space-2);
 }
 
 .dept-chip {
   min-height: var(--touch-min);
   padding: 0 12px;
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-control);
   border: 1px solid var(--color-border);
   background: var(--color-surface);
-  font-size: 12px;
+  color: var(--color-ink);
+  font-size: var(--text-ui-size);
   font-weight: 500;
   display: inline-flex;
   align-items: center;
@@ -1934,9 +1807,9 @@ dialog.trouve-dialog--fullscreen {
 }
 
 .dept-chip--selected {
-  background: var(--color-chip-active-bg);
-  color: var(--color-chip-active-text);
-  border-color: var(--color-chip-active-bg);
+  background: var(--color-ink);
+  color: var(--color-surface);
+  border-color: var(--color-ink);
 }
 
 .switch-row {
@@ -1945,8 +1818,8 @@ dialog.trouve-dialog--fullscreen {
   justify-content: space-between;
   gap: var(--space-3);
   padding: 10px 12px;
-  border-radius: var(--radius-sm);
-  background: var(--color-surface);
+  border-radius: var(--radius-control);
+  background: var(--color-surface-muted);
   border: 1px solid var(--color-border);
 }
 
@@ -1980,8 +1853,7 @@ dialog.trouve-dialog--fullscreen {
   width: 23px;
   height: 23px;
   border-radius: 50%;
-  background: #FFFEFA;
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+  background: #FBF9F4;
   transition: transform var(--motion-chip);
 }
 
@@ -1993,7 +1865,7 @@ dialog.trouve-dialog--fullscreen {
   position: sticky;
   bottom: 0;
   z-index: 2;
-  background: var(--color-paper);
+  background: var(--color-surface);
   border-top: 1px solid var(--color-border);
   padding: 12px var(--space-4) calc(12px + var(--safe-bottom));
   display: flex;
@@ -2007,14 +1879,28 @@ dialog.trouve-dialog--fullscreen {
   margin: 0 auto;
   display: flex;
   flex-direction: column;
-  gap: var(--space-5);
+  gap: var(--space-6);
+}
+
+.settings-page-header {
+  border-bottom: 1px solid var(--color-border);
+  padding-bottom: var(--space-3);
+}
+
+.settings-page-title {
+  font-family: var(--font-display);
+  font-size: var(--text-display-size);
+  line-height: var(--text-display-line);
+  font-weight: 600;
+  margin: 0;
+  color: var(--color-ink);
 }
 
 .settings-section__title {
-  font-size: 10px;
-  font-weight: 700;
+  font-size: 11px;
+  font-weight: 600;
   text-transform: uppercase;
-  letter-spacing: 1.1px;
+  letter-spacing: 0.9px;
   color: var(--color-muted);
   margin: 0 0 8px;
 }
@@ -2022,7 +1908,7 @@ dialog.trouve-dialog--fullscreen {
 .settings-card {
   background: var(--color-surface);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-control);
   overflow: hidden;
 }
 
@@ -2041,12 +1927,13 @@ dialog.trouve-dialog--fullscreen {
 }
 
 .settings-row__label {
-  font-size: 13px;
-  font-weight: 600;
+  font-size: var(--text-ui-size);
+  line-height: var(--text-ui-line);
+  font-weight: 500;
 }
 
 .settings-row__value {
-  font-size: 12px;
+  font-size: 13px;
   color: var(--color-muted);
   margin-top: 2px;
 }
@@ -2060,20 +1947,21 @@ dialog.trouve-dialog--fullscreen {
 .theme-pill {
   min-height: var(--touch-min);
   padding: 0 12px;
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-control);
   border: 1px solid var(--color-border);
-  background: var(--color-paper);
-  font-size: 12px;
-  font-weight: 600;
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font-size: 13px;
+  font-weight: 500;
   display: inline-flex;
   align-items: center;
   gap: 6px;
 }
 
 .theme-pill--active {
-  background: var(--color-chip-active-bg);
-  color: var(--color-chip-active-text);
-  border-color: var(--color-chip-active-bg);
+  background: var(--color-ink);
+  color: var(--color-surface);
+  border-color: var(--color-ink);
 }
 
 .settings-region-btn {
@@ -2095,11 +1983,11 @@ dialog.trouve-dialog--fullscreen {
 }
 
 .settings-region-btn:hover {
-  background: var(--color-paper);
+  background: var(--color-surface-muted);
 }
 
 .settings-region-btn--active {
-  background: var(--color-paper);
+  background: var(--color-surface-muted);
 }
 
 .settings-region-check {
@@ -2120,19 +2008,19 @@ dialog.trouve-dialog--fullscreen {
   gap: 8px;
   padding: 10px 14px;
   margin-bottom: var(--space-4);
-  border-radius: var(--radius-md);
+  border-radius: var(--radius-control);
   border: 1px solid var(--color-border);
-  background: var(--color-surface);
+  background: var(--color-surface-muted);
   color: var(--color-muted);
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.4;
 }
 
-/* Empty & Loading States */
+/* Empty & Loading States (zero shadows) */
 .state-card {
   background: var(--color-surface);
   border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-control);
   padding: var(--space-6) var(--space-4);
   text-align: center;
   max-width: 440px;
@@ -2145,23 +2033,61 @@ dialog.trouve-dialog--fullscreen {
 
 .state-card__title {
   font-family: var(--font-display);
-  font-size: 22px;
+  font-size: var(--text-display-size);
+  line-height: var(--text-display-line);
+  font-weight: 600;
   margin: 0;
 }
 
 .state-card__text {
-  font-size: 13px;
+  font-size: var(--text-ui-size);
+  line-height: var(--text-ui-line);
   color: var(--color-muted);
   margin: 0;
 }
 
-.skeleton-card {
-  height: 124px;
-  border-radius: var(--radius-md);
-  border: 1px solid var(--color-border);
-  background: linear-gradient(90deg, var(--color-surface) 25%, var(--color-map-base) 50%, var(--color-surface) 75%);
+.skeleton-row {
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--color-border);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.skeleton-line {
+  height: 14px;
+  border-radius: var(--radius-xs);
+  background: linear-gradient(
+    90deg,
+    var(--color-surface-muted) 25%,
+    var(--color-border) 50%,
+    var(--color-surface-muted) 75%
+  );
   background-size: 200% 100%;
   animation: skeletonPulse 1.4s infinite linear;
+}
+
+.skeleton-line--title {
+  width: 52%;
+  height: 24px;
+}
+
+.skeleton-line--sub {
+  width: 68%;
+  height: 14px;
+}
+
+.skeleton-line--name {
+  width: 62%;
+  height: 18px;
+}
+
+.skeleton-line--address {
+  width: 78%;
+}
+
+.skeleton-line--category {
+  width: 28%;
 }
 
 @keyframes skeletonPulse {
@@ -2200,7 +2126,6 @@ dialog.trouve-dialog--fullscreen {
 
 .bottom-nav__item--active {
   color: var(--color-accent);
-  font-weight: 700;
 }
 
 .bottom-nav__item--active::before {
@@ -2208,8 +2133,7 @@ dialog.trouve-dialog--fullscreen {
   position: absolute;
   top: 0;
   width: 28px;
-  height: 3px;
-  border-radius: 0 0 3px 3px;
+  height: 2px;
   background: var(--color-accent);
 }
 
@@ -2241,102 +2165,109 @@ dialog.trouve-dialog--fullscreen {
   max-width: 100%;
   max-height: 100%;
   object-fit: contain;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-control);
 }
 
 .gallery-dialog__footer {
   padding: var(--space-4) var(--space-4) calc(var(--space-4) + var(--safe-bottom));
-  border-top: 1px solid rgba(255, 255, 255, 0.14);
-  font-size: 12px;
-  color: #DCD6CB;
+  border-top: 1px solid rgba(237, 232, 221, 0.16);
+  font-size: 13px;
+  color: #DEDAD1;
   display: flex;
   flex-direction: column;
   gap: 4px;
 }
 
-/* Tablet (≥600px): roomier cards & 2-col shop list on tablet */
 @media (min-width: 600px) {
-  .scroll-panel {
-    padding: var(--space-4);
+  .scroll-panel:not(.scroll-panel--flush) {
+    padding: var(--space-6);
     padding-bottom: calc(var(--space-6) + 16px);
   }
-
-  .shop-list {
-    gap: var(--space-3);
-  }
-
-  .shop-list-card__main {
-    min-height: 120px;
-  }
-
-  .shop-list-card__media {
-    width: 108px;
-    min-height: 120px;
-  }
-
-  .shop-list-card__body {
-    padding: 12px 14px;
-  }
-
-  .shop-list-card__title {
-    font-size: 18px;
-  }
 }
 
-@media (min-width: 600px) and (max-width: 767px) {
-  .shop-list {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-/* Desktop & Tablet Split View (≥768px) */
+/* Desktop & Tablet Split View (>= 768px) */
 @media (min-width: 768px) {
   .top-bar {
+    height: var(--header-height);
     flex-wrap: nowrap;
     justify-content: space-between;
-    padding: 10px var(--space-5);
+    gap: var(--space-4);
+    padding: 0 var(--space-6);
+  }
+
+  .top-bar__left {
+    width: auto;
+    justify-content: flex-start;
+    gap: var(--space-4);
+    flex-shrink: 0;
   }
 
   .search-filter-row {
     width: auto;
     flex: 1;
-    max-width: 460px;
+    min-width: 0;
+    gap: 10px;
+  }
+
+  .search-field {
+    flex: 0 1 360px;
+    min-width: 170px;
+  }
+
+  .filter-trigger-btn {
+    padding: 0 14px;
+  }
+
+  .filter-trigger-btn__icon {
+    display: none;
+  }
+
+  .filter-trigger-btn__label {
+    display: inline;
   }
 
   .desktop-nav {
     display: flex;
-    align-items: center;
-    gap: 4px;
+    align-items: stretch;
+    gap: var(--space-6);
+    height: 100%;
     flex-shrink: 0;
+    margin-left: auto;
   }
 
   .desktop-nav__btn {
+    position: relative;
     min-height: var(--touch-min);
-    padding: 0 14px;
-    border-radius: var(--radius-pill);
+    padding: 0;
     display: inline-flex;
     align-items: center;
-    gap: 7px;
-    font-size: 13px;
-    font-weight: 600;
+    font-size: var(--text-ui-size);
+    line-height: var(--text-ui-line);
+    font-weight: 500;
     color: var(--color-muted);
+    white-space: nowrap;
+    transition: color var(--motion-chip);
+  }
+
+  .desktop-nav__btn:hover {
+    color: var(--color-ink);
   }
 
   .desktop-nav__btn--active {
-    background: var(--color-chip-active-bg);
-    color: var(--color-chip-active-text);
+    color: var(--color-accent);
   }
 
-  .category-rail {
-    padding: 2px var(--space-5) 10px;
+  .category-tabs {
+    padding: 0 var(--space-6);
+    gap: 28px;
   }
 
   .radius-bar {
-    padding: 2px var(--space-5) 10px;
+    padding: var(--space-2) var(--space-6);
   }
 
   .around-me-hint {
-    padding: 6px var(--space-5);
+    padding: 6px var(--space-6);
   }
 
   .bottom-nav {
@@ -2354,23 +2285,23 @@ dialog.trouve-dialog--fullscreen {
     height: 100%;
   }
 
-  .split-layout__map {
-    flex: 1 1 58%;
-    min-width: 0;
-    height: 100%;
-    position: relative;
-  }
-
   .split-layout__side {
-    width: 420px;
+    width: 400px;
     max-width: 44vw;
     flex-shrink: 0;
     height: 100%;
-    border-left: 1px solid var(--color-border);
-    background: var(--color-paper);
+    border-right: 1px solid var(--color-border);
+    background: var(--color-surface);
     display: flex;
     flex-direction: column;
     min-height: 0;
+  }
+
+  .split-layout__map {
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 100%;
+    position: relative;
   }
 }
 

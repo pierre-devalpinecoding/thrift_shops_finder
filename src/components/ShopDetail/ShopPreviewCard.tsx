@@ -1,12 +1,10 @@
-import { Globe, Heart, Instagram, Navigation, X } from 'lucide-react';
-import { CATEGORY_MAP, SHOP_TYPE_MAP, type UserShopState } from '../../types/shop';
+import { X } from 'lucide-react';
+import { getSubregionLabel } from '../../types/region';
+import { CATEGORY_MAP, type UserShopState } from '../../types/shop';
 import { formatDistance } from '../../utils/distance';
 import type { ShopWithMeta } from '../../utils/filterShops';
-import { getDefaultShopImage } from '../../utils/images';
-import { getOpenStatusLabel } from '../../utils/openingHours';
+import { formatShopAddress, formatShopName } from '../../utils/formatDisplay';
 import { buildGoogleMapsUrl } from '../../utils/urls';
-import { CategoryIcon } from '../CategoryIcon';
-import { ShopMedia } from './ShopImage';
 
 interface ShopPreviewCardProps {
   item: ShopWithMeta;
@@ -23,115 +21,88 @@ export function ShopPreviewCard({
   onOpenDetail,
   onClose,
 }: ShopPreviewCardProps) {
-  const { shop, distanceMeters, openStatus } = item;
+  const { shop, distanceMeters } = item;
+  const displayName = formatShopName(shop.name);
+  const displayAddress =
+    formatShopAddress(shop.address, shop.postalCode, shop.city) ||
+    getSubregionLabel(shop.department);
   const primaryCategory = shop.categories[0] ?? 'general';
-  const catMeta = CATEGORY_MAP[primaryCategory] ?? CATEGORY_MAP.general;
-  const shopTypeLabel = SHOP_TYPE_MAP[shop.shopType]?.label ?? shop.shopType;
+  const catLabel = (CATEGORY_MAP[primaryCategory] ?? CATEGORY_MAP.general).shortLabel;
   const distanceLabel = formatDistance(distanceMeters);
   const isFav = Boolean(userState?.isFavorite);
 
   return (
-    <article className="shop-preview-card" aria-label={`Aperçu de ${shop.name}`}>
-      <div className="shop-preview-card__top">
-        <div className="shop-preview-card__thumb">
-          <ShopMedia
-            image={getDefaultShopImage(shop.images)}
-            primaryCategory={primaryCategory}
-            shopName={shop.name}
-            compact
-          />
+    <article className="shop-preview-sheet" aria-label={`Aperçu de ${displayName}`}>
+      <div className="shop-preview-sheet__header">
+        <div className="shop-preview-sheet__line1">
+          <h2 className="shop-preview-sheet__name">{displayName}</h2>
+          {distanceLabel && (
+            <span className="shop-preview-sheet__distance">{distanceLabel}</span>
+          )}
         </div>
-
-        <div className="shop-preview-card__body">
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 6 }}>
-            <span className="eyebrow-tag">{shopTypeLabel}</span>
-            <button
-              type="button"
-              className="shop-preview-card__close"
-              onClick={onClose}
-              aria-label="Fermer l'aperçu"
-            >
-              <X size={18} aria-hidden="true" />
-            </button>
-          </div>
-
-          <h2 className="shop-preview-card__title">{shop.name}</h2>
-
-          <div className="shop-preview-card__meta">
-            <span className={`status-badge status-badge--${openStatus}`}>
-              {getOpenStatusLabel(openStatus)}
-            </span>
-            {distanceLabel && <span>· {distanceLabel}</span>}
-            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
-              <span
-                className="category-tag__dot"
-                style={{ backgroundColor: catMeta.color }}
-                aria-hidden="true"
-              />
-              <CategoryIcon category={primaryCategory} size={12} />
-              <span>{catMeta.shortLabel}</span>
-            </span>
-          </div>
-        </div>
-      </div>
-
-      <div className="shop-preview-card__actions">
         <button
           type="button"
-          className="btn-primary"
-          style={{ flex: 1, minHeight: 44, minWidth: 112 }}
-          onClick={onOpenDetail}
+          className="shop-preview-sheet__close"
+          onClick={onClose}
+          aria-label="Fermer l'aperçu"
         >
-          Voir la fiche
+          <X size={18} aria-hidden="true" />
         </button>
+      </div>
 
+      <div className="shop-preview-sheet__address">{displayAddress}</div>
+      <div className="shop-preview-sheet__category">{catLabel}</div>
+
+      <div className="shop-preview-sheet__actions">
         <a
           href={buildGoogleMapsUrl(shop)}
           target="_blank"
           rel="noopener noreferrer"
-          className="btn-secondary"
-          style={{ minHeight: 44 }}
-          aria-label={`Itinéraire vers ${shop.name}`}
+          className="shop-row__btn-primary"
+          aria-label={`Itinéraire vers ${displayName}`}
         >
-          <Navigation size={15} aria-hidden="true" />
-          <span>Itinéraire</span>
+          Itinéraire
         </a>
-
-        {shop.website && (
-          <a
-            href={shop.website}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="icon-btn"
-            style={{ width: 44, height: 44 }}
-            aria-label={`Site web de ${shop.name}`}
-          >
-            <Globe size={18} aria-hidden="true" />
-          </a>
-        )}
 
         {shop.instagramUrl && (
           <a
             href={shop.instagramUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="icon-btn"
-            style={{ width: 44, height: 44 }}
-            aria-label={`Instagram de ${shop.name}`}
+            className="shop-row__btn-link"
+            aria-label={`Instagram de ${displayName}`}
           >
-            <Instagram size={18} aria-hidden="true" />
+            Instagram
+          </a>
+        )}
+
+        {shop.website && (
+          <a
+            href={shop.website}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="shop-row__btn-link"
+            aria-label={`Site web de ${displayName}`}
+          >
+            Site
           </a>
         )}
 
         <button
           type="button"
-          className={`icon-btn ${isFav ? 'icon-btn--active' : ''}`}
-          style={{ width: 44, height: 44 }}
-          onClick={() => onToggleFavorite(shop.id)}
+          className="shop-row__btn-link"
           aria-pressed={isFav}
-          aria-label={isFav ? 'Retirer des favoris' : 'Ajouter aux favoris'}
+          onClick={() => onToggleFavorite(shop.id)}
         >
-          <Heart size={18} fill={isFav ? 'currentColor' : 'none'} aria-hidden="true" />
+          {isFav ? 'Gardé' : 'Garder'}
+        </button>
+
+        <button
+          type="button"
+          className="shop-row__btn-link"
+          onClick={onOpenDetail}
+        >
+          Fiche
         </button>
       </div>
     </article>

@@ -1,0 +1,296 @@
+/* TROUVÉ Map Markers, 3-Tier Clusters & Floating Controls */
+
+.map-wrapper {
+  container-type: inline-size;
+  container-name: map;
+  --_marker-disc: var(--color-marker-disc, #FBF9F4);
+  --_control-surface: var(--color-surface, #FBF9F4);
+  --_control-border: var(--color-border, #DEDAD1);
+  --_control-ink: var(--color-ink, #24231F);
+  --_control-accent: var(--color-accent, #B84C36);
+  --_control-shadow: var(--shadow-map-control, 0 2px 10px rgba(36, 35, 31, 0.10));
+  --_attribution-bg: rgba(251, 249, 244, 0.88);
+  --_attribution-ink: #6F6B63;
+  --_attribution-link: #24231F;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']):not(:has(> head > meta[name="color-scheme"][content="light"])) .map-wrapper {
+    --_marker-disc: var(--color-marker-disc, #EDE8DD);
+    --_attribution-bg: rgba(44, 42, 38, 0.88);
+    --_attribution-ink: #A8A297;
+    --_attribution-link: #EDE8DD;
+  }
+}
+
+:root:has(> head > meta[name="color-scheme"][content="dark"]) .map-wrapper,
+:root[data-theme='dark'] .map-wrapper {
+  --_marker-disc: var(--color-marker-disc, #EDE8DD);
+  --_attribution-bg: rgba(44, 42, 38, 0.88);
+  --_attribution-ink: #A8A297;
+  --_attribution-link: #EDE8DD;
+}
+
+@supports (color: light-dark(white, black)) {
+  .map-wrapper {
+    --_marker-disc: var(--color-marker-disc, light-dark(#FBF9F4, #EDE8DD));
+    --_attribution-bg: light-dark(rgba(251, 249, 244, 0.88), rgba(44, 42, 38, 0.88));
+    --_attribution-ink: light-dark(#6F6B63, #A8A297);
+    --_attribution-link: light-dark(#24231F, #EDE8DD);
+  }
+}
+
+/* Vector Base Layer (MapLibre GL inside Leaflet tilePane) */
+.map-wrapper--vector .leaflet-tile-pane {
+  filter: none !important;
+}
+
+.map-wrapper .leaflet-gl-layer,
+.map-wrapper .leaflet-gl-layer .maplibregl-map,
+.map-wrapper .leaflet-gl-layer .maplibregl-canvas-container,
+.map-wrapper .leaflet-gl-layer .maplibregl-canvas {
+  pointer-events: none;
+}
+
+.map-wrapper .leaflet-control-attribution {
+  font-size: 10px !important;
+  padding: 2px 6px !important;
+  border-top-left-radius: 4px;
+  background: var(--_attribution-bg) !important;
+  color: var(--_attribution-ink) !important;
+  backdrop-filter: blur(4px);
+}
+
+.map-wrapper .leaflet-control-attribution a {
+  color: var(--_attribution-link) !important;
+  text-decoration: none;
+}
+
+.map-wrapper .leaflet-control-attribution a:hover {
+  text-decoration: underline;
+}
+
+/* 44x44px hit-area centered on 23px unselected / 38px selected visual disc */
+.trouve-marker-wrapper {
+  background: transparent;
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.trouve-marker {
+  width: 23px;
+  height: 23px;
+  border-radius: 50%;
+  background-color: var(--_marker-disc);
+  border: 1.5px solid var(--marker-color, #77736B);
+  color: var(--marker-color, #77736B);
+  box-shadow: 0 2px 6px rgba(36, 35, 31, 0.22);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  transition:
+    width var(--motion-marker, 160ms ease-out),
+    height var(--motion-marker, 160ms ease-out),
+    background-color var(--motion-marker, 160ms ease-out),
+    border-color var(--motion-marker, 160ms ease-out),
+    box-shadow var(--motion-marker, 160ms ease-out),
+    transform var(--motion-marker, 160ms ease-out);
+}
+
+.trouve-marker--selected {
+  width: 38px;
+  height: 38px;
+  background-color: var(--marker-color, #77736B);
+  border: none;
+  color: #FBF9F4;
+  transform: none;
+  box-shadow:
+    0 0 0 2px #FBF9F4,
+    0 0 0 3.5px #24231F,
+    0 4px 12px rgba(36, 35, 31, 0.28);
+}
+
+/* 3-Tier Clusters inside 44x44px hit-area */
+.trouve-cluster-wrapper {
+  background: transparent;
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.trouve-cluster {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #24231F;
+  color: #FBF9F4;
+  border: 2px solid #FBF9F4;
+  box-shadow: 0 3px 10px rgba(36, 35, 31, 0.28);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-map, var(--font-ui, 'Manrope', 'Figtree', sans-serif));
+  font-size: 11px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  pointer-events: none;
+}
+
+.trouve-cluster--sm {
+  width: 28px;
+  height: 28px;
+  font-size: 11px;
+}
+
+.trouve-cluster--md {
+  width: 34px;
+  height: 34px;
+  font-size: 12px;
+}
+
+.trouve-cluster--lg {
+  width: 42px;
+  height: 42px;
+  font-size: 13px;
+}
+
+/* Floating Map Controls (Section 4) */
+.map-controls {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  z-index: 450;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.map-control-btn {
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 8px;
+  background: var(--_control-surface);
+  color: var(--_control-ink);
+  border: 1px solid var(--_control-border);
+  box-shadow: var(--_control-shadow);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 140ms ease, border-color 140ms ease, transform 120ms ease;
+}
+
+.map-control-btn:active {
+  transform: scale(0.96);
+}
+
+.map-control-btn--active {
+  color: var(--_control-accent);
+  border-color: var(--_control-border);
+}
+
+/* Top-left Neighbourhood Return Control (zoom >= 15) */
+.map-return-btn {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  z-index: 455;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 14px;
+  border-radius: 8px;
+  background: var(--_control-surface);
+  color: var(--_control-ink);
+  border: 1px solid var(--_control-border);
+  box-shadow: var(--_control-shadow);
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: background-color 140ms ease, border-color 140ms ease, transform 120ms ease;
+}
+
+.map-return-btn:active {
+  transform: scale(0.97);
+}
+
+/* Top-centre Zone Search Actions */
+.map-area-actions {
+  position: absolute;
+  top: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 455;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  max-width: calc(100% - 136px);
+  pointer-events: none;
+}
+
+.map-area-pill {
+  pointer-events: auto;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 8px;
+  background: var(--_control-surface);
+  color: var(--_control-ink);
+  border: 1px solid var(--_control-border);
+  box-shadow: var(--_control-shadow);
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: background-color 140ms ease, border-color 140ms ease, transform 120ms ease;
+}
+
+.map-area-pill:active {
+  transform: scale(0.97);
+}
+
+.map-area-pill--active {
+  background: var(--_control-surface);
+  color: var(--_control-ink);
+  border-color: var(--_control-accent);
+}
+
+.map-area-pill__close {
+  color: var(--_control-accent);
+  flex-shrink: 0;
+}
+
+/* Prevent top-left & top-centre collision on narrow mobile viewports */
+@container map (inline-size < 540px) {
+  .map-wrapper--has-return .map-area-actions {
+    top: 66px;
+    max-width: calc(100% - 28px);
+  }
+}
+
+/* Mobile attribution visibility above bottom dock / preview sheet */
+.map-wrapper .leaflet-bottom.leaflet-right {
+  transition: bottom 180ms ease-out;
+}
+
+@media (max-width: 767px) {
+  .map-wrapper--has-dock .leaflet-bottom.leaflet-right {
+    bottom: 84px;
+  }
+
+  .map-wrapper--has-sheet .leaflet-bottom.leaflet-right {
+    bottom: 204px;
+  }
+}

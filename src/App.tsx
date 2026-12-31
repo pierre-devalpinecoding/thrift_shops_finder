@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { FavoritesView } from './components/FavoritesView/FavoritesView';
 import { FilterDialog } from './components/FilterBar/FilterDialog';
 import { BottomNavigation } from './components/Layout/BottomNavigation';
@@ -7,7 +7,7 @@ import { ShopList } from './components/ListView/ShopList';
 import { MapView } from './components/MapView/MapView';
 import { OnboardingDialog } from './components/Onboarding/OnboardingDialog';
 import { SettingsView } from './components/SettingsView/SettingsView';
-import { ShopDetailContent, ShopDetailSheet } from './components/ShopDetail/ShopDetailSheet';
+import { ShopDetailSheet } from './components/ShopDetail/ShopDetailSheet';
 import { ShopPreviewCard } from './components/ShopDetail/ShopPreviewCard';
 import { StatusBanners } from './components/StatusBanner/StatusBanners';
 import { useGeolocation } from './hooks/useGeolocation';
@@ -83,12 +83,27 @@ export function App() {
     importData,
   } = useUserShopState();
 
+  const [mapCenter, setMapCenter] = useState<{ lat: number; lng: number }>(() => ({
+    lat: region.center[0],
+    lng: region.center[1],
+  }));
+  const [mapZoom, setMapZoom] = useState<number>(region.defaultZoom);
+
+  const handleMapCenterChange = useCallback(
+    (center: { lat: number; lng: number }, zoom: number) => {
+      setMapCenter(center);
+      setMapZoom(zoom);
+    },
+    []
+  );
+
   const {
     criteria,
     activeFilterCount,
     filteredShops,
     setQuery,
     toggleCategory,
+    clearCategories,
     toggleShopType,
     toggleDepartment,
     setOpenNow,
@@ -99,7 +114,7 @@ export function App() {
     clearAll,
     clearFiltersOnly,
     clearRegionScopedFilters,
-  } = useShopFilters(shops, userPosition, userShopStates);
+  } = useShopFilters(shops, userPosition, userShopStates, mapCenter);
 
   const isDesktop = useIsDesktopSplit();
   const [activeTab, setActiveTab] = useState<AppTab>('map');
@@ -126,10 +141,13 @@ export function App() {
     return Array.from(set).sort((a, b) => a.localeCompare(b, 'fr', { numeric: true }));
   }, [shops]);
 
-  // Clear region-scoped filters & active selection when region changes
+  // Clear region-scoped filters, mapCenter fallback, & active selection when region changes
   useEffect(() => {
     if (prevRegionIdRef.current === regionId) return;
     prevRegionIdRef.current = regionId;
+
+    setMapCenter({ lat: region.center[0], lng: region.center[1] });
+    setMapZoom(region.defaultZoom);
 
     const userFarFromRegion = userPosition
       ? calculateDistanceMeters(
@@ -148,7 +166,7 @@ export function App() {
       setSelectedShopId(null);
       setDetailSheetOpen(false);
     }
-  }, [regionId, region.center, userPosition, clearRegionScopedFilters, deepLinkResolved]);
+  }, [regionId, region.center, region.defaultZoom, userPosition, clearRegionScopedFilters, deepLinkResolved]);
 
   // Resolve ?shop=<id> deep link once shops catalogue finishes loading
   useEffect(() => {
@@ -158,12 +176,10 @@ export function App() {
     if (targetId && shops.some((s) => s.id === targetId)) {
       setSelectedShopId(targetId);
       setActiveTab('map');
-      if (!isDesktop) {
-        setDetailSheetOpen(true);
-      }
+      setDetailSheetOpen(true);
     }
     setDeepLinkResolved(true);
-  }, [isLoading, shops, deepLinkResolved, isDesktop]);
+  }, [isLoading, shops, deepLinkResolved]);
 
   // Keep ?region=<id>&shop=<id> query parameters in sync with active selection
   useEffect(() => {
@@ -193,35 +209,26 @@ export function App() {
     if (inFiltered) return inFiltered;
     const rawShop = shops.find((s) => s.id === selectedShopId);
     if (!rawShop) return null;
+    const origin = userPosition ?? mapCenter;
     return {
       shop: rawShop,
-      distanceMeters: userPosition
-        ? calculateDistanceMeters(
-            userPosition.lat,
-            userPosition.lng,
-            rawShop.latitude,
-            rawShop.longitude
-          )
+      distanceMeters: origin
+        ? calculateDistanceMeters(origin.lat, origin.lng, rawShop.latitude, rawShop.longitude)
         : null,
       openStatus: evaluateOpeningHours(rawShop.openingHours),
     };
-  }, [selectedShopId, filteredShops, shops, userPosition]);
+  }, [selectedShopId, filteredShops, shops, userPosition, mapCenter]);
 
   const handleSelectShopFromMap = (shopId: string) => {
     setSelectedShopId(shopId);
     if (!isDesktop) {
-      // On mobile map, first tap opens preview card (unless already selected)
       setDetailSheetOpen(false);
     }
   };
 
-  const handleSelectShopFromList = (shopId: string) => {
+  const handleOpenDetail = (shopId: string) => {
     setSelectedShopId(shopId);
-    if (isDesktop) {
-      setActiveTab('map');
-    } else {
-      setDetailSheetOpen(true);
-    }
+    setDetailSheetOpen(true);
   };
 
   const handleEnableLocationFromOnboarding = () => {
@@ -283,6 +290,7 @@ export function App() {
   };
 
   const aroundMeActive = criteria.maxDistanceKm !== null && Boolean(userPosition);
+  void mapZoom;
 
   return (
     <div className="app-shell">
@@ -297,6 +305,7 @@ export function App() {
         onQueryChange={setQuery}
         selectedCategories={criteria.categories}
         onToggleCategory={toggleCategory}
+        onClearCategories={clearCategories}
         activeFilterCount={activeFilterCount}
         onOpenFilters={() => setFilterDialogOpen(true)}
         favoritesCount={userStats.favoritesCount}
@@ -304,7 +313,6 @@ export function App() {
         maxDistanceKm={criteria.maxDistanceKm}
         aroundMePending={pendingRadiusKm !== null}
         aroundMeHint={aroundMeHint}
-        onToggleAroundMe={handleToggleAroundMe}
         onSelectMaxDistanceKm={handleSelectMaxDistanceKm}
         onDismissAroundMeHint={() => setAroundMeHint(null)}
       />
@@ -325,6 +333,24 @@ export function App() {
       <main className="app-main">
         {activeTab === 'map' && (
           <div className={isDesktop ? 'split-layout' : 'view-panel'}>
+            {isDesktop && (
+              <aside className="split-layout__side" aria-label="Liste des boutiques">
+                <ShopList
+                  items={filteredShops}
+                  isLoading={isLoading}
+                  error={error}
+                  hasGps={Boolean(userPosition)}
+                  selectedShopId={selectedShopId}
+                  userShopStates={userShopStates}
+                  onSelectShop={(id) => setSelectedShopId(id)}
+                  onToggleFavorite={toggleFavorite}
+                  onOpenDetail={handleOpenDetail}
+                  onResetFilters={clearAll}
+                  onRetryLoad={reload}
+                />
+              </aside>
+            )}
+
             <div className={isDesktop ? 'split-layout__map' : 'view-panel'}>
               <MapView
                 region={region}
@@ -340,6 +366,7 @@ export function App() {
                 onClearMapBounds={() => setMapBounds(null)}
                 flyToUserTrigger={flyToUserTrigger}
                 hideResultsDock={isDesktop || Boolean(selectedItem)}
+                onMapCenterChange={handleMapCenterChange}
               />
 
               {!isDesktop && selectedItem && !detailSheetOpen && (
@@ -352,33 +379,6 @@ export function App() {
                 />
               )}
             </div>
-
-            {isDesktop && (
-              <aside className="split-layout__side" aria-label="Résultats et fiche boutique">
-                {selectedItem ? (
-                  <ShopDetailContent
-                    regionId={regionId}
-                    item={selectedItem}
-                    userState={userShopStates[selectedItem.shop.id]}
-                    onToggleFavorite={toggleFavorite}
-                    onToggleVisited={toggleVisited}
-                    onNoteChange={setNote}
-                    onClose={() => setSelectedShopId(null)}
-                  />
-                ) : (
-                  <ShopList
-                    items={filteredShops}
-                    isLoading={isLoading}
-                    error={error}
-                    hasGps={Boolean(userPosition)}
-                    userShopStates={userShopStates}
-                    onSelectShop={(id) => setSelectedShopId(id)}
-                    onResetFilters={clearAll}
-                    onRetryLoad={reload}
-                  />
-                )}
-              </aside>
-            )}
           </div>
         )}
 
@@ -389,10 +389,14 @@ export function App() {
               isLoading={isLoading}
               error={error}
               hasGps={Boolean(userPosition)}
+              selectedShopId={selectedShopId}
               userShopStates={userShopStates}
-              onSelectShop={handleSelectShopFromList}
+              onSelectShop={(id) => setSelectedShopId(id)}
+              onToggleFavorite={toggleFavorite}
+              onOpenDetail={handleOpenDetail}
               onResetFilters={clearAll}
               onRetryLoad={reload}
+              constrainWidth
             />
           </div>
         )}
@@ -404,7 +408,8 @@ export function App() {
               regionName={region.name}
               userShopStates={userShopStates}
               userPosition={userPosition}
-              onSelectShop={handleSelectShopFromList}
+              referencePosition={mapCenter}
+              onSelectShop={handleOpenDetail}
               onToggleFavorite={toggleFavorite}
               onToggleVisited={toggleVisited}
               onExploreMap={() => setActiveTab('map')}
@@ -443,7 +448,7 @@ export function App() {
         favoritesCount={userStats.favoritesCount}
       />
 
-      {!isDesktop && selectedItem && (
+      {selectedItem && (
         <ShopDetailSheet
           open={detailSheetOpen}
           onClose={() => setDetailSheetOpen(false)}
@@ -461,6 +466,8 @@ export function App() {
         onClose={() => setFilterDialogOpen(false)}
         criteria={criteria}
         hasGps={Boolean(userPosition)}
+        aroundMeActive={aroundMeActive}
+        aroundMePending={pendingRadiusKm !== null}
         resultCount={filteredShops.length}
         availableSubregions={availableSubregions}
         subregionLabel={region.subregionLabel}
@@ -470,6 +477,7 @@ export function App() {
         onToggleOpenNow={setOpenNow}
         onToggleOnlyFavorites={setOnlyFavorites}
         onToggleOnlyVisited={setOnlyVisited}
+        onToggleAroundMe={handleToggleAroundMe}
         onSelectMaxDistanceKm={handleSelectMaxDistanceKm}
         onClearAll={clearFiltersOnly}
       />

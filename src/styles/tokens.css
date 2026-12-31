@@ -1,48 +1,50 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Inter:wght@400;500;600;700&display=swap');
-
 :root {
   /* Color-scheme baseline: adapts to system by default */
   color-scheme: light dark;
 
-  /* Raw Light Palette (TROUVÉ Design Tokens) */
-  --palette-paper: #F4F0E8;
-  --palette-surface: #FFFEFA;
-  --palette-surface-elevated: #FFFFFF;
-  --palette-ink: #191916;
-  --palette-muted: #6E6C65;
-  --palette-border: #DCD6CB;
-  --palette-accent: #D94A32;
-  --palette-accent-pressed: #A93626;
-  --palette-map-base: #E9E4DA;
-  --palette-chip-inactive: #FFFEFA;
-  --palette-chip-active-bg: #191916;
-  --palette-chip-active-text: #F4F0E8;
-  --palette-backdrop: rgba(25, 25, 22, 0.48);
+  /* Raw Light Palette (TROUVÉ Editorial Tokens) */
+  --palette-surface: #FBF9F4;
+  --palette-surface-muted: #EFEAE0;
+  --palette-ink: #24231F;
+  --palette-muted: #6F6B63;
+  --palette-border: #DEDAD1;
+  --palette-accent: #B84C36;
+  --palette-accent-pressed: #9A3D2A;
+  --palette-on-accent: #FBF9F4;
+  --palette-map-base: #F5F1E8;
+  --palette-marker-disc: #FBF9F4;
+  --palette-chip-active-bg: #24231F;
+  --palette-chip-active-text: #FBF9F4;
+  --palette-backdrop: rgba(36, 35, 31, 0.48);
 
   /* Raw Dark Palette */
-  --palette-dark-bg: #181A1C;
-  --palette-dark-surface: #242729;
-  --palette-dark-surface-elevated: #2D3134;
-  --palette-dark-text: #F4F0E8;
-  --palette-dark-muted: #A9A69E;
-  --palette-dark-border: #3A3D3E;
-  --palette-dark-accent: #E25C45;
-  --palette-dark-accent-pressed: #C24530;
-  --palette-dark-map-base: #1E2124;
-  --palette-dark-chip-active-bg: #F4F0E8;
-  --palette-dark-chip-active-text: #181A1C;
-  --palette-dark-backdrop: rgba(10, 11, 12, 0.68);
+  --palette-dark-surface: #2C2A26;
+  --palette-dark-surface-muted: #383630;
+  --palette-dark-ink: #EDE8DD;
+  --palette-dark-muted: #A8A297;
+  --palette-dark-border: #49453F;
+  --palette-dark-accent: #B84C36;
+  --palette-dark-accent-pressed: #9A3D2A;
+  --palette-dark-on-accent: #FBF9F4;
+  --palette-dark-map-base: #24231F;
+  --palette-dark-marker-disc: #EDE8DD;
+  --palette-dark-chip-active-bg: #EDE8DD;
+  --palette-dark-chip-active-text: #2C2A26;
+  --palette-dark-backdrop: rgba(16, 15, 13, 0.7);
 
   /* Semantic Light defaults (fallback for browsers without light-dark()) */
-  --color-paper: var(--palette-paper);
   --color-surface: var(--palette-surface);
-  --color-surface-elevated: var(--palette-surface-elevated);
+  --color-paper: var(--color-surface);
+  --color-surface-muted: var(--palette-surface-muted);
+  --color-surface-elevated: var(--palette-surface);
   --color-ink: var(--palette-ink);
   --color-muted: var(--palette-muted);
   --color-border: var(--palette-border);
   --color-accent: var(--palette-accent);
   --color-accent-pressed: var(--palette-accent-pressed);
+  --color-on-accent: var(--palette-on-accent);
   --color-map-base: var(--palette-map-base);
+  --color-marker-disc: var(--palette-marker-disc);
   --color-chip-active-bg: var(--palette-chip-active-bg);
   --color-chip-active-text: var(--palette-chip-active-text);
   --color-backdrop: var(--palette-backdrop);
@@ -51,57 +53,70 @@
   --color-open-bg: #E5EFE8;
   --color-open-text: #1E5A36;
   --color-closed-bg: #F6E5E2;
-  --color-closed-text: #9C2B1B;
-  --color-unknown-bg: #ECE8DF;
-  --color-unknown-text: #595750;
+  --color-closed-text: #8F2B19;
+  --color-unknown-bg: #EFEAE0;
+  --color-unknown-text: #59554E;
   --color-gps: #2563EB;
 
-  /* Category Accent Colors (auxiliary cues — always paired with icon + text) */
-  --cat-clothing: #D94A32;
-  --cat-furniture: #496B86;
-  --cat-home-decor: #B96D4B;
-  --cat-books-media: #80647B;
-  --cat-electronics: #8A83A5;
-  --cat-toys-children: #B18A42;
-  --cat-sports-outdoor: #73806C;
-  --cat-antiques-vintage: #92734E;
-  --cat-general: #686B66;
+  /* Category Accent Colors (auxiliary cues — used on map pins & secondary labels) */
+  --cat-clothing: #B84C36;
+  --cat-furniture: #52758A;
+  --cat-home-decor: #B18A43;
+  --cat-books-media: #82718F;
+  --cat-electronics: #62666A;
+  --cat-toys-children: #C18C43;
+  --cat-sports-outdoor: #798A74;
+  --cat-antiques-vintage: #927456;
+  --cat-general: #77736B;
 
   /* Typography */
-  --font-display: 'DM Serif Display', Georgia, serif;
-  --font-ui: 'Inter', 'Helvetica Neue', Arial, sans-serif;
+  --font-display: 'Newsreader', Georgia, serif;
+  --font-ui: 'Figtree', 'Helvetica Neue', Arial, sans-serif;
+  --font-map: 'Manrope', 'Figtree', sans-serif;
 
-  /* Spacing & Radius */
+  /* Type Scale */
+  --text-display-size: 24px;
+  --text-display-line: 30px;
+  --text-shop-size: 17px;
+  --text-shop-line: 22px;
+  --text-ui-size: 14px;
+  --text-ui-line: 18px;
+
+  /* Spacing (4, 8, 12, 16, 24, 32) */
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
   --space-4: 16px;
-  --space-5: 20px;
   --space-6: 24px;
   --space-8: 32px;
 
+  /* Radii */
   --radius-xs: 6px;
-  --radius-sm: 8px;
-  --radius-md: 10px;
+  --radius-control: 8px;
+  --radius-sm: var(--radius-control);
+  --radius-md: var(--radius-control);
   --radius-lg: 12px;
-  --radius-sheet: 22px;
+  --radius-sheet: 16px;
   --radius-pill: 999px;
 
   /* Touch Targets */
   --touch-min: 44px;
   --touch-pref: 48px;
 
-  /* Shadows */
-  --shadow-sheet: 0 8px 28px rgba(25, 25, 22, 0.16);
-  --shadow-popover: 0 4px 16px rgba(25, 25, 22, 0.12);
+  /* Shadows — ONLY for floating map controls and the mobile bottom sheet */
+  --shadow-map-control: 0 2px 10px rgba(36, 35, 31, 0.10);
+  --shadow-popover: var(--shadow-map-control);
+  --shadow-sheet: 0 -4px 20px rgba(36, 35, 31, 0.12);
 
   /* Motion */
-  --motion-sheet: 220ms ease-out;
+  --motion-sheet: 200ms ease-out;
   --motion-chip: 140ms ease;
   --motion-marker: 160ms ease-out;
 
   /* Layout dimensions */
-  --bottom-nav-height: 68px;
+  --header-height: 64px;
+  --tabs-height: 48px;
+  --bottom-nav-height: 64px;
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
 
@@ -111,26 +126,29 @@
 /* System Dark fallback for browsers without light-dark() */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
-    --color-paper: var(--palette-dark-bg);
     --color-surface: var(--palette-dark-surface);
-    --color-surface-elevated: var(--palette-dark-surface-elevated);
-    --color-ink: var(--palette-dark-text);
+    --color-paper: var(--color-surface);
+    --color-surface-muted: var(--palette-dark-surface-muted);
+    --color-surface-elevated: var(--palette-dark-surface-muted);
+    --color-ink: var(--palette-dark-ink);
     --color-muted: var(--palette-dark-muted);
     --color-border: var(--palette-dark-border);
     --color-accent: var(--palette-dark-accent);
     --color-accent-pressed: var(--palette-dark-accent-pressed);
+    --color-on-accent: var(--palette-dark-on-accent);
     --color-map-base: var(--palette-dark-map-base);
+    --color-marker-disc: var(--palette-dark-marker-disc);
     --color-chip-active-bg: var(--palette-dark-chip-active-bg);
     --color-chip-active-text: var(--palette-dark-chip-active-text);
     --color-backdrop: var(--palette-dark-backdrop);
-    --color-open-bg: #1B3325;
+    --color-open-bg: #1F3629;
     --color-open-text: #8AD4A6;
-    --color-closed-bg: #3D1F1B;
-    --color-closed-text: #F2A295;
-    --color-unknown-bg: #2C2F32;
-    --color-unknown-text: #B9B6AE;
-    --shadow-sheet: 0 8px 28px rgba(0, 0, 0, 0.45);
-    --shadow-popover: 0 4px 16px rgba(0, 0, 0, 0.35);
+    --color-closed-bg: #3F231E;
+    --color-closed-text: #F2A89B;
+    --color-unknown-bg: #383630;
+    --color-unknown-text: #C4BEB3;
+    --shadow-map-control: 0 2px 10px rgba(0, 0, 0, 0.35);
+    --shadow-sheet: 0 -4px 20px rgba(0, 0, 0, 0.42);
   }
 }
 
@@ -138,71 +156,82 @@
 :root:has(> head > meta[name="color-scheme"][content="dark"]),
 :root[data-theme='dark'] {
   color-scheme: dark;
-  --color-paper: var(--palette-dark-bg);
   --color-surface: var(--palette-dark-surface);
-  --color-surface-elevated: var(--palette-dark-surface-elevated);
-  --color-ink: var(--palette-dark-text);
+  --color-paper: var(--color-surface);
+  --color-surface-muted: var(--palette-dark-surface-muted);
+  --color-surface-elevated: var(--palette-dark-surface-muted);
+  --color-ink: var(--palette-dark-ink);
   --color-muted: var(--palette-dark-muted);
   --color-border: var(--palette-dark-border);
   --color-accent: var(--palette-dark-accent);
   --color-accent-pressed: var(--palette-dark-accent-pressed);
+  --color-on-accent: var(--palette-dark-on-accent);
   --color-map-base: var(--palette-dark-map-base);
+  --color-marker-disc: var(--palette-dark-marker-disc);
   --color-chip-active-bg: var(--palette-dark-chip-active-bg);
   --color-chip-active-text: var(--palette-dark-chip-active-text);
   --color-backdrop: var(--palette-dark-backdrop);
-  --color-open-bg: #1B3325;
+  --color-open-bg: #1F3629;
   --color-open-text: #8AD4A6;
-  --color-closed-bg: #3D1F1B;
-  --color-closed-text: #F2A295;
-  --color-unknown-bg: #2C2F32;
-  --color-unknown-text: #B9B6AE;
-  --shadow-sheet: 0 8px 28px rgba(0, 0, 0, 0.45);
-  --shadow-popover: 0 4px 16px rgba(0, 0, 0, 0.35);
+  --color-closed-bg: #3F231E;
+  --color-closed-text: #F2A89B;
+  --color-unknown-bg: #383630;
+  --color-unknown-text: #C4BEB3;
+  --shadow-map-control: 0 2px 10px rgba(0, 0, 0, 0.35);
+  --shadow-sheet: 0 -4px 20px rgba(0, 0, 0, 0.42);
 }
 
 :root:has(> head > meta[name="color-scheme"][content="light"]),
 :root[data-theme='light'] {
   color-scheme: light;
-  --color-paper: var(--palette-paper);
   --color-surface: var(--palette-surface);
-  --color-surface-elevated: var(--palette-surface-elevated);
+  --color-paper: var(--color-surface);
+  --color-surface-muted: var(--palette-surface-muted);
+  --color-surface-elevated: var(--palette-surface);
   --color-ink: var(--palette-ink);
   --color-muted: var(--palette-muted);
   --color-border: var(--palette-border);
   --color-accent: var(--palette-accent);
   --color-accent-pressed: var(--palette-accent-pressed);
+  --color-on-accent: var(--palette-on-accent);
   --color-map-base: var(--palette-map-base);
+  --color-marker-disc: var(--palette-marker-disc);
   --color-chip-active-bg: var(--palette-chip-active-bg);
   --color-chip-active-text: var(--palette-chip-active-text);
   --color-backdrop: var(--palette-backdrop);
   --color-open-bg: #E5EFE8;
   --color-open-text: #1E5A36;
   --color-closed-bg: #F6E5E2;
-  --color-closed-text: #9C2B1B;
-  --color-unknown-bg: #ECE8DF;
-  --color-unknown-text: #595750;
+  --color-closed-text: #8F2B19;
+  --color-unknown-bg: #EFEAE0;
+  --color-unknown-text: #59554E;
+  --shadow-map-control: 0 2px 10px rgba(36, 35, 31, 0.10);
+  --shadow-sheet: 0 -4px 20px rgba(36, 35, 31, 0.12);
 }
 
 /* Modern light-dark() enhancement when supported */
 @supports (color: light-dark(white, black)) {
   :root {
-    --color-paper: light-dark(var(--palette-paper), var(--palette-dark-bg));
     --color-surface: light-dark(var(--palette-surface), var(--palette-dark-surface));
-    --color-surface-elevated: light-dark(var(--palette-surface-elevated), var(--palette-dark-surface-elevated));
-    --color-ink: light-dark(var(--palette-ink), var(--palette-dark-text));
+    --color-paper: var(--color-surface);
+    --color-surface-muted: light-dark(var(--palette-surface-muted), var(--palette-dark-surface-muted));
+    --color-surface-elevated: light-dark(var(--palette-surface), var(--palette-dark-surface-muted));
+    --color-ink: light-dark(var(--palette-ink), var(--palette-dark-ink));
     --color-muted: light-dark(var(--palette-muted), var(--palette-dark-muted));
     --color-border: light-dark(var(--palette-border), var(--palette-dark-border));
     --color-accent: light-dark(var(--palette-accent), var(--palette-dark-accent));
     --color-accent-pressed: light-dark(var(--palette-accent-pressed), var(--palette-dark-accent-pressed));
+    --color-on-accent: light-dark(var(--palette-on-accent), var(--palette-dark-on-accent));
     --color-map-base: light-dark(var(--palette-map-base), var(--palette-dark-map-base));
+    --color-marker-disc: light-dark(var(--palette-marker-disc), var(--palette-dark-marker-disc));
     --color-chip-active-bg: light-dark(var(--palette-chip-active-bg), var(--palette-dark-chip-active-bg));
     --color-chip-active-text: light-dark(var(--palette-chip-active-text), var(--palette-dark-chip-active-text));
     --color-backdrop: light-dark(var(--palette-backdrop), var(--palette-dark-backdrop));
-    --color-open-bg: light-dark(#E5EFE8, #1B3325);
+    --color-open-bg: light-dark(#E5EFE8, #1F3629);
     --color-open-text: light-dark(#1E5A36, #8AD4A6);
-    --color-closed-bg: light-dark(#F6E5E2, #3D1F1B);
-    --color-closed-text: light-dark(#9C2B1B, #F2A295);
-    --color-unknown-bg: light-dark(#ECE8DF, #2C2F32);
-    --color-unknown-text: light-dark(#595750, #B9B6AE);
+    --color-closed-bg: light-dark(#F6E5E2, #3F231E);
+    --color-closed-text: light-dark(#8F2B19, #F2A89B);
+    --color-unknown-bg: light-dark(#EFEAE0, #383630);
+    --color-unknown-text: light-dark(#59554E, #C4BEB3);
   }
 }

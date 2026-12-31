@@ -1,34 +1,30 @@
-import {
-  ChevronDown,
-  Heart,
-  List,
-  LocateFixed,
-  Map as MapIcon,
-  MapPin,
-  Search,
-  Settings,
-  SlidersHorizontal,
-  X,
-} from 'lucide-react';
+import { ChevronDown, Search, SlidersHorizontal, X } from 'lucide-react';
 import type { GeolocationStatus } from '../../hooks/useGeolocation';
 import {
   isRegionId,
   REGIONS,
+  type RegionConfig,
   type RegionId,
   type RegionSelectionMode,
 } from '../../types/region';
-import { CATEGORY_MAP, PRODUCT_CATEGORIES, type ProductCategory } from '../../types/shop';
-import { CategoryIcon } from '../CategoryIcon';
+import { PRODUCT_CATEGORIES, type ProductCategory } from '../../types/shop';
 
 export type AppTab = 'map' | 'list' | 'favorites' | 'settings';
 
 const RADIUS_OPTIONS: readonly number[] = [1, 2, 5, 10];
 
 const SEARCH_PLACEHOLDER: Record<RegionId, string> = {
-  idf: 'Rechercher boutique, ville, 75011…',
-  geneva: 'Rechercher boutique, Carouge, 1205…',
-  lausanne: 'Rechercher boutique, Lausanne, 1003…',
+  idf: 'Une boutique, une rue, 75011',
+  geneva: 'Une boutique, une rue, 1205',
+  lausanne: 'Une boutique, une rue, 1003',
 };
+
+function getRegionDisplayLabel(region: RegionConfig): string {
+  if (region.id === 'idf') {
+    return 'Paris et Île-de-France';
+  }
+  return region.name;
+}
 
 interface TopBarProps {
   activeTab: AppTab;
@@ -41,6 +37,7 @@ interface TopBarProps {
   onQueryChange: (q: string) => void;
   selectedCategories: ProductCategory[];
   onToggleCategory: (category: ProductCategory) => void;
+  onClearCategories: () => void;
   activeFilterCount: number;
   onOpenFilters: () => void;
   favoritesCount: number;
@@ -48,7 +45,6 @@ interface TopBarProps {
   maxDistanceKm: number | null;
   aroundMePending: boolean;
   aroundMeHint: string | null;
-  onToggleAroundMe: () => void;
   onSelectMaxDistanceKm: (km: number | null) => void;
   onDismissAroundMeHint: () => void;
 }
@@ -59,19 +55,6 @@ const DESKTOP_NAV_ITEMS: { id: AppTab; label: string }[] = [
   { id: 'favorites', label: 'Favoris' },
   { id: 'settings', label: 'Réglages' },
 ];
-
-function NavIcon({ tab }: { tab: AppTab }) {
-  switch (tab) {
-    case 'map':
-      return <MapIcon size={16} aria-hidden="true" />;
-    case 'list':
-      return <List size={16} aria-hidden="true" />;
-    case 'favorites':
-      return <Heart size={16} aria-hidden="true" />;
-    case 'settings':
-      return <Settings size={16} aria-hidden="true" />;
-  }
-}
 
 export function TopBar({
   activeTab,
@@ -84,6 +67,7 @@ export function TopBar({
   onQueryChange,
   selectedCategories,
   onToggleCategory,
+  onClearCategories,
   activeFilterCount,
   onOpenFilters,
   favoritesCount,
@@ -91,19 +75,19 @@ export function TopBar({
   maxDistanceKm,
   aroundMePending,
   aroundMeHint,
-  onToggleAroundMe,
   onSelectMaxDistanceKm,
   onDismissAroundMeHint,
 }: TopBarProps) {
+  const isAllCategories = selectedCategories.length === 0;
+
   return (
     <header className="app-header">
       <div className="top-bar">
-        <div className="brand-group">
+        <div className="top-bar__left">
           <h1 className="brand-wordmark">TROUVÉ</h1>
 
           <div className="region-switcher">
             <div className="region-select-wrap">
-              <MapPin size={13} className="region-select__icon" aria-hidden="true" />
               <select
                 aria-label="Choisir la zone géographique"
                 className="region-select"
@@ -117,11 +101,11 @@ export function TopBar({
               >
                 {REGIONS.map((region) => (
                   <option key={region.id} value={region.id}>
-                    {region.name}
+                    {getRegionDisplayLabel(region)}
                   </option>
                 ))}
               </select>
-              <ChevronDown size={13} className="region-select__chevron" aria-hidden="true" />
+              <ChevronDown size={15} className="region-select__chevron" aria-hidden="true" />
             </div>
 
             {regionMode === 'auto' && gpsStatus === 'granted' && (
@@ -132,31 +116,10 @@ export function TopBar({
           </div>
         </div>
 
-        <nav className="desktop-nav" aria-label="Navigation principale">
-          {DESKTOP_NAV_ITEMS.map((item) => {
-            const isActive = activeTab === item.id;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                className={`desktop-nav__btn ${isActive ? 'desktop-nav__btn--active' : ''}`}
-                aria-current={isActive ? 'page' : undefined}
-                onClick={() => onSelectTab(item.id)}
-              >
-                <NavIcon tab={item.id} />
-                <span>
-                  {item.label}
-                  {item.id === 'favorites' && favoritesCount > 0 ? ` (${favoritesCount})` : ''}
-                </span>
-              </button>
-            );
-          })}
-        </nav>
-
         <div className="search-filter-row">
           <div className="search-field">
             <label htmlFor="shop-search-input" className="visually-hidden">
-              Rechercher une boutique, une ville ou un code postal
+              Rechercher une boutique, une rue ou un code postal
             </label>
             <span className="search-field__icon" aria-hidden="true">
               <Search size={16} />
@@ -192,62 +155,68 @@ export function TopBar({
                 : 'Ouvrir les filtres'
             }
           >
-            <SlidersHorizontal size={16} aria-hidden="true" />
-            <span>Filtres</span>
+            <SlidersHorizontal size={16} className="filter-trigger-btn__icon" aria-hidden="true" />
+            <span className="filter-trigger-btn__label">Filtres</span>
             {activeFilterCount > 0 && (
-              <span className="filter-trigger-btn__badge" aria-hidden="true">
-                {activeFilterCount}
+              <span className="filter-trigger-btn__count" aria-hidden="true">
+                ({activeFilterCount})
               </span>
             )}
           </button>
         </div>
+
+        <nav className="desktop-nav" aria-label="Navigation principale">
+          {DESKTOP_NAV_ITEMS.map((item) => {
+            const isActive = activeTab === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                className={`desktop-nav__btn ${isActive ? 'desktop-nav__btn--active' : ''}`}
+                aria-current={isActive ? 'page' : undefined}
+                onClick={() => onSelectTab(item.id)}
+              >
+                <span>
+                  {item.label}
+                  {item.id === 'favorites' && favoritesCount > 0 ? ` (${favoritesCount})` : ''}
+                </span>
+              </button>
+            );
+          })}
+        </nav>
       </div>
 
-      <div className="category-rail" role="group" aria-label="Filtres rapides et catégories">
+      <div className="category-tabs" role="group" aria-label="Catégories de boutiques">
         <button
           type="button"
-          className={`category-chip around-me-chip ${aroundMeActive ? 'around-me-chip--active' : ''}`}
-          aria-pressed={aroundMeActive}
-          onClick={onToggleAroundMe}
+          className={`category-tab ${isAllCategories ? 'category-tab--active' : ''}`}
+          aria-pressed={isAllCategories}
+          onClick={onClearCategories}
         >
-          <LocateFixed size={14} aria-hidden="true" />
-          <span>
-            {aroundMePending
-              ? 'Localisation…'
-              : aroundMeActive && maxDistanceKm !== null
-                ? `Autour de moi · ${maxDistanceKm} km`
-                : 'Autour de moi'}
-          </span>
+          Tout
         </button>
-
-        <span className="category-rail__divider" aria-hidden="true" />
 
         {PRODUCT_CATEGORIES.map((cat) => {
           const isSelected = selectedCategories.includes(cat.id);
-          const meta = CATEGORY_MAP[cat.id];
           return (
             <button
               key={cat.id}
               type="button"
-              className={`category-chip ${isSelected ? 'category-chip--selected' : ''}`}
+              className={`category-tab ${isSelected ? 'category-tab--active' : ''}`}
               aria-pressed={isSelected}
               onClick={() => onToggleCategory(cat.id)}
             >
-              <span
-                className="category-chip__dot"
-                style={{ backgroundColor: meta.color }}
-                aria-hidden="true"
-              />
-              <CategoryIcon category={cat.id} size={14} />
-              <span>{cat.shortLabel}</span>
+              {cat.shortLabel}
             </button>
           );
         })}
       </div>
 
-      {aroundMeActive && (
+      {(aroundMeActive || aroundMePending) && (
         <div className="radius-bar" role="group" aria-label="Rayon autour de moi">
-          <span className="eyebrow-tag" style={{ flexShrink: 0 }}>Rayon</span>
+          <span className="eyebrow-tag" style={{ flexShrink: 0 }}>
+            {aroundMePending ? 'Localisation…' : 'Autour de moi'}
+          </span>
           {RADIUS_OPTIONS.map((km) => {
             const selected = maxDistanceKm === km;
             return (

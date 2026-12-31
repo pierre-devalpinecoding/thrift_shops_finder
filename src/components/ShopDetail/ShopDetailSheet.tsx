@@ -21,6 +21,7 @@ import {
 } from '../../types/shop';
 import { formatDistance } from '../../utils/distance';
 import type { ShopWithMeta } from '../../utils/filterShops';
+import { formatShopAddress, formatShopName } from '../../utils/formatDisplay';
 import { orderShopImages } from '../../utils/images';
 import { getOpenStatusLabel } from '../../utils/openingHours';
 import {
@@ -117,13 +118,15 @@ export function ShopDetailContent({
     }, 2500);
   };
 
+  const displayName = formatShopName(shop.name);
+
   const handleShare = async () => {
     const url = buildShopShareUrl(shop.id, regionId);
     if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
       try {
         await navigator.share({
-          title: shop.name,
-          text: `${shop.name} — Seconde main sur TROUVÉ`,
+          title: displayName,
+          text: `${displayName} — Seconde main sur TROUVÉ`,
           url,
         });
         return;
@@ -160,12 +163,7 @@ export function ShopDetailContent({
   const deptName = getSubregionLabel(shop.department);
   const deptDisplay = deptName !== shop.department ? `${deptName} (${shop.department})` : deptName;
 
-  const fullAddress = [
-    shop.address,
-    [shop.postalCode, shop.city].filter(Boolean).join(' '),
-  ]
-    .filter(Boolean)
-    .join(', ');
+  const fullAddress = formatShopAddress(shop.address, shop.postalCode, shop.city);
 
   const orderedImages = useMemo(() => orderShopImages(shop.images), [shop.images]);
   const hasImages = orderedImages.length > 0;
@@ -190,7 +188,7 @@ export function ShopDetailContent({
       <div className="shop-detail-scroll">
         <ShopDetailCarousel
           shopId={shop.id}
-          shopName={shop.name}
+          shopName={displayName}
           primaryCategory={primaryCategory}
           images={orderedImages}
           instagramUrl={shop.instagramUrl}
@@ -201,7 +199,7 @@ export function ShopDetailContent({
         />
 
         <h2 id={titleId} className="shop-detail__title">
-          {shop.name}
+          {displayName}
         </h2>
 
         <div className="shop-detail__row">
@@ -404,7 +402,7 @@ export function ShopDetailContent({
         <PhotoGalleryDialog
           open={galleryOpen}
           onClose={() => setGalleryOpen(false)}
-          shopName={shop.name}
+          shopName={displayName}
           images={orderedImages}
           initialIndex={galleryIndex}
         />
@@ -428,7 +426,7 @@ export function ShopDetailSheet({
       open={open}
       onClose={onClose}
       variant="sheet"
-      ariaLabel={`Détails de ${rest.item.shop.name}`}
+      ariaLabel={`Détails de ${formatShopName(rest.item.shop.name)}`}
     >
       <div style={{ display: 'flex', flexDirection: 'column', maxHeight: '86dvh' }}>
         <ShopDetailContent {...rest} onClose={onClose} />

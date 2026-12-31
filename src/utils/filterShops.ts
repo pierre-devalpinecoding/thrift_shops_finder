@@ -35,6 +35,7 @@ export interface ShopWithMeta {
 
 export interface FilterShopsOptions {
   userPosition: { lat: number; lng: number } | null;
+  referencePosition?: { lat: number; lng: number } | null;
   userShopStates: Record<string, UserShopState>;
   now?: Date;
 }
@@ -75,6 +76,7 @@ export function filterShops(
   const shopTypeSet = new Set(criteria.shopTypes);
   const departmentSet = new Set(criteria.departments);
   const now = options.now ?? new Date();
+  const distanceOrigin = options.userPosition ?? options.referencePosition ?? null;
 
   const results: ShopWithMeta[] = [];
 
@@ -126,10 +128,10 @@ export function filterShops(
       }
     }
 
-    const distanceMeters = options.userPosition
+    const distanceMeters = distanceOrigin
       ? calculateDistanceMeters(
-          options.userPosition.lat,
-          options.userPosition.lng,
+          distanceOrigin.lat,
+          distanceOrigin.lng,
           shop.latitude,
           shop.longitude
         )

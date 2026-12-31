@@ -151,8 +151,12 @@ export function SettingsView({
   return (
     <div className="scroll-panel">
       <div className="settings-container">
+        <header className="settings-page-header">
+          <h2 className="settings-page-title">Réglages</h2>
+        </header>
+
         <section>
-          <h2 className="settings-section__title">Zone géographique &amp; catalogue</h2>
+          <h3 className="settings-section__title">Zone géographique &amp; catalogue</h3>
           <div className="settings-card">
             <div className="settings-row">
               <div style={{ display: 'flex', alignItems: 'flex-start', gap: 10 }}>
@@ -234,7 +238,7 @@ export function SettingsView({
         </section>
 
         <section>
-          <h2 className="settings-section__title">Apparence</h2>
+          <h3 className="settings-section__title">Apparence</h3>
           <div className="settings-card">
             <div className="settings-row" style={{ flexWrap: 'wrap' }}>
               <div>
@@ -283,7 +287,7 @@ export function SettingsView({
         </section>
 
         <section>
-          <h2 className="settings-section__title">Localisation GPS</h2>
+          <h3 className="settings-section__title">Localisation GPS</h3>
           <div className="settings-card">
             <div className="settings-row" style={{ flexWrap: 'wrap' }}>
               <div>
@@ -303,7 +307,7 @@ export function SettingsView({
         </section>
 
         <section>
-          <h2 className="settings-section__title">Catalogue &amp; Connectivité</h2>
+          <h3 className="settings-section__title">Catalogue &amp; Connectivité</h3>
           <div className="settings-card">
             <div className="settings-row">
               <div>
@@ -334,7 +338,7 @@ export function SettingsView({
         </section>
 
         <section>
-          <h2 className="settings-section__title">Données locales (Favoris, Visités, Notes)</h2>
+          <h3 className="settings-section__title">Données locales (Favoris, Visités, Notes)</h3>
           <div className="settings-card">
             <div className="settings-row">
               <div>
@@ -395,7 +399,7 @@ export function SettingsView({
         </section>
 
         <section>
-          <h2 className="settings-section__title">Sources &amp; Licences</h2>
+          <h3 className="settings-section__title">Sources &amp; Licences</h3>
           <div className="settings-card">
             <div className="settings-row" style={{ display: 'block' }}>
               <div className="settings-row__label" style={{ marginBottom: 6 }}>
@@ -445,11 +449,11 @@ export function SettingsView({
         onClose={() => setPendingImport(null)}
         ariaLabelledBy={importTitleId}
       >
-        <div style={{ padding: 20, display: 'flex', flexDirection: 'column', gap: 14 }}>
-          <h2 id={importTitleId} style={{ fontFamily: 'var(--font-display)', fontSize: 22, margin: 0 }}>
+        <div style={{ padding: 24, display: 'flex', flexDirection: 'column', gap: 14 }}>
+          <h2 id={importTitleId} style={{ fontFamily: 'var(--font-display)', fontSize: 24, lineHeight: '30px', fontWeight: 600, margin: 0 }}>
             Importer {pendingImport?.count ?? 0} fiches ?
           </h2>
-          <p style={{ margin: 0, fontSize: 13, color: 'var(--color-muted)' }}>
+          <p style={{ margin: 0, fontSize: 14, color: 'var(--color-muted)' }}>
             Choisissez comment appliquer le fichier importé par rapport à vos favoris, visites et notes actuels :
           </p>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
