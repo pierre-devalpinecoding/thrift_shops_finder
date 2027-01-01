@@ -1,6 +1,6 @@
-# TROUVÉ — Seconde main & Friperies (Paris, Genève, Lausanne)
+# TROUVÉ — Seconde main & Friperies (France, Genève, Lausanne)
 
-A mobile-first, online-first static Progressive Web App (PWA) for discovering second-hand shops (friperies, ressourceries, recycleries, Emmaüs, brocantes, dépôts-ventes, boutiques solidaires) across **Paris & Île-de-France**, **Genève & alentours (Grand Genève)**, and **Lausanne & Arc lémanique**.
+A mobile-first, online-first static Progressive Web App (PWA) for discovering second-hand shops (friperies, ressourceries, recycleries, Emmaüs, brocantes, dépôts-ventes, boutiques solidaires) across **13 major French metro areas** (Paris & Île-de-France, Lyon, Marseille–Aix, Bordeaux, Toulouse, Lille, Nantes, Strasbourg, Montpellier, Nice, Rennes, Grenoble, Rouen), **Genève**, and **Lausanne**.
 
 Zero backend, zero database, zero API keys — static React/Vite frontend + reproducible local Python catalogue pipeline, deployed on GitHub Pages.
 
@@ -34,19 +34,18 @@ The static catalogue at `public/data/shops.json` is built locally from four open
 uv venv .venv
 uv pip install --python .venv/bin/python -e ./data_pipeline
 
-# Build one region or all regions (idf | geneva | lausanne | all)
-.venv/bin/python -m data_pipeline.build --region all
-.venv/bin/python -m data_pipeline.build --region geneva --refresh
-.venv/bin/python -m data_pipeline.build --region lausanne --refresh
+# Build one region or all regions defined in data_pipeline/regions.yaml
+.venv/bin/python -m data_pipeline.build --region all --drop-guard
+.venv/bin/python -m data_pipeline.build --region lyon --refresh
 
 # Run pipeline unit tests
 .venv/bin/pytest data_pipeline/tests/test_pipeline.py
 ```
 
 Outputs:
-- `public/data/shops.json` — Paris & Île-de-France static catalogue
-- `public/data/shops-geneva.json` — Genève & alentours static catalogue
-- `public/data/shops-lausanne.json` — Lausanne & Arc lémanique static catalogue
+- `public/data/regions.json` — Dynamic city index loaded at startup
+- `public/data/shops-paris.json` — Paris & Île-de-France static catalogue
+- `public/data/shops-<city>.json` — Per-city static catalogues (`lyon`, `marseille`, `bordeaux`, `toulouse`, `lille`, `nantes`, `strasbourg`, `montpellier`, `nice`, `rennes`, `grenoble`, `rouen`, `geneva`, `lausanne`)
 - `data_pipeline/reports/validation-report*.json` — Per-region source counts, deduplication summary, and preserved field conflicts
 
 To manually correct fields, add curated local images/Instagram links, or exclude false positives without modifying extraction code, edit `data_pipeline/overrides/shops_overrides.yaml` and re-run `.venv/bin/python -m data_pipeline.build`.

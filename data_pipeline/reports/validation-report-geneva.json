@@ -1,7 +1,7 @@
 {
   "summary": {
     "regionId": "geneva",
-    "regionName": "Genève & alentours",
+    "regionName": "Genève et alentours",
     "totalFinalShops": 64,
     "validationErrorsCount": 0,
     "departmentsCovered": [
@@ -146,10 +146,10 @@
     },
     "runStats": {
       "cacheVersion": 2,
-      "uniqueWebsitesFetchedOrCached": 641,
-      "websitesOk": 529,
-      "websitesRobotsBlocked": 2,
-      "websitesErrored": 110,
+      "uniqueWebsitesFetchedOrCached": 1492,
+      "websitesOk": 1230,
+      "websitesRobotsBlocked": 8,
+      "websitesErrored": 254,
       "addedInstagramFromWebsites": 10,
       "addedWikimediaImages": 0,
       "addedWebsiteImages": 97,

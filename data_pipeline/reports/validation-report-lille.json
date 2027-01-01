@@ -1,0 +1,1026 @@
+{
+  "summary": {
+    "regionId": "lille",
+    "regionName": "Lille Métropole",
+    "totalFinalShops": 254,
+    "validationErrorsCount": 0,
+    "departmentsCovered": [
+      "59",
+      "62"
+    ],
+    "missingDepartments": []
+  },
+  "sources": {
+    "osm": {
+      "rawFetched": 152,
+      "afterSourceFilter": 116,
+      "excludedByOverrides": 0,
+      "droppedOutOfRegionOrInvalid": 2,
+      "normalizedCount": 114,
+      "fetchedAt": "2027-01-01T13:14:27Z"
+    },
+    "ademe": {
+      "rawFetched": 208,
+      "afterSourceFilter": 199,
+      "excludedByOverrides": 0,
+      "droppedOutOfRegionOrInvalid": 3,
+      "normalizedCount": 196,
+      "fetchedAt": "2027-01-01T13:14:28Z"
+    }
+  },
+  "normalizationDropped": {
+    "osm": 2,
+    "ademe": 3
+  },
+  "deduplication": {
+    "inputNormalizedRecords": 310,
+    "outputDeduplicatedShops": 254,
+    "mergedDuplicatesCount": 56,
+    "stageMatches": {
+      "siret": 25,
+      "contributor_id": 0,
+      "name_address": 4,
+      "geo_proximity": 27
+    },
+    "skippedDistantSiretCount": 11,
+    "skippedDistantSiretSample": [
+      {
+        "siret": "42970353100013",
+        "a": "osm:node/9094976535",
+        "b": "ademe:8SgRTtGiCxyLZBCCqsutP3",
+        "distanceMeters": 1444.1
+      },
+      {
+        "siret": "92414388600035",
+        "a": "osm:node/13452666563",
+        "b": "ademe:RoV6CmWs6rXxSk593PfCy9",
+        "distanceMeters": 600.9
+      },
+      {
+        "siret": "43750025900027",
+        "a": "osm:node/14423043876",
+        "b": "ademe:edUdx83R55xZ5fNKgvvQ8Z",
+        "distanceMeters": 592.1
+      },
+      {
+        "siret": "83533318800034",
+        "a": "ademe:KsTYPwFpQHnxWRHD4dSnxe",
+        "b": "ademe:9TbPSfgW7H326WWcYZwEbF",
+        "distanceMeters": 10603.4
+      },
+      {
+        "siret": "90135571900013",
+        "a": "ademe:ZPbYzsvaDLxqgRMRR9rYGR",
+        "b": "ademe:7BkXaozuv5AAhuFFaKauqJ",
+        "distanceMeters": 5095.4
+      },
+      {
+        "siret": "51906991800026",
+        "a": "ademe:YxSh6uAA2FBZYo8RPzrTxs",
+        "b": "ademe:UAV4FK6YDuThP2dhsdHByd",
+        "distanceMeters": 2914.5
+      },
+      {
+        "siret": "77567227221138",
+        "a": "ademe:AiuMKGusdJLqPKNd7ZmgLf",
+        "b": "ademe:e4JdLPogPsQn3sr7ePv3VZ",
+        "distanceMeters": 11776.2
+      },
+      {
+        "siret": "40193200900046",
+        "a": "ademe:kBh5hVAybqxUnQ8kdadMkL",
+        "b": "ademe:Pop9iUceTDuqQ9HqHUFwHe",
+        "distanceMeters": 3885.7
+      },
+      {
+        "siret": "40193200900046",
+        "a": "ademe:kBh5hVAybqxUnQ8kdadMkL",
+        "b": "ademe:kqutJdqYgiqBtZydLxYm7S",
+        "distanceMeters": 3675.9
+      },
+      {
+        "siret": "82966921700053",
+        "a": "ademe:jgf6C7r8A25ymK2mJckkb9",
+        "b": "ademe:TU3mhWGAumqgLMpVr2KJgn",
+        "distanceMeters": 625.5
+      }
+    ],
+    "shopsWithConflicts": 32,
+    "conflictFieldCounts": {
+      "openingHours": 11,
+      "website": 11,
+      "coordinates": 14,
+      "phone": 2,
+      "shopType": 5
+    }
+  },
+  "overrides": {
+    "excludedPostDedup": 0,
+    "overriddenShops": 0,
+    "addedManualShops": 0
+  },
+  "distributions": {
+    "byDepartment": {
+      "59": 252,
+      "62": 2
+    },
+    "byCountry": {
+      "FR": 254
+    },
+    "byCategory": {
+      "antiques_vintage": 121,
+      "books_media": 63,
+      "clothing": 142,
+      "electronics": 62,
+      "furniture": 71,
+      "general": 22,
+      "home_decor": 80,
+      "sports_outdoor": 46,
+      "toys_children": 63
+    },
+    "byShopType": {
+      "charity_shop": 11,
+      "depot_vente": 22,
+      "emmaus": 8,
+      "friperie": 35,
+      "general_second_hand": 107,
+      "recyclerie": 46,
+      "ressourcerie": 4,
+      "vintage_shop": 21
+    },
+    "byConfidence": {
+      "high": 57,
+      "low": 57,
+      "medium": 140
+    },
+    "dataSourceRefsCount": {
+      "ademe": 196,
+      "osm": 114
+    }
+  },
+  "completeness": {
+    "withAddress": 197,
+    "withOpeningHours": 99,
+    "withPhone": 123,
+    "withWebsite": 173,
+    "withWebsitePct": 68.1,
+    "withInstagramUrl": 69,
+    "withInstagramUrlPct": 27.2,
+    "withImages": 99,
+    "withImagesPct": 39.0,
+    "withMultiImages": 71,
+    "totalImages": 312,
+    "imagesBySource": {
+      "instagram": 2,
+      "official_website": 310
+    },
+    "shopsWithImageBySource": {
+      "instagram": 2,
+      "official_website": 99
+    }
+  },
+  "enrichment": {
+    "totalShops": 254,
+    "withWebsite": 173,
+    "withWebsitePct": 68.1,
+    "withInstagramUrl": 69,
+    "withInstagramUrlPct": 27.2,
+    "withImages": 99,
+    "withImagesPct": 39.0,
+    "withMultiImages": 71,
+    "totalImages": 312,
+    "imagesBySource": {
+      "instagram": 2,
+      "official_website": 310
+    },
+    "shopsWithImageBySource": {
+      "instagram": 2,
+      "official_website": 99
+    },
+    "runStats": {
+      "cacheVersion": 2,
+      "uniqueWebsitesFetchedOrCached": 1492,
+      "websitesOk": 1230,
+      "websitesRobotsBlocked": 8,
+      "websitesErrored": 254,
+      "addedInstagramFromWebsites": 47,
+      "addedWikimediaImages": 0,
+      "addedWebsiteImages": 310,
+      "addedWebsiteGalleryImages": 250,
+      "addedInstagramImages": 2,
+      "rejectedGenericBannerUrls": []
+    }
+  },
+  "conflictsSummary": {
+    "shopsWithConflicts": 32,
+    "conflictFieldCounts": {
+      "openingHours": 11,
+      "website": 11,
+      "coordinates": 14,
+      "phone": 2,
+      "shopType": 5
+    },
+    "sampleConflicts": [
+      {
+        "id": "lil-59-be-bop-vintage-85e65b",
+        "name": "Be Bop Vintage",
+        "department": "59",
+        "conflicts": [
+          {
+            "field": "openingHours",
+            "selected": "Tu-Fr 13:00-19:00; Sa 12:00-19:00",
+            "values": [
+              {
+                "source": "osm",
+                "value": "Tu-Fr 13:00-19:00; Sa 12:00-19:00"
+              },
+              {
+                "source": "ademe",
+                "value": "mardi: de: 13h00 à: 19h00, mercredi: de: 13h00 à: 19h00, jeudi: de: 13h00 à: 19h00, vendredi: de: 13h00 à: 19h00, samedi: de: 12h00 à: 19h00"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "lil-59-bon-chic-bonne-fripe-94de61",
+        "name": "Bon Chic Bonne Fripe",
+        "department": "59",
+        "conflicts": [
+          {
+            "field": "openingHours",
+            "selected": "Tu-Fr 13:00-19:00; Sa 12:00-19:00; Su 10:30-13:30",
+            "values": [
+              {
+                "source": "osm",
+                "value": "Tu-Fr 13:00-19:00; Sa 12:00-19:00; Su 10:30-13:30"
+              },
+              {
+                "source": "ademe",
+                "value": "dimanche: de: 10h30 à: 13h00, mardi: de: 13h00 à: 19h00, mercredi: de: 13h00 à: 19h00, jeudi: de: 13h00 à: 19h00, vendredi: de: 12h00 à: 19h00, samedi: de: 12h00 à: 19h00"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "lil-59-bouquinerie-du-sart-lomme-2e5588",
+        "name": "Bouquinerie du Sart – Lomme",
+        "department": "59",
+        "conflicts": [
+          {
+            "field": "website",
+            "selected": "https://www.librairiesolidaire.com",
+            "values": [
+              {
+                "source": "osm",
+                "value": "https://www.librairiesolidaire.com"
+              },
+              {
+                "source": "ademe",
+                "value": "https://www.bouquineriedusart.com/bouquinerie-lille.html"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "lil-59-brol-5d7a7e",
+        "name": "Brol",
+        "department": "59",
+        "conflicts": [
+          {
+            "field": "coordinates",
+            "maxDeltaMeters": 87.6,
+            "values": [
+              {
+                "source": "osm",
+                "latitude": 50.7639119,
+                "longitude": 3.0048717
+              },
+              {
+                "source": "ademe",
+                "latitude": 50.76343600000001,
+                "longitude": 3.0038800000000005
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "lil-59-cash-converters-f30b50",
+        "name": "Cash Converters",
+        "department": "59",
+        "conflicts": [
+          {
+            "field": "coordinates",
+            "maxDeltaMeters": 172.6,
+            "values": [
+              {
+                "source": "osm",
+                "latitude": 50.7210317,
+                "longitude": 3.1592934
+              },
+              {
+                "source": "ademe",
+                "latitude": 50.721059994807,
+                "longitude": 3.156841605147
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "lil-59-cash-land-1d9842",
+        "name": "Cash'Land",
+        "department": "59",
+        "conflicts": [
+          {
+            "field": "phone",
+            "selected": "+33 3 28 52 41 11",
+            "values": [
+              {
+                "source": "osm",
+                "value": "+33 3 28 52 41 11"
+              },
+              {
+                "source": "ademe",
+                "value": "+33 3 28 52 49 88"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "lil-59-cash-web-d30791",
+        "name": "Cash Web",
+        "department": "59",
+        "conflicts": [
+          {
+            "field": "coordinates",
+            "maxDeltaMeters": 70.5,
+            "values": [
+              {
+                "source": "osm",
+                "latitude": 50.6156144,
+                "longitude": 3.1306696
+              },
+              {
+                "source": "ademe",
+                "latitude": 50.6162422337202,
+                "longitude": 3.1308065767295
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "lil-59-cash-web-960e1f",
+        "name": "Cash Web",
+        "department": "59",
+        "conflicts": [
+          {
+            "field": "coordinates",
+            "maxDeltaMeters": 31.1,
+            "values": [
+              {
+                "source": "osm",
+                "latitude": 50.6357372,
+                "longitude": 3.0659853
+              },
+              {
+                "source": "ademe",
+                "latitude": 50.6360113843377,
+                "longitude": 3.0660737460377
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "lil-59-cash-web-7bf456",
+        "name": "Cash-Web",
+        "department": "59",
+        "conflicts": [
+          {
+            "field": "coordinates",
+            "maxDeltaMeters": 38.6,
+            "values": [
+              {
+                "source": "osm",
+                "latitude": 50.6366324,
+                "longitude": 3.0682423
+              },
+              {
+                "source": "ademe",
+                "latitude": 50.6369792526903,
+                "longitude": 3.0682489153459
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "lil-59-cash-web-186c0c",
+        "name": "Cash Web",
+        "department": "59",
+        "conflicts": [
+          {
+            "field": "coordinates",
+            "maxDeltaMeters": 54.0,
+            "values": [
+              {
+                "source": "osm",
+                "latitude": 50.6848575,
+                "longitude": 2.8814135
+              },
+              {
+                "source": "ademe",
+                "latitude": 50.6853173202397,
+                "longitude": 2.88165962698114
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "lil-59-cash-web-47a15a",
+        "name": "Cash-Web",
+        "department": "59",
+        "conflicts": [
+          {
+            "field": "website",
+            "selected": "https://cash-web.fr/localisation_cash-web_6_tourcoing.html",
+            "values": [
+              {
+                "source": "osm",
+                "value": "http://cash-web.fr"
+              },
+              {
+                "source": "ademe",
+                "value": "https://cash-web.fr/localisation_cash-web_6_tourcoing.html"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "lil-59-cash-web-roubaix-b678af",
+        "name": "Cash-Web Roubaix",
+        "department": "59",
+        "conflicts": [
+          {
+            "field": "website",
+            "selected": "https://cash-web.fr/localisation_cash-web_2_roubaix.html",
+            "values": [
+              {
+                "source": "osm",
+                "value": "http://cash-web.fr"
+              },
+              {
+                "source": "ademe",
+                "value": "https://cash-web.fr/localisation_cash-web_2_roubaix.html"
+              }
+            ]
+          },
+          {
+            "field": "coordinates",
+            "maxDeltaMeters": 30.3,
+            "values": [
+              {
+                "source": "osm",
+                "latitude": 50.6920416,
+                "longitude": 3.1782642
+              },
+              {
+                "source": "ademe",
+                "latitude": 50.6923132526977,
+                "longitude": 3.178223
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "lil-59-charlie-b96037",
+        "name": "Charlie",
+        "department": "59",
+        "conflicts": [
+          {
+            "field": "openingHours",
+            "selected": "Tu-Th 10:00-19:00; Fr-Sa 10:00-19:30; Su 10:00-18:00",
+            "values": [
+              {
+                "source": "osm",
+                "value": "Tu-Th 10:00-19:00; Fr-Sa 10:00-19:30; Su 10:00-18:00"
+              },
+              {
+                "source": "ademe",
+                "value": "mardi: de: 10h00 à: 19h00, mercredi: de: 10h00 à: 19h00, jeudi: de: 10h00 à: 19h00, vendredi: de: 10h00 à: 1930, samedi: de: 10h00 à: 1930"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "lil-59-chez-henry-8c69ce",
+        "name": "Chez Henry",
+        "department": "59",
+        "conflicts": [
+          {
+            "field": "website",
+            "selected": "https://nord.croix-rouge.fr/lille/chezhenry/",
+            "values": [
+              {
+                "source": "osm",
+                "value": "https://nord.croix-rouge.fr/lille/chezhenry/"
+              },
+              {
+                "source": "ademe",
+                "value": "https://nord.websites.croix-rouge.fr/lille-metropole/chezhenry-lille/"
+              }
+            ]
+          },
+          {
+            "field": "openingHours",
+            "selected": "Th-Sa 10:00-18:30",
+            "values": [
+              {
+                "source": "osm",
+                "value": "Th-Sa 10:00-18:30"
+              },
+              {
+                "source": "ademe",
+                "value": "jeudi: de: 10h00 à: 18h30, vendredi: de: 10h00 à: 18h30, samedi: de: 10h00 à: 18h30"
+              },
+              {
+                "source": "ademe",
+                "value": "Jeudi au samedi 10h-18h30"
+              }
+            ]
+          },
+          {
+            "field": "shopType",
+            "selected": "friperie",
+            "values": [
+              {
+                "source": "osm",
+                "value": "friperie"
+              },
+              {
+                "source": "ademe",
+                "value": "charity_shop"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "lil-59-communaute-emmaus-d119a8",
+        "name": "Communauté Emmaüs",
+        "department": "59",
+        "conflicts": [
+          {
+            "field": "coordinates",
+            "maxDeltaMeters": 61.7,
+            "values": [
+              {
+                "source": "osm",
+                "latitude": 50.6928633,
+                "longitude": 3.057137
+              },
+              {
+                "source": "ademe",
+                "latitude": 50.69245189796209,
+                "longitude": 3.0577238015030876
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "lil-59-ding-fring-634dac",
+        "name": "Ding Fring",
+        "department": "59",
+        "conflicts": [
+          {
+            "field": "shopType",
+            "selected": "friperie",
+            "values": [
+              {
+                "source": "osm",
+                "value": "friperie"
+              },
+              {
+                "source": "ademe",
+                "value": "charity_shop"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "lil-59-ding-fring-38bc66",
+        "name": "Ding Fring",
+        "department": "59",
+        "conflicts": [
+          {
+            "field": "website",
+            "selected": "https://lerelais.org/aussi.php?page=ding_fring",
+            "values": [
+              {
+                "source": "osm",
+                "value": "https://lerelais.org/aussi.php?page=ding_fring"
+              },
+              {
+                "source": "ademe",
+                "value": "https://emmaus-france.org/boutique/ding-fring-tourcoing/"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "lil-59-easycash-0a73c5",
+        "name": "Easycash",
+        "department": "59",
+        "conflicts": [
+          {
+            "field": "website",
+            "selected": "https://magasins.easycash.fr/Nord-59/ENT71-Seclin-59113",
+            "values": [
+              {
+                "source": "osm",
+                "value": "https://magasins.easycash.fr/Nord-59/ENT71-Seclin-59113"
+              },
+              {
+                "source": "ademe",
+                "value": "https://magasins.easycash.fr/ENT71-easy-cash-seclin-59113"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "lil-59-emmaus-tourcoing-dcae39",
+        "name": "Emmaüs Tourcoing",
+        "department": "59",
+        "conflicts": [
+          {
+            "field": "coordinates",
+            "maxDeltaMeters": 35.6,
+            "values": [
+              {
+                "source": "osm",
+                "latitude": 50.7193989,
+                "longitude": 3.1748892
+              },
+              {
+                "source": "ademe",
+                "latitude": 50.7194607,
+                "longitude": 3.1743932
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "lil-59-envie-lomme-187379",
+        "name": "Envie Lomme",
+        "department": "59",
+        "conflicts": [
+          {
+            "field": "website",
+            "selected": "https://www.envienord.fr/index.php/magasins-electromenager/magasin-electromenager-lomme/",
+            "values": [
+              {
+                "source": "osm",
+                "value": "https://www.envienord.fr/index.php/magasins-electromenager/magasin-electromenager-lomme/"
+              },
+              {
+                "source": "ademe",
+                "value": "https://envienord.fr/"
+              }
+            ]
+          },
+          {
+            "field": "openingHours",
+            "selected": "Mo-Sa 10:00-12:00,14:00-19:00",
+            "values": [
+              {
+                "source": "osm",
+                "value": "Mo-Sa 10:00-12:00,14:00-19:00"
+              },
+              {
+                "source": "ademe",
+                "value": "Mo-Sa 09:30-12:00,14:00-18:30"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "lil-59-envie-nord-4862db",
+        "name": "Envie Nord",
+        "department": "59",
+        "conflicts": [
+          {
+            "field": "website",
+            "selected": "https://envienord.fr/magasins-electromenager/magasin-electromenager-tourcoing/",
+            "values": [
+              {
+                "source": "osm",
+                "value": "https://envienord.fr/magasins-electromenager/magasin-electromenager-tourcoing/"
+              },
+              {
+                "source": "ademe",
+                "value": "https://envienord.fr/"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "lil-59-frip-up-612418",
+        "name": "Frip'Up",
+        "department": "59",
+        "conflicts": [
+          {
+            "field": "openingHours",
+            "selected": "Mo-Sa 10:00-12:00,14:00-19:00",
+            "values": [
+              {
+                "source": "osm",
+                "value": "Mo-Sa 10:00-12:00,14:00-19:00"
+              },
+              {
+                "source": "ademe",
+                "value": "mardi: de: 11h00 à: 19h00, mercredi: de: 11h00 à: 19h00, jeudi: de: 11h00 à: 19h00, vendredi: de: 11h00 à: 19h00, samedi: de: 11h00 à: 19h00, lundi: de: 0200 à: 19h00"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "lil-59-gamecash-lille-0de49c",
+        "name": "Gamecash Lille",
+        "department": "59",
+        "conflicts": [
+          {
+            "field": "phone",
+            "selected": "+33 3 62 28 53 07",
+            "values": [
+              {
+                "source": "osm",
+                "value": "+33 3 62 28 53 07"
+              },
+              {
+                "source": "ademe",
+                "value": "+33 3 20 74 83 23"
+              }
+            ]
+          },
+          {
+            "field": "website",
+            "selected": "https://www.gamecash.fr/magasin-gamecash-lille-gambetta-m34.html",
+            "values": [
+              {
+                "source": "osm",
+                "value": "https://www.gamecash.fr/magasin-gamecash-lille-gambetta-m34.html"
+              },
+              {
+                "source": "ademe",
+                "value": "https://www.gamecash.fr/"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "lil-59-l-ephelide-de6ce0",
+        "name": "L'ephelide",
+        "department": "59",
+        "conflicts": [
+          {
+            "field": "coordinates",
+            "maxDeltaMeters": 64.0,
+            "values": [
+              {
+                "source": "osm",
+                "latitude": 50.5783998,
+                "longitude": 3.1878761
+              },
+              {
+                "source": "ademe",
+                "latitude": 50.57827,
+                "longitude": 3.188759
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "lil-59-la-bouquinerie-du-sart-393070",
+        "name": "La Bouquinerie du Sart",
+        "department": "59",
+        "conflicts": [
+          {
+            "field": "coordinates",
+            "maxDeltaMeters": 38.2,
+            "values": [
+              {
+                "source": "osm",
+                "latitude": 50.6592659,
+                "longitude": 3.1364429
+              },
+              {
+                "source": "ademe",
+                "latitude": 50.65901400000004,
+                "longitude": 3.136075
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "lil-59-la-ressourcerie-abej-solidar-c902e5",
+        "name": "La Ressourcerie - abej SOLIDARITÉ",
+        "department": "59",
+        "conflicts": [
+          {
+            "field": "openingHours",
+            "selected": "We-Sa 12:00-18:30",
+            "values": [
+              {
+                "source": "osm",
+                "value": "We-Sa 12:00-18:30"
+              },
+              {
+                "source": "ademe",
+                "value": "du mercredi au samedi, de 12h à 18h30"
+              }
+            ]
+          },
+          {
+            "field": "shopType",
+            "selected": "ressourcerie",
+            "values": [
+              {
+                "source": "osm",
+                "value": "ressourcerie"
+              },
+              {
+                "source": "ademe",
+                "value": "recyclerie"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "lil-59-le-quai-d5bac8",
+        "name": "Le Quai",
+        "department": "59",
+        "conflicts": [
+          {
+            "field": "coordinates",
+            "maxDeltaMeters": 76.1,
+            "values": [
+              {
+                "source": "osm",
+                "latitude": 50.5348035,
+                "longitude": 2.9279786
+              },
+              {
+                "source": "ademe",
+                "latitude": 50.534398,
+                "longitude": 2.928846
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "lil-59-mercerie-friperie-vintage-3e2825",
+        "name": "Mercerie Friperie Vintage",
+        "department": "59",
+        "conflicts": [
+          {
+            "field": "openingHours",
+            "selected": "Tu-Sa 13:30-19:00",
+            "values": [
+              {
+                "source": "osm",
+                "value": "Tu-Sa 13:30-19:00"
+              },
+              {
+                "source": "ademe",
+                "value": "mardi: de: 13h00 à: 19h00, mercredi: de: 13h00 à: 19h00, jeudi: de: 13h00 à: 19h00, vendredi: de: 13h00 à: 19h00, samedi: de: 13h00 à: 19h00"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "lil-59-pret-a-porter-solidaire-roya-9e5c13",
+        "name": "Prêt-à-porter Solidaire Royal",
+        "department": "59",
+        "conflicts": [
+          {
+            "field": "openingHours",
+            "selected": "Mo-Fr 10:00-19:00",
+            "values": [
+              {
+                "source": "osm",
+                "value": "Mo-Fr 10:00-19:00"
+              },
+              {
+                "source": "ademe",
+                "value": "du lundi au vendredi : 10h-19h"
+              }
+            ]
+          },
+          {
+            "field": "shopType",
+            "selected": "friperie",
+            "values": [
+              {
+                "source": "osm",
+                "value": "friperie"
+              },
+              {
+                "source": "ademe",
+                "value": "charity_shop"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "lil-59-renaissance-f3469b",
+        "name": "Renaissance",
+        "department": "59",
+        "conflicts": [
+          {
+            "field": "website",
+            "selected": "https://www.lentre-vue.fr/la-boutique-renaissance",
+            "values": [
+              {
+                "source": "osm",
+                "value": "https://www.lentre-vue.fr/la-boutique-renaissance"
+              },
+              {
+                "source": "osm",
+                "value": "https://www.lentre-vue.fr/boutique-resport"
+              },
+              {
+                "source": "ademe",
+                "value": "https://www.voirensemble.asso.fr/etablissements/esat-renaissance"
+              }
+            ]
+          },
+          {
+            "field": "shopType",
+            "selected": "friperie",
+            "values": [
+              {
+                "source": "osm",
+                "value": "friperie"
+              },
+              {
+                "source": "osm",
+                "value": "friperie"
+              },
+              {
+                "source": "ademe",
+                "value": "recyclerie"
+              }
+            ]
+          },
+          {
+            "field": "coordinates",
+            "maxDeltaMeters": 132.3,
+            "values": [
+              {
+                "source": "osm",
+                "latitude": 50.5978964,
+                "longitude": 3.0374611
+              },
+              {
+                "source": "osm",
+                "latitude": 50.5979614,
+                "longitude": 3.0374703
+              },
+              {
+                "source": "ademe",
+                "latitude": 50.59895800000001,
+                "longitude": 3.036616
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "validationErrors": []
+}

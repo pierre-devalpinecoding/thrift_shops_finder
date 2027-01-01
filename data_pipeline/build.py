@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import sys
 from collections import defaultdict
 from datetime import datetime, timezone
 from pathlib import Path
@@ -16,7 +17,14 @@ from data_pipeline.fetchers.osm import fetch_osm
 from data_pipeline.fetchers.paris_open_data import fetch_paris_open_data
 from data_pipeline.fetchers.refer import fetch_refer
 from data_pipeline.models import CatalogueSourceMeta, RawShopRecord, ShopCatalogue
-from data_pipeline.regions import REGION_ORDER, RegionConfig, get_region_config
+from data_pipeline.regions import (
+    DEFAULT_REGION_ID,
+    REGION_ALIASES,
+    REGION_ORDER,
+    REGIONS,
+    RegionConfig,
+    get_region_config,
+)
 from data_pipeline.transform.deduplicate import deduplicate_and_merge
 from data_pipeline.transform.normalize import normalize_record, sort_shop_images
 from data_pipeline.transform.overrides import (
@@ -29,116 +37,164 @@ from data_pipeline.transform.validate import validate_and_summarize
 DEFAULT_REPO_ROOT = Path(__file__).resolve().parent.parent
 
 
+class DropGuardError(RuntimeError):
+    """Raised when a new build drops >25% of shops compared to an existing catalogue."""
+
+
+def check_drop_guard(output_json_path: Path, new_count: int, region_id: str) -> None:
+    """Abort before overwriting an existing catalogue if shop count dropped by >25%."""
+    if not output_json_path.exists():
+        return
+    try:
+        previous_payload = json.loads(output_json_path.read_text(encoding="utf-8"))
+    except Exception:
+        return
+    previous = int(previous_payload.get("totalShops") or 0)
+    if previous >= 20 and new_count < previous * 0.75:
+        pct_drop = round((1.0 - new_count / previous) * 100, 1)
+        raise DropGuardError(
+            f"[drop-guard] Aborting overwrite of {output_json_path.name} for region '{region_id}': "
+            f"new count {new_count} is {pct_drop}% below previous {previous} (minimum allowed: 75%)."
+        )
+
+
+def _fetch_single_source(
+    source_key: str,
+    region: RegionConfig,
+    cache_dir: Path,
+    refresh: bool,
+) -> tuple[str, str, str, str, list[RawShopRecord], str, int]:
+    if source_key == "osm_idf":
+        recs, ts, raw_count = fetch_osm(cache_dir, refresh=refresh, region_id=region.id, bbox=None)
+        return (
+            "osm",
+            "OpenStreetMap",
+            "ODbL 1.0",
+            "© OpenStreetMap contributors",
+            recs,
+            ts,
+            raw_count,
+        )
+    if source_key == "osm_bbox":
+        recs, ts, raw_count = fetch_osm(
+            cache_dir,
+            refresh=refresh,
+            region_id=region.id,
+            bbox=region.bbox,
+        )
+        return (
+            "osm",
+            "OpenStreetMap",
+            "ODbL 1.0",
+            "© OpenStreetMap contributors",
+            recs,
+            ts,
+            raw_count,
+        )
+    if source_key == "paris_open_data":
+        recs, ts, raw_count = fetch_paris_open_data(cache_dir, refresh=refresh)
+        return (
+            "paris_open_data",
+            "Ville de Paris Open Data",
+            "Licence Ouverte v2.0",
+            "Ville de Paris — DAE",
+            recs,
+            ts,
+            raw_count,
+        )
+    if source_key == "refer":
+        recs, ts, raw_count = fetch_refer(cache_dir, refresh=refresh)
+        return (
+            "refer",
+            "REFER",
+            "ODbL 1.0",
+            "REFER — Réseau francilien du réemploi",
+            recs,
+            ts,
+            raw_count,
+        )
+    if source_key == "ademe_idf":
+        recs, ts, raw_count = fetch_ademe(cache_dir, refresh=refresh, region_id=region.id, bbox=None)
+        return (
+            "ademe",
+            "ADEME Que faire de mes objets et déchets",
+            "Licence Ouverte v2.0",
+            "ADEME & contributeurs (paternité par fiche)",
+            recs,
+            ts,
+            raw_count,
+        )
+    if source_key == "ademe_bbox":
+        recs, ts, raw_count = fetch_ademe(
+            cache_dir,
+            refresh=refresh,
+            region_id=region.id,
+            bbox=region.bbox,
+        )
+        return (
+            "ademe",
+            "ADEME Que faire de mes objets et déchets",
+            "Licence Ouverte v2.0",
+            "ADEME & contributeurs (paternité par fiche)",
+            recs,
+            ts,
+            raw_count,
+        )
+    raise ValueError(f"Unsupported source '{source_key}' configured for region '{region.id}'")
+
+
 def _fetch_region_sources(
     region: RegionConfig,
     cache_dir: Path,
     refresh: bool,
 ) -> list[tuple[str, str, str, str, list[RawShopRecord], str, int]]:
-    if region.id == "idf":
-        osm_recs, osm_ts, osm_raw = fetch_osm(cache_dir, refresh=refresh)
-        paris_recs, paris_ts, paris_raw = fetch_paris_open_data(cache_dir, refresh=refresh)
-        refer_recs, refer_ts, refer_raw = fetch_refer(cache_dir, refresh=refresh)
-        ademe_recs, ademe_ts, ademe_raw = fetch_ademe(cache_dir, refresh=refresh)
-        return [
-            (
-                "osm",
-                "OpenStreetMap",
-                "ODbL 1.0",
-                "© OpenStreetMap contributors",
-                osm_recs,
-                osm_ts,
-                osm_raw,
-            ),
-            (
-                "paris_open_data",
-                "Ville de Paris Open Data",
-                "Licence Ouverte v2.0",
-                "Ville de Paris — DAE",
-                paris_recs,
-                paris_ts,
-                paris_raw,
-            ),
-            (
-                "refer",
-                "REFER",
-                "ODbL 1.0",
-                "REFER — Réseau francilien du réemploi",
-                refer_recs,
-                refer_ts,
-                refer_raw,
-            ),
-            (
-                "ademe",
-                "ADEME Que faire de mes objets et déchets",
-                "Licence Ouverte v2.0",
-                "ADEME & contributeurs (paternité par fiche)",
-                ademe_recs,
-                ademe_ts,
-                ademe_raw,
-            ),
-        ]
+    return [
+        _fetch_single_source(source_key, region, cache_dir, refresh=refresh)
+        for source_key in region.sources
+    ]
 
-    if region.id == "geneva":
-        osm_recs, osm_ts, osm_raw = fetch_osm(
-            cache_dir,
-            refresh=refresh,
-            region_id="geneva",
-            bbox=region.bbox,
-        )
-        ademe_recs, ademe_ts, ademe_raw = fetch_ademe(
-            cache_dir,
-            refresh=refresh,
-            region_id="geneva",
-            bbox=region.bbox,
-        )
-        return [
-            (
-                "osm",
-                "OpenStreetMap",
-                "ODbL 1.0",
-                "© OpenStreetMap contributors",
-                osm_recs,
-                osm_ts,
-                osm_raw,
-            ),
-            (
-                "ademe",
-                "ADEME Que faire de mes objets et déchets",
-                "Licence Ouverte v2.0",
-                "ADEME & contributeurs (paternité par fiche)",
-                ademe_recs,
-                ademe_ts,
-                ademe_raw,
-            ),
-        ]
 
-    if region.id == "lausanne":
-        osm_recs, osm_ts, osm_raw = fetch_osm(
-            cache_dir,
-            refresh=refresh,
-            region_id="lausanne",
-            bbox=region.bbox,
-        )
-        return [
-            (
-                "osm",
-                "OpenStreetMap",
-                "ODbL 1.0",
-                "© OpenStreetMap contributors",
-                osm_recs,
-                osm_ts,
-                osm_raw,
-            ),
-        ]
+def write_regions_manifest(
+    repo_root: Path = DEFAULT_REPO_ROOT,
+    generated_at: str | None = None,
+) -> dict[str, Any]:
+    """Emit public/data/regions.json from regions.yaml and existing public/data/shops-*.json files."""
+    manifest_regions: list[dict[str, Any]] = []
+    for reg_id in REGION_ORDER:
+        region = REGIONS[reg_id]
+        output_path = region.output_path(repo_root)
+        shop_count: int | None = None
+        if output_path.exists():
+            try:
+                payload = json.loads(output_path.read_text(encoding="utf-8"))
+                total = payload.get("totalShops")
+                if isinstance(total, int):
+                    shop_count = total
+            except Exception:
+                shop_count = None
+        manifest_regions.append(region.to_manifest_entry(shop_count=shop_count))
 
-    raise ValueError(f"Unsupported region: {region.id}")
+    manifest = {
+        "schemaVersion": "1.0.0",
+        "generatedAt": generated_at or utc_now_iso(),
+        "defaultRegionId": DEFAULT_REGION_ID,
+        "regions": manifest_regions,
+    }
+    manifest_path = repo_root / "public" / "data" / "regions.json"
+    manifest_path.parent.mkdir(parents=True, exist_ok=True)
+    manifest_path.write_text(
+        json.dumps(manifest, ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8",
+    )
+    return manifest
 
 
 def run_pipeline(
     repo_root: Path = DEFAULT_REPO_ROOT,
-    region_id: str = "idf",
+    region_id: str = DEFAULT_REGION_ID,
     refresh: bool = False,
     refresh_enrichment: bool = False,
+    drop_guard: bool = False,
 ) -> tuple[ShopCatalogue, dict[str, Any]]:
     region = get_region_config(region_id)
     pipeline_dir = repo_root / "data_pipeline"
@@ -152,7 +208,7 @@ def run_pipeline(
     catalogue_version = f"{now_utc.strftime('%Y.%m.%d')}-1"
     generated_at = utc_now_iso()
 
-    # 1. Fetch from region sources
+    # 1. Fetch from declaratively configured region sources
     raw_by_source = _fetch_region_sources(region, cache_dir, refresh=refresh)
 
     # 2. Load manual overrides & apply pre-dedup source exclusions
@@ -247,6 +303,9 @@ def run_pipeline(
         region=region,
     )
 
+    if drop_guard:
+        check_drop_guard(output_json_path, len(valid_shops), region.id)
+
     catalogue = ShopCatalogue(
         schemaVersion="1.0.0",
         catalogueVersion=catalogue_version,
@@ -271,6 +330,11 @@ def run_pipeline(
         json.dumps(payload, ensure_ascii=False, separators=(",", ":")),
         encoding="utf-8",
     )
+
+    if region.id == "paris":
+        legacy_shops_path = repo_root / "public" / "data" / "shops.json"
+        if legacy_shops_path.exists():
+            legacy_shops_path.unlink()
 
     report_path.parent.mkdir(parents=True, exist_ok=True)
     report_path.write_text(
@@ -301,9 +365,9 @@ def main() -> None:
     )
     parser.add_argument(
         "--region",
-        choices=[*REGION_ORDER, "all"],
-        default="idf",
-        help="Target region to build (idf, geneva, lausanne, or all). Default: idf.",
+        choices=[*REGION_ORDER, *sorted(REGION_ALIASES.keys()), "all"],
+        default=DEFAULT_REGION_ID,
+        help="Target region to build (e.g. paris, lyon, geneva, all; 'idf' aliases 'paris'). Default: paris.",
     )
     parser.add_argument(
         "--refresh",
@@ -315,17 +379,30 @@ def main() -> None:
         action="store_true",
         help="Bypass enrichment cache and re-fetch public website & Wikimedia metadata.",
     )
+    parser.add_argument(
+        "--drop-guard",
+        action="store_true",
+        help="Abort overwriting an existing catalogue if totalShops drops by >25%% (when previous >= 20).",
+    )
     args = parser.parse_args()
 
     target_regions = list(REGION_ORDER) if args.region == "all" else [args.region]
-    for reg_id in target_regions:
-        region = get_region_config(reg_id)
-        catalogue, report = run_pipeline(
-            region_id=reg_id,
-            refresh=args.refresh,
-            refresh_enrichment=args.refresh_enrichment,
-        )
-        _print_summary(region, catalogue, report)
+    try:
+        for reg_id in target_regions:
+            region = get_region_config(reg_id)
+            catalogue, report = run_pipeline(
+                region_id=region.id,
+                refresh=args.refresh,
+                refresh_enrichment=args.refresh_enrichment,
+                drop_guard=args.drop_guard,
+            )
+            _print_summary(region, catalogue, report)
+        manifest = write_regions_manifest(repo_root=DEFAULT_REPO_ROOT)
+        built_count = sum(1 for r in manifest["regions"] if "shopCount" in r)
+        print(f"[manifest] Emitted public/data/regions.json ({built_count}/{len(manifest['regions'])} regions populated)")
+    except DropGuardError as exc:
+        print(str(exc), file=sys.stderr)
+        sys.exit(1)
 
 
 if __name__ == "__main__":

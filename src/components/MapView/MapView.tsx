@@ -147,16 +147,8 @@ function VectorBaseLayer({ webglSupported }: { webglSupported: boolean }) {
   return null;
 }
 
-function getRegionReturnLabel(regionId: RegionId): string {
-  switch (regionId) {
-    case 'geneva':
-      return 'Tout Genève';
-    case 'lausanne':
-      return 'Tout Lausanne';
-    case 'idf':
-    default:
-      return 'Tout Paris';
-  }
+function getRegionReturnLabel(region: RegionConfig): string {
+  return `Tout ${region.shortName}`;
 }
 
 function createShopDivIcon(category: ProductCategory, isSelected: boolean): L.DivIcon {
@@ -580,7 +572,7 @@ export function MapView({
   };
 
   const showRegionReturnBtn = currentZoom >= NEIGHBOURHOOD_RETURN_MIN_ZOOM;
-  const regionReturnLabel = getRegionReturnLabel(region.id);
+  const regionReturnLabel = getRegionReturnLabel(region);
 
   const countLabel =
     items.length === 0

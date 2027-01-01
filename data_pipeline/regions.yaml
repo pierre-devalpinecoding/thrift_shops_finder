@@ -1,0 +1,287 @@
+default_region_id: paris
+
+regions:
+  - id: paris
+    name: "Paris et Île-de-France"
+    short_name: "Paris"
+    country: "FR"
+    country_label: "France"
+    output: "public/data/shops-paris.json"
+    data_file: "data/shops-paris.json"
+    report: "data_pipeline/reports/validation-report-paris.json"
+    overrides: "data_pipeline/overrides/shops_overrides.yaml"
+    id_prefix: "idf"
+    default_department: "75"
+    allowed_departments: ["75", "77", "78", "91", "92", "93", "94", "95"]
+    sources: ["osm_idf", "paris_open_data", "refer", "ademe_idf"]
+    center: [48.8566, 2.3522]
+    default_zoom: 12
+    bbox: [48.10, 1.40, 49.25, 3.60]
+    timezone: "Europe/Paris"
+    subregion_label: "Département"
+
+  - id: lyon
+    name: "Lyon et Grand Lyon"
+    short_name: "Lyon"
+    country: "FR"
+    country_label: "France"
+    output: "public/data/shops-lyon.json"
+    data_file: "data/shops-lyon.json"
+    report: "data_pipeline/reports/validation-report-lyon.json"
+    overrides: "data_pipeline/overrides/shops_overrides_lyon.yaml"
+    id_prefix: "lyon"
+    default_department: "69"
+    allowed_departments: ["69", "01", "38"]
+    sources: ["osm_bbox", "ademe_bbox"]
+    center: [45.7640, 4.8357]
+    default_zoom: 13
+    bbox: [45.55, 4.60, 45.95, 5.15]
+    timezone: "Europe/Paris"
+    subregion_label: "Département"
+
+  - id: marseille
+    name: "Marseille et Aix-en-Provence"
+    short_name: "Marseille"
+    country: "FR"
+    country_label: "France"
+    output: "public/data/shops-marseille.json"
+    data_file: "data/shops-marseille.json"
+    report: "data_pipeline/reports/validation-report-marseille.json"
+    overrides: "data_pipeline/overrides/shops_overrides_marseille.yaml"
+    id_prefix: "mrs"
+    default_department: "13"
+    allowed_departments: ["13"]
+    sources: ["osm_bbox", "ademe_bbox"]
+    center: [43.2965, 5.3698]
+    default_zoom: 12
+    bbox: [43.16, 5.15, 43.62, 5.68]
+    timezone: "Europe/Paris"
+    subregion_label: "Département"
+
+  - id: bordeaux
+    name: "Bordeaux Métropole"
+    short_name: "Bordeaux"
+    country: "FR"
+    country_label: "France"
+    output: "public/data/shops-bordeaux.json"
+    data_file: "data/shops-bordeaux.json"
+    report: "data_pipeline/reports/validation-report-bordeaux.json"
+    overrides: "data_pipeline/overrides/shops_overrides_bordeaux.yaml"
+    id_prefix: "bdx"
+    default_department: "33"
+    allowed_departments: ["33"]
+    sources: ["osm_bbox", "ademe_bbox"]
+    center: [44.8378, -0.5792]
+    default_zoom: 13
+    bbox: [44.70, -0.78, 44.98, -0.38]
+    timezone: "Europe/Paris"
+    subregion_label: "Département"
+
+  - id: toulouse
+    name: "Toulouse et alentours"
+    short_name: "Toulouse"
+    country: "FR"
+    country_label: "France"
+    output: "public/data/shops-toulouse.json"
+    data_file: "data/shops-toulouse.json"
+    report: "data_pipeline/reports/validation-report-toulouse.json"
+    overrides: "data_pipeline/overrides/shops_overrides_toulouse.yaml"
+    id_prefix: "tls"
+    default_department: "31"
+    allowed_departments: ["31"]
+    sources: ["osm_bbox", "ademe_bbox"]
+    center: [43.6047, 1.4442]
+    default_zoom: 13
+    bbox: [43.46, 1.24, 43.75, 1.66]
+    timezone: "Europe/Paris"
+    subregion_label: "Département"
+
+  - id: lille
+    name: "Lille Métropole"
+    short_name: "Lille"
+    country: "FR"
+    country_label: "France"
+    output: "public/data/shops-lille.json"
+    data_file: "data/shops-lille.json"
+    report: "data_pipeline/reports/validation-report-lille.json"
+    overrides: "data_pipeline/overrides/shops_overrides_lille.yaml"
+    id_prefix: "lil"
+    default_department: "59"
+    allowed_departments: ["59", "62"]
+    sources: ["osm_bbox", "ademe_bbox"]
+    center: [50.6292, 3.0573]
+    default_zoom: 13
+    bbox: [50.48, 2.84, 50.79, 3.28]
+    timezone: "Europe/Paris"
+    subregion_label: "Département"
+
+  - id: nantes
+    name: "Nantes et alentours"
+    short_name: "Nantes"
+    country: "FR"
+    country_label: "France"
+    output: "public/data/shops-nantes.json"
+    data_file: "data/shops-nantes.json"
+    report: "data_pipeline/reports/validation-report-nantes.json"
+    overrides: "data_pipeline/overrides/shops_overrides_nantes.yaml"
+    id_prefix: "nte"
+    default_department: "44"
+    allowed_departments: ["44"]
+    sources: ["osm_bbox", "ademe_bbox"]
+    center: [47.2184, -1.5536]
+    default_zoom: 13
+    bbox: [47.08, -1.78, 47.36, -1.34]
+    timezone: "Europe/Paris"
+    subregion_label: "Département"
+
+  - id: strasbourg
+    name: "Strasbourg et Eurométropole"
+    short_name: "Strasbourg"
+    country: "FR"
+    country_label: "France"
+    output: "public/data/shops-strasbourg.json"
+    data_file: "data/shops-strasbourg.json"
+    report: "data_pipeline/reports/validation-report-strasbourg.json"
+    overrides: "data_pipeline/overrides/shops_overrides_strasbourg.yaml"
+    id_prefix: "sxb"
+    default_department: "67"
+    allowed_departments: ["67"]
+    sources: ["osm_bbox", "ademe_bbox"]
+    center: [48.5734, 7.7521]
+    default_zoom: 13
+    bbox: [48.45, 7.55, 48.70, 7.86]
+    timezone: "Europe/Paris"
+    subregion_label: "Département"
+
+  - id: montpellier
+    name: "Montpellier et alentours"
+    short_name: "Montpellier"
+    country: "FR"
+    country_label: "France"
+    output: "public/data/shops-montpellier.json"
+    data_file: "data/shops-montpellier.json"
+    report: "data_pipeline/reports/validation-report-montpellier.json"
+    overrides: "data_pipeline/overrides/shops_overrides_montpellier.yaml"
+    id_prefix: "mpl"
+    default_department: "34"
+    allowed_departments: ["34"]
+    sources: ["osm_bbox", "ademe_bbox"]
+    center: [43.6108, 3.8767]
+    default_zoom: 13
+    bbox: [43.48, 3.68, 43.74, 4.08]
+    timezone: "Europe/Paris"
+    subregion_label: "Département"
+
+  - id: nice
+    name: "Nice et Côte d’Azur"
+    short_name: "Nice"
+    country: "FR"
+    country_label: "France"
+    output: "public/data/shops-nice.json"
+    data_file: "data/shops-nice.json"
+    report: "data_pipeline/reports/validation-report-nice.json"
+    overrides: "data_pipeline/overrides/shops_overrides_nice.yaml"
+    id_prefix: "nce"
+    default_department: "06"
+    allowed_departments: ["06"]
+    sources: ["osm_bbox", "ademe_bbox"]
+    center: [43.7102, 7.2620]
+    default_zoom: 12
+    bbox: [43.52, 6.95, 43.82, 7.52]
+    timezone: "Europe/Paris"
+    subregion_label: "Département"
+
+  - id: rennes
+    name: "Rennes et alentours"
+    short_name: "Rennes"
+    country: "FR"
+    country_label: "France"
+    output: "public/data/shops-rennes.json"
+    data_file: "data/shops-rennes.json"
+    report: "data_pipeline/reports/validation-report-rennes.json"
+    overrides: "data_pipeline/overrides/shops_overrides_rennes.yaml"
+    id_prefix: "rns"
+    default_department: "35"
+    allowed_departments: ["35"]
+    sources: ["osm_bbox", "ademe_bbox"]
+    center: [48.1173, -1.6778]
+    default_zoom: 13
+    bbox: [47.98, -1.88, 48.24, -1.48]
+    timezone: "Europe/Paris"
+    subregion_label: "Département"
+
+  - id: grenoble
+    name: "Grenoble et alentours"
+    short_name: "Grenoble"
+    country: "FR"
+    country_label: "France"
+    output: "public/data/shops-grenoble.json"
+    data_file: "data/shops-grenoble.json"
+    report: "data_pipeline/reports/validation-report-grenoble.json"
+    overrides: "data_pipeline/overrides/shops_overrides_grenoble.yaml"
+    id_prefix: "gnb"
+    default_department: "38"
+    allowed_departments: ["38"]
+    sources: ["osm_bbox", "ademe_bbox"]
+    center: [45.1885, 5.7245]
+    default_zoom: 13
+    bbox: [45.05, 5.55, 45.32, 5.92]
+    timezone: "Europe/Paris"
+    subregion_label: "Département"
+
+  - id: rouen
+    name: "Rouen et alentours"
+    short_name: "Rouen"
+    country: "FR"
+    country_label: "France"
+    output: "public/data/shops-rouen.json"
+    data_file: "data/shops-rouen.json"
+    report: "data_pipeline/reports/validation-report-rouen.json"
+    overrides: "data_pipeline/overrides/shops_overrides_rouen.yaml"
+    id_prefix: "uro"
+    default_department: "76"
+    allowed_departments: ["76", "27"]
+    sources: ["osm_bbox", "ademe_bbox"]
+    center: [49.4432, 1.0999]
+    default_zoom: 13
+    bbox: [49.30, 0.90, 49.58, 1.30]
+    timezone: "Europe/Paris"
+    subregion_label: "Département"
+
+  - id: geneva
+    name: "Genève et alentours"
+    short_name: "Genève"
+    country: "CH"
+    country_label: "Suisse / Grand Genève"
+    output: "public/data/shops-geneva.json"
+    data_file: "data/shops-geneva.json"
+    report: "data_pipeline/reports/validation-report-geneva.json"
+    overrides: "data_pipeline/overrides/shops_overrides_geneva.yaml"
+    id_prefix: "ge"
+    default_department: "GE"
+    allowed_departments: ["GE", "VD", "01", "74"]
+    sources: ["osm_bbox", "ademe_bbox"]
+    center: [46.2044, 6.1432]
+    default_zoom: 13
+    bbox: [46.08, 5.95, 46.375, 6.325]
+    timezone: "Europe/Zurich"
+    subregion_label: "Canton / Département"
+
+  - id: lausanne
+    name: "Lausanne et Arc lémanique"
+    short_name: "Lausanne"
+    country: "CH"
+    country_label: "Suisse (Vaud)"
+    output: "public/data/shops-lausanne.json"
+    data_file: "data/shops-lausanne.json"
+    report: "data_pipeline/reports/validation-report-lausanne.json"
+    overrides: "data_pipeline/overrides/shops_overrides_lausanne.yaml"
+    id_prefix: "vd"
+    default_department: "VD"
+    allowed_departments: ["VD"]
+    sources: ["osm_bbox"]
+    center: [46.5197, 6.6323]
+    default_zoom: 13
+    bbox: [46.375, 6.325, 46.72, 6.96]
+    timezone: "Europe/Zurich"
+    subregion_label: "Canton"

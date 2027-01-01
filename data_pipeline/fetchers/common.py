@@ -61,6 +61,24 @@ KNOWN_SECOND_HAND_CHAINS: tuple[str, ...] = (
 EXCLUDED_COMMERCIAL_CHAINS: tuple[str, ...] = (
     "carrefour",
     "fnac",
+    "darty",
+    "boulanger",
+    "decathlon",
+    "décathlon",
+    "ikea",
+    "leroy merlin",
+    "castorama",
+    "micromania",
+    "micromania-zing",
+    "king jouet",
+    "joueclub",
+    "jouéclub",
+    "picwictoys",
+    "smyths toys",
+    "oxybul",
+    "kiabi",
+    "orchestra",
+    "vertbaudet",
     "save",
     "save/psm",
     "save corner",
@@ -118,7 +136,11 @@ def is_excluded_brand_or_noise(
     if not name:
         return True
     norm_full = _strip_accents_lower(f"{name} {brand or ''} {description or ''}")
-    if "epicerie caritas" in norm_full or "epicerie solidaire" in norm_full:
+    if "epicerie caritas" in norm_full or "epicerie solidaire" in norm_full or "epicerie sociale" in norm_full:
+        return True
+    if re.search(r"\bepicerie\b", _strip_accents_lower(name)) and not any(
+        ind in norm_full for ind in EXPLICIT_THRIFT_INDICATORS
+    ):
         return True
     if has_known_second_hand_chain(name):
         return False

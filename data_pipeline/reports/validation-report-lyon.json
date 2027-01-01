@@ -1,0 +1,912 @@
+{
+  "summary": {
+    "regionId": "lyon",
+    "regionName": "Lyon et Grand Lyon",
+    "totalFinalShops": 344,
+    "validationErrorsCount": 0,
+    "departmentsCovered": [
+      "01",
+      "38",
+      "69"
+    ],
+    "missingDepartments": []
+  },
+  "sources": {
+    "osm": {
+      "rawFetched": 224,
+      "afterSourceFilter": 164,
+      "excludedByOverrides": 0,
+      "droppedOutOfRegionOrInvalid": 0,
+      "normalizedCount": 164,
+      "fetchedAt": "2027-01-01T13:13:42Z"
+    },
+    "ademe": {
+      "rawFetched": 257,
+      "afterSourceFilter": 233,
+      "excludedByOverrides": 0,
+      "droppedOutOfRegionOrInvalid": 0,
+      "normalizedCount": 233,
+      "fetchedAt": "2027-01-01T13:13:43Z"
+    }
+  },
+  "normalizationDropped": {
+    "osm": 0,
+    "ademe": 0
+  },
+  "deduplication": {
+    "inputNormalizedRecords": 397,
+    "outputDeduplicatedShops": 344,
+    "mergedDuplicatesCount": 53,
+    "stageMatches": {
+      "siret": 12,
+      "contributor_id": 0,
+      "name_address": 0,
+      "geo_proximity": 41
+    },
+    "skippedDistantSiretCount": 9,
+    "skippedDistantSiretSample": [
+      {
+        "siret": "80074398100014",
+        "a": "osm:node/8632415684",
+        "b": "ademe:RmdHDbBZaJx9pd24MxkNP3",
+        "distanceMeters": 2525.8
+      },
+      {
+        "siret": "77564967600019",
+        "a": "osm:way/295657009",
+        "b": "ademe:kM35AUzhockB2oeS6jfDLF",
+        "distanceMeters": 1076.2
+      },
+      {
+        "siret": "77564967600019",
+        "a": "osm:way/295657009",
+        "b": "ademe:W7kVd2bqdjMkvruXGimd2J",
+        "distanceMeters": 1302.8
+      },
+      {
+        "siret": "77564967600019",
+        "a": "osm:way/295657009",
+        "b": "ademe:iEkkWh3qgE9PuBhvEasXti",
+        "distanceMeters": 1593.1
+      },
+      {
+        "siret": "81476826300018",
+        "a": "ademe:nboG44RiZ2aFHNykixJ4MG",
+        "b": "ademe:FUK6j2NcAgZ7cMmbc9Vvko",
+        "distanceMeters": 4807.8
+      },
+      {
+        "siret": "77567227221138",
+        "a": "ademe:ezpKhFx9MCDTNUuDk3jB6i",
+        "b": "ademe:9LUUP6nyAQwuXcLfcGqaCz",
+        "distanceMeters": 14679.9
+      },
+      {
+        "siret": "82124377100028",
+        "a": "ademe:RVEZKSnGeoLgYBZmhdxng8",
+        "b": "ademe:hRZxs3XY45VWY837TvxguY",
+        "distanceMeters": 659.0
+      },
+      {
+        "siret": "39949378200029",
+        "a": "ademe:2yHpNttST7TDRW2o9YsLJo",
+        "b": "ademe:XuUrMhkJNXBoDbyEvNNcwh",
+        "distanceMeters": 2823.6
+      },
+      {
+        "siret": "39949378200029",
+        "a": "ademe:2yHpNttST7TDRW2o9YsLJo",
+        "b": "ademe:TA7xGftEuP4rQsH6rmRTPH",
+        "distanceMeters": 6249.7
+      }
+    ],
+    "shopsWithConflicts": 26,
+    "conflictFieldCounts": {
+      "shopType": 7,
+      "coordinates": 7,
+      "website": 7,
+      "openingHours": 12,
+      "phone": 1
+    }
+  },
+  "overrides": {
+    "excludedPostDedup": 0,
+    "overriddenShops": 0,
+    "addedManualShops": 0
+  },
+  "distributions": {
+    "byDepartment": {
+      "69": 334,
+      "01": 5,
+      "38": 5
+    },
+    "byCountry": {
+      "FR": 344
+    },
+    "byCategory": {
+      "antiques_vintage": 174,
+      "books_media": 53,
+      "clothing": 181,
+      "electronics": 68,
+      "furniture": 51,
+      "general": 41,
+      "home_decor": 94,
+      "sports_outdoor": 66,
+      "toys_children": 61
+    },
+    "byShopType": {
+      "charity_shop": 52,
+      "depot_vente": 18,
+      "emmaus": 11,
+      "friperie": 35,
+      "general_second_hand": 120,
+      "recyclerie": 42,
+      "ressourcerie": 5,
+      "vintage_shop": 61
+    },
+    "byConfidence": {
+      "high": 57,
+      "low": 101,
+      "medium": 186
+    },
+    "dataSourceRefsCount": {
+      "ademe": 233,
+      "osm": 164
+    }
+  },
+  "completeness": {
+    "withAddress": 243,
+    "withOpeningHours": 161,
+    "withPhone": 131,
+    "withWebsite": 210,
+    "withWebsitePct": 61.0,
+    "withInstagramUrl": 105,
+    "withInstagramUrlPct": 30.5,
+    "withImages": 148,
+    "withImagesPct": 43.0,
+    "withMultiImages": 118,
+    "totalImages": 534,
+    "imagesBySource": {
+      "instagram": 1,
+      "official_website": 528,
+      "wikimedia_commons": 5
+    },
+    "shopsWithImageBySource": {
+      "instagram": 1,
+      "official_website": 147,
+      "wikimedia_commons": 5
+    }
+  },
+  "enrichment": {
+    "totalShops": 344,
+    "withWebsite": 210,
+    "withWebsitePct": 61.0,
+    "withInstagramUrl": 105,
+    "withInstagramUrlPct": 30.5,
+    "withImages": 148,
+    "withImagesPct": 43.0,
+    "withMultiImages": 118,
+    "totalImages": 534,
+    "imagesBySource": {
+      "instagram": 1,
+      "official_website": 528,
+      "wikimedia_commons": 5
+    },
+    "shopsWithImageBySource": {
+      "instagram": 1,
+      "official_website": 147,
+      "wikimedia_commons": 5
+    },
+    "runStats": {
+      "cacheVersion": 2,
+      "uniqueWebsitesFetchedOrCached": 1492,
+      "websitesOk": 1230,
+      "websitesRobotsBlocked": 8,
+      "websitesErrored": 254,
+      "addedInstagramFromWebsites": 85,
+      "addedWikimediaImages": 5,
+      "addedWebsiteImages": 528,
+      "addedWebsiteGalleryImages": 418,
+      "addedInstagramImages": 1,
+      "rejectedGenericBannerUrls": []
+    }
+  },
+  "conflictsSummary": {
+    "shopsWithConflicts": 26,
+    "conflictFieldCounts": {
+      "shopType": 7,
+      "coordinates": 7,
+      "website": 7,
+      "openingHours": 12,
+      "phone": 1
+    },
+    "sampleConflicts": [
+      {
+        "id": "lyon-69-a-domimod-3b4aa9",
+        "name": "A DomiMod",
+        "department": "69",
+        "conflicts": [
+          {
+            "field": "shopType",
+            "selected": "friperie",
+            "values": [
+              {
+                "source": "osm",
+                "value": "friperie"
+              },
+              {
+                "source": "ademe",
+                "value": "depot_vente"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "lyon-69-atelier-velo-change-de-chain-407ad4",
+        "name": "Atelier Vélo Change de Chaîne",
+        "department": "69",
+        "conflicts": [
+          {
+            "field": "coordinates",
+            "maxDeltaMeters": 59.5,
+            "values": [
+              {
+                "source": "osm",
+                "latitude": 45.781507,
+                "longitude": 4.8056633
+              },
+              {
+                "source": "ademe",
+                "latitude": 45.781499999999994,
+                "longitude": 4.806431
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "lyon-69-cash-converters-9ea2d5",
+        "name": "Cash Converters",
+        "department": "69",
+        "conflicts": [
+          {
+            "field": "website",
+            "selected": "https://www.cashconverters.fr/store/lyon-victor-hugo",
+            "values": [
+              {
+                "source": "osm",
+                "value": "https://www.cashconverters.fr/store/lyon-victor-hugo"
+              },
+              {
+                "source": "ademe",
+                "value": "https://www.cashconverters.fr/store/lyon-centre"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "lyon-69-cash-express-e0c8d3",
+        "name": "Cash Express",
+        "department": "69",
+        "conflicts": [
+          {
+            "field": "website",
+            "selected": "https://www.cashexpress.fr/magasin-villeurbanne,347.html",
+            "values": [
+              {
+                "source": "osm",
+                "value": "https://www.cashexpress.fr/magasin-villeurbanne,347.html"
+              },
+              {
+                "source": "ademe",
+                "value": "https://www.cashexpress.fr/produits-occasions/magasin-villeurbanne,347.html"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "lyon-69-ding-fring-d6ae6c",
+        "name": "Ding Fring",
+        "department": "69",
+        "conflicts": [
+          {
+            "field": "coordinates",
+            "maxDeltaMeters": 43.1,
+            "values": [
+              {
+                "source": "osm",
+                "latitude": 45.581676,
+                "longitude": 4.7413212
+              },
+              {
+                "source": "ademe",
+                "latitude": 45.581503,
+                "longitude": 4.740826
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "lyon-69-easycash-0da142",
+        "name": "Easycash",
+        "department": "69",
+        "conflicts": [
+          {
+            "field": "website",
+            "selected": "https://magasins.easycash.fr/Rhone-69/ENT35-Lyon-69002",
+            "values": [
+              {
+                "source": "osm",
+                "value": "https://magasins.easycash.fr/Rhone-69/ENT35-Lyon-69002"
+              },
+              {
+                "source": "ademe",
+                "value": "https://magasins.easycash.fr/ENT35-easy-cash-lyon-69002"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "lyon-69-elephant-vintage-9148d0",
+        "name": "Elephant Vintage",
+        "department": "69",
+        "conflicts": [
+          {
+            "field": "openingHours",
+            "selected": "Tu-Sa 10:30-19:30; Mo 13:30-19:30",
+            "values": [
+              {
+                "source": "osm",
+                "value": "Tu-Sa 10:30-19:30; Mo 13:30-19:30"
+              },
+              {
+                "source": "ademe",
+                "value": "mardi: de: 09h00 à: 18h00, mercredi: de: 09h00 à: 18h00, jeudi: de: 09h00 à: 18h00, vendredi: de: 09h00 à: 18h00, samedi: de: 09h00 à: 18h00, dimanche:"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "lyon-69-frip-attitude-f47a3c",
+        "name": "Frip'attitude",
+        "department": "69",
+        "conflicts": [
+          {
+            "field": "phone",
+            "selected": "+33 4 78 78 10 90",
+            "values": [
+              {
+                "source": "osm",
+                "value": "+33 4 78 78 10 90"
+              },
+              {
+                "source": "osm",
+                "value": "+33 4 37 70 80 45"
+              }
+            ]
+          },
+          {
+            "field": "website",
+            "selected": "https://emmaus-france.org/boutique/emmaus-crequi-accueil-des-dons-communaute-emmaus-lyon/",
+            "values": [
+              {
+                "source": "osm",
+                "value": "https://emmaus-france.org/boutique/emmaus-crequi-accueil-des-dons-communaute-emmaus-lyon/"
+              },
+              {
+                "source": "osm",
+                "value": "https://emmaus-france.org/boutique/fripattitude-emmaus-vetement/"
+              },
+              {
+                "source": "ademe",
+                "value": "https://www.label-emmaus.co/fr/nos-boutiques/fripattitude-lyon-saxe-gambetta/"
+              }
+            ]
+          },
+          {
+            "field": "openingHours",
+            "selected": "Tu, We, Fr, Sa 10:00-12:00; Tu-Sa 13:30-17:45; Tu, We, Fr, Sa 10:00-11:30 \"Dépôt de dons\"; Tu-Sa 13:30-17:30 \"Dépôt de dons\"; PH off",
+            "values": [
+              {
+                "source": "osm",
+                "value": "Tu, We, Fr, Sa 10:00-12:00; Tu-Sa 13:30-17:45; Tu, We, Fr, Sa 10:00-11:30 \"Dépôt de dons\"; Tu-Sa 13:30-17:30 \"Dépôt de dons\"; PH off"
+              },
+              {
+                "source": "osm",
+                "value": "Mo-Sa 10:00-12:00,13:30-18:00"
+              }
+            ]
+          },
+          {
+            "field": "shopType",
+            "selected": "friperie",
+            "values": [
+              {
+                "source": "osm",
+                "value": "friperie"
+              },
+              {
+                "source": "osm",
+                "value": "emmaus"
+              },
+              {
+                "source": "ademe",
+                "value": "friperie"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "lyon-69-frip-us-89af11",
+        "name": "Frip US",
+        "department": "69",
+        "conflicts": [
+          {
+            "field": "openingHours",
+            "selected": "Tu-Sa 14:00-19:00",
+            "values": [
+              {
+                "source": "osm",
+                "value": "Tu-Sa 14:00-19:00"
+              },
+              {
+                "source": "ademe",
+                "value": "mardi: de: 11h00 à: 19h00, mercredi: de: 11h00 à: 19h00, jeudi: de: 11h00 à: 19h00, vendredi: de: 11h00 à: 19h00, samedi: de: 11h00 à: 19h00, dimanche:"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "lyon-69-fripesketchup-d26439",
+        "name": "Fripesketchup",
+        "department": "69",
+        "conflicts": [
+          {
+            "field": "openingHours",
+            "selected": "Tu-Sa 13:30-19:30",
+            "values": [
+              {
+                "source": "osm",
+                "value": "Tu-Sa 13:30-19:30"
+              },
+              {
+                "source": "ademe",
+                "value": "mardi: de: 13h30 à: 1930, mercredi: de: 13h30 à: 1930, jeudi: de: 13h30 à: 1930, vendredi: de: 13h30 à: 1930, samedi: de: 13h30 à: 1930, dimanche:"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "lyon-69-halle-louis-la-brocante-52363b",
+        "name": "Halle Louis La Brocante",
+        "department": "69",
+        "conflicts": [
+          {
+            "field": "coordinates",
+            "maxDeltaMeters": 91.4,
+            "values": [
+              {
+                "source": "osm",
+                "latitude": 45.78573,
+                "longitude": 4.8941089
+              },
+              {
+                "source": "osm",
+                "latitude": 45.785997,
+                "longitude": 4.8945574
+              },
+              {
+                "source": "osm",
+                "latitude": 45.7862466,
+                "longitude": 4.8950265
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "lyon-69-la-boutique-de-l-entraide-e6c9a8",
+        "name": "La boutique de l'entraide",
+        "department": "69",
+        "conflicts": [
+          {
+            "field": "openingHours",
+            "selected": "Tu 13:00-17:45; We 13:00-18:15; Th 11:30-14:00; Fr 13:00-16:45",
+            "values": [
+              {
+                "source": "osm",
+                "value": "Tu 13:00-17:45; We 13:00-18:15; Th 11:30-14:00; Fr 13:00-16:45"
+              },
+              {
+                "source": "ademe",
+                "value": "mardi de 13h30 à 18h15 mercredi de 13h30 à 18h15 jeudi de 11h30 à 14h00 vendredi de 10h30 à 12h30 puis de 13h30 à 16h45"
+              }
+            ]
+          },
+          {
+            "field": "shopType",
+            "selected": "friperie",
+            "values": [
+              {
+                "source": "osm",
+                "value": "friperie"
+              },
+              {
+                "source": "ademe",
+                "value": "recyclerie"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "lyon-69-la-ressourcerie-creative-de-a59f8c",
+        "name": "La Ressourcerie créative de Lyon",
+        "department": "69",
+        "conflicts": [
+          {
+            "field": "openingHours",
+            "selected": "Mo 18:00-20:00; Tu 12:00-18:00; We 14:00-20:00; Th 18:00-20:00; Sa 10:00-12:30, 13:30-17:00; Fr 14:00-17:00",
+            "values": [
+              {
+                "source": "osm",
+                "value": "Mo 18:00-20:00; Tu 12:00-18:00; We 14:00-20:00; Th 18:00-20:00; Sa 10:00-12:30, 13:30-17:00; Fr 14:00-17:00"
+              },
+              {
+                "source": "ademe",
+                "value": "Lundi 18h-20h Mardi 12h-18h Mercredi 14h-20h Jeudi 18h-20h Samedi 10h-12h30, 13h30-17h (attention, pas d'accueil de dons le samedi)"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "lyon-69-le-cyclub-a5f0d4",
+        "name": "Le Cyclub",
+        "department": "69",
+        "conflicts": [
+          {
+            "field": "coordinates",
+            "maxDeltaMeters": 65.1,
+            "values": [
+              {
+                "source": "osm",
+                "latitude": 45.755315,
+                "longitude": 4.8899616
+              },
+              {
+                "source": "ademe",
+                "latitude": 45.754906,
+                "longitude": 4.889361
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "lyon-69-le-dressing-de-solene-2fd692",
+        "name": "Le dressing de Solène",
+        "department": "69",
+        "conflicts": [
+          {
+            "field": "openingHours",
+            "selected": "lundi: de: 09h00 à: 18h00, mardi: de: 09h00 à: 18h00, mercredi: de: 09h00 à: 18h00, jeudi: de: 09h00 à: 18h00, vendredi: de: 09h00 à: 18h00, samedi: de: 09h00 à: 18h00, dimanche: de: 09h00 à: 18h00",
+            "values": [
+              {
+                "source": "ademe",
+                "value": "lundi: de: 09h00 à: 18h00, mardi: de: 09h00 à: 18h00, mercredi: de: 09h00 à: 18h00, jeudi: de: 09h00 à: 18h00, vendredi: de: 09h00 à: 18h00, samedi: de: 09h00 à: 18h00, dimanche: de: 09h00 à: 18h00"
+              },
+              {
+                "source": "ademe",
+                "value": "mardi: de: 12h30 à: 18h00, mercredi: de: 12h30 à: 18h00, jeudi: de: 12h30 à: 18h00, vendredi: de: 12h30 à: 18h00, samedi: de: 11h00 à: 17h00, dimanche:"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "lyon-69-les-ateliers-de-l-audace-8cc85c",
+        "name": "Les ateliers de l'audace",
+        "department": "69",
+        "conflicts": [
+          {
+            "field": "shopType",
+            "selected": "charity_shop",
+            "values": [
+              {
+                "source": "ademe",
+                "value": "charity_shop"
+              },
+              {
+                "source": "ademe",
+                "value": "recyclerie"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "lyon-69-marilyn-antiquites-b40b48",
+        "name": "Marilyn Antiquités",
+        "department": "69",
+        "conflicts": [
+          {
+            "field": "openingHours",
+            "selected": "Mo-Sa 12:00-13:00,15:00-20:00",
+            "values": [
+              {
+                "source": "osm",
+                "value": "Mo-Sa 12:00-13:00,15:00-20:00"
+              },
+              {
+                "source": "ademe",
+                "value": "lundi: de: 12h00 à: 13h00, de: 15h00 à: 20h00, mardi: de: 12h00 à: 13h00, de: 15h00 à: 20h00, mercredi: de: 12h00 à: 13h00, de: 15h00 à: 20h00, jeudi: de: 12h00 à: 13h00, de: 15h00 à: 20h00, vendredi: de: 12h00 à: 13h00, de: 15h00 à: 20h00, samedi: de: 12h00 à: 13h00, de: 15h00 à: 20h00"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "lyon-69-mineka-eb2a25",
+        "name": "Minéka",
+        "department": "69",
+        "conflicts": [
+          {
+            "field": "openingHours",
+            "selected": "We,Fr,Sa 10:00-13:00,14:00-17:30",
+            "values": [
+              {
+                "source": "osm",
+                "value": "We,Fr,Sa 10:00-13:00,14:00-17:30"
+              },
+              {
+                "source": "ademe",
+                "value": "Mercredis et vendredis : de 9h à 18h Samedis : de 9h30 à 13h et de 14h à 17h30"
+              }
+            ]
+          },
+          {
+            "field": "coordinates",
+            "maxDeltaMeters": 137.5,
+            "values": [
+              {
+                "source": "osm",
+                "latitude": 45.75168,
+                "longitude": 4.91718
+              },
+              {
+                "source": "ademe",
+                "latitude": 45.75132275759299,
+                "longitude": 4.918876263770937
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "lyon-69-moitie-moitie-d9a67b",
+        "name": "Moitié moitié",
+        "department": "69",
+        "conflicts": [
+          {
+            "field": "website",
+            "selected": "https://moitiemoitie-shop.com/shop-vintage-store-moitie-moitie",
+            "values": [
+              {
+                "source": "osm",
+                "value": "https://moitiemoitie-shop.com/shop-vintage-store-moitie-moitie"
+              },
+              {
+                "source": "ademe",
+                "value": "https://moitiemoitie-shop.com/"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "lyon-69-pastel-fac5f8",
+        "name": "Pastel",
+        "department": "69",
+        "conflicts": [
+          {
+            "field": "openingHours",
+            "selected": "Tu-Fr 11:00-19:00; Sa 10:00-19:00",
+            "values": [
+              {
+                "source": "osm",
+                "value": "Tu-Fr 11:00-19:00; Sa 10:00-19:00"
+              },
+              {
+                "source": "ademe",
+                "value": "mardi: de: 11h00 à: 19h00, mercredi: de: 11h00 à: 19h00, jeudi: de: 11h00 à: 19h00, vendredi: de: 11h00 à: 19h00, samedi: de: 10h00 à: 19h00, dimanche:"
+              }
+            ]
+          },
+          {
+            "field": "shopType",
+            "selected": "friperie",
+            "values": [
+              {
+                "source": "osm",
+                "value": "friperie"
+              },
+              {
+                "source": "ademe",
+                "value": "depot_vente"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "lyon-69-recyclerie-sportive-848b33",
+        "name": "Recyclerie sportive",
+        "department": "69",
+        "conflicts": [
+          {
+            "field": "website",
+            "selected": "https://recyclerie-sportive.org",
+            "values": [
+              {
+                "source": "osm",
+                "value": "https://recyclerie-sportive.org"
+              },
+              {
+                "source": "ademe",
+                "value": "https://recyclerie-sportive.org/ma-recyclerie-sportive/ma-rs-la-plus-proche/lyon-la-duchere/"
+              }
+            ]
+          },
+          {
+            "field": "openingHours",
+            "selected": "We 15:00-19:00; Sa 14:00-18:00",
+            "values": [
+              {
+                "source": "osm",
+                "value": "We 15:00-19:00; Sa 14:00-18:00"
+              },
+              {
+                "source": "ademe",
+                "value": "Les mardi, mercredi et vendredi de 13h à 19h Le samedi de 10h30 à 18h"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "lyon-69-secours-populaire-89ec0a",
+        "name": "Secours populaire",
+        "department": "69",
+        "conflicts": [
+          {
+            "field": "website",
+            "selected": "https://www.secourspopulaire.fr/",
+            "values": [
+              {
+                "source": "ademe",
+                "value": "https://www.secourspopulaire.fr/"
+              },
+              {
+                "source": "ademe",
+                "value": "https://www.secours-catholique.org/"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "lyon-69-secours-populaire-d52e42",
+        "name": "Secours populaire",
+        "department": "69",
+        "conflicts": [
+          {
+            "field": "shopType",
+            "selected": "charity_shop",
+            "values": [
+              {
+                "source": "ademe",
+                "value": "charity_shop"
+              },
+              {
+                "source": "ademe",
+                "value": "friperie"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "lyon-69-suzanne-f1415c",
+        "name": "Suzanne",
+        "department": "69",
+        "conflicts": [
+          {
+            "field": "openingHours",
+            "selected": "Mo-Tu 14:00-19:00; We-Th 11:00-13:00, 14:00-19:00; Sa 11:00-19:00",
+            "values": [
+              {
+                "source": "osm",
+                "value": "Mo-Tu 14:00-19:00; We-Th 11:00-13:00, 14:00-19:00; Sa 11:00-19:00"
+              },
+              {
+                "source": "ademe",
+                "value": "mardi: de: 14h30 à: 19h00, mercredi: de: 11h00 à: 13h00, de: 14h30 à: 19h00, jeudi: de: 11h00 à: 13h00, de: 14h30 à: 19h00, vendredi: de: 11h00 à: 13h00, de: 14h30 à: 19h00, samedi: de: 11h00 à: 19h00"
+              }
+            ]
+          },
+          {
+            "field": "coordinates",
+            "maxDeltaMeters": 90.7,
+            "values": [
+              {
+                "source": "osm",
+                "latitude": 45.7690576,
+                "longitude": 4.8328791
+              },
+              {
+                "source": "ademe",
+                "latitude": 45.769343,
+                "longitude": 4.833975
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "lyon-69-tripfrip-2ee6f7",
+        "name": "TripFrip",
+        "department": "69",
+        "conflicts": [
+          {
+            "field": "shopType",
+            "selected": "friperie",
+            "values": [
+              {
+                "source": "osm",
+                "value": "friperie"
+              },
+              {
+                "source": "ademe",
+                "value": "vintage_shop"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "lyon-69-val-trions-re-trouvailles-445823",
+        "name": "Val'Trions / [Re] Trouvailles",
+        "department": "69",
+        "conflicts": [
+          {
+            "field": "coordinates",
+            "maxDeltaMeters": 92.8,
+            "values": [
+              {
+                "source": "ademe",
+                "latitude": 45.73807041662545,
+                "longitude": 4.657409010929666
+              },
+              {
+                "source": "ademe",
+                "latitude": 45.73761736747903,
+                "longitude": 4.658412825468798
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "validationErrors": []
+}

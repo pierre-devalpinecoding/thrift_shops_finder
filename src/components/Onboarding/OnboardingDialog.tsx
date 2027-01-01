@@ -22,7 +22,7 @@ export function OnboardingDialog({
       ariaLabelledBy={titleId}
     >
       <div style={{ padding: 24, display: 'flex', flexDirection: 'column', gap: 16 }}>
-        <div className="eyebrow-tag">TROUVÉ · Paris · Genève · Lausanne</div>
+        <div className="eyebrow-tag">TROUVÉ · France &amp; Suisse</div>
 
         <h2
           id={titleId}
@@ -38,7 +38,7 @@ export function OnboardingDialog({
         </h2>
 
         <p style={{ margin: 0, fontSize: 14, lineHeight: 1.5, color: 'var(--color-muted)' }}>
-          Découvrez les friperies, ressourceries, Emmaüs et boutiques vintage de Paris &amp; Île-de-France, Genève et Lausanne.
+          Découvrez les friperies, ressourceries, Emmaüs et boutiques vintage dans les grandes villes de France, Genève et Lausanne.
         </p>
 
         <div

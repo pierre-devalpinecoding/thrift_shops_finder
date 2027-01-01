@@ -1,0 +1,961 @@
+{
+  "summary": {
+    "regionId": "bordeaux",
+    "regionName": "Bordeaux Métropole",
+    "totalFinalShops": 176,
+    "validationErrorsCount": 0,
+    "departmentsCovered": [
+      "33"
+    ],
+    "missingDepartments": []
+  },
+  "sources": {
+    "osm": {
+      "rawFetched": 130,
+      "afterSourceFilter": 100,
+      "excludedByOverrides": 0,
+      "droppedOutOfRegionOrInvalid": 0,
+      "normalizedCount": 100,
+      "fetchedAt": "2027-01-01T13:14:07Z"
+    },
+    "ademe": {
+      "rawFetched": 154,
+      "afterSourceFilter": 136,
+      "excludedByOverrides": 0,
+      "droppedOutOfRegionOrInvalid": 0,
+      "normalizedCount": 136,
+      "fetchedAt": "2027-01-01T13:14:08Z"
+    }
+  },
+  "normalizationDropped": {
+    "osm": 0,
+    "ademe": 0
+  },
+  "deduplication": {
+    "inputNormalizedRecords": 236,
+    "outputDeduplicatedShops": 176,
+    "mergedDuplicatesCount": 60,
+    "stageMatches": {
+      "siret": 17,
+      "contributor_id": 0,
+      "name_address": 13,
+      "geo_proximity": 30
+    },
+    "skippedDistantSiretCount": 9,
+    "skippedDistantSiretSample": [
+      {
+        "siret": "38401070800038",
+        "a": "osm:node/7794329439",
+        "b": "ademe:E4MF2tRWFKqNT5B2GbZsc4",
+        "distanceMeters": 9527.5
+      },
+      {
+        "siret": "39926223700098",
+        "a": "ademe:55gZYmjdHhAyew3g9dBRjj",
+        "b": "ademe:VUzrMZqJTgj75e57mGHUWX",
+        "distanceMeters": 5107.0
+      },
+      {
+        "siret": "31231100400047",
+        "a": "ademe:8mx2LmXgQP6PKxmmNmFWjZ",
+        "b": "ademe:37eF95ZpWp3KNLQWNriKTW",
+        "distanceMeters": 3646.6
+      },
+      {
+        "siret": "95388315400015",
+        "a": "ademe:SkcdtWESNWGGPnDwAefV8f",
+        "b": "ademe:atnqj34BLTVW8UYgyAkYB3",
+        "distanceMeters": 5260.5
+      },
+      {
+        "siret": "95388315400015",
+        "a": "ademe:SkcdtWESNWGGPnDwAefV8f",
+        "b": "ademe:fa4X8goxcJNHVSbmx3ZPDC",
+        "distanceMeters": 7846.4
+      },
+      {
+        "siret": "80127165100029",
+        "a": "ademe:FFsCveqxiVumqhmZ7jm5Ke",
+        "b": "ademe:mCoR7k6EYdkfVesqXtYRvD",
+        "distanceMeters": 3732.6
+      },
+      {
+        "siret": "80127165100029",
+        "a": "ademe:FFsCveqxiVumqhmZ7jm5Ke",
+        "b": "ademe:2Ns8W6yuhosMNQnFbwnomD",
+        "distanceMeters": 2475.7
+      },
+      {
+        "siret": "80127165100029",
+        "a": "ademe:FFsCveqxiVumqhmZ7jm5Ke",
+        "b": "ademe:4cyyoHBifwfgDXTsAq4TKf",
+        "distanceMeters": 2361.8
+      },
+      {
+        "siret": "35099966000045",
+        "a": "ademe:akM9VTckEuYqNJgs4MyDHJ",
+        "b": "ademe:Dyt9s9sjfFUsMBHQn6vTJv",
+        "distanceMeters": 14295.9
+      }
+    ],
+    "shopsWithConflicts": 35,
+    "conflictFieldCounts": {
+      "shopType": 8,
+      "openingHours": 22,
+      "website": 9,
+      "coordinates": 3,
+      "phone": 2
+    }
+  },
+  "overrides": {
+    "excludedPostDedup": 0,
+    "overriddenShops": 0,
+    "addedManualShops": 0
+  },
+  "distributions": {
+    "byDepartment": {
+      "33": 176
+    },
+    "byCountry": {
+      "FR": 176
+    },
+    "byCategory": {
+      "antiques_vintage": 95,
+      "books_media": 34,
+      "clothing": 115,
+      "electronics": 35,
+      "furniture": 29,
+      "general": 16,
+      "home_decor": 46,
+      "sports_outdoor": 33,
+      "toys_children": 45
+    },
+    "byShopType": {
+      "charity_shop": 16,
+      "depot_vente": 12,
+      "emmaus": 7,
+      "friperie": 43,
+      "general_second_hand": 52,
+      "recyclerie": 24,
+      "ressourcerie": 2,
+      "vintage_shop": 20
+    },
+    "byConfidence": {
+      "high": 74,
+      "low": 17,
+      "medium": 85
+    },
+    "dataSourceRefsCount": {
+      "ademe": 136,
+      "osm": 100
+    }
+  },
+  "completeness": {
+    "withAddress": 159,
+    "withOpeningHours": 107,
+    "withPhone": 79,
+    "withWebsite": 86,
+    "withWebsitePct": 48.9,
+    "withInstagramUrl": 48,
+    "withInstagramUrlPct": 27.3,
+    "withImages": 61,
+    "withImagesPct": 34.7,
+    "withMultiImages": 47,
+    "totalImages": 198,
+    "imagesBySource": {
+      "official_website": 198
+    },
+    "shopsWithImageBySource": {
+      "official_website": 61
+    }
+  },
+  "enrichment": {
+    "totalShops": 176,
+    "withWebsite": 86,
+    "withWebsitePct": 48.9,
+    "withInstagramUrl": 48,
+    "withInstagramUrlPct": 27.3,
+    "withImages": 61,
+    "withImagesPct": 34.7,
+    "withMultiImages": 47,
+    "totalImages": 198,
+    "imagesBySource": {
+      "official_website": 198
+    },
+    "shopsWithImageBySource": {
+      "official_website": 61
+    },
+    "runStats": {
+      "cacheVersion": 2,
+      "uniqueWebsitesFetchedOrCached": 1492,
+      "websitesOk": 1230,
+      "websitesRobotsBlocked": 8,
+      "websitesErrored": 254,
+      "addedInstagramFromWebsites": 42,
+      "addedWikimediaImages": 0,
+      "addedWebsiteImages": 198,
+      "addedWebsiteGalleryImages": 156,
+      "addedInstagramImages": 0,
+      "rejectedGenericBannerUrls": []
+    }
+  },
+  "conflictsSummary": {
+    "shopsWithConflicts": 35,
+    "conflictFieldCounts": {
+      "shopType": 8,
+      "openingHours": 22,
+      "website": 9,
+      "coordinates": 3,
+      "phone": 2
+    },
+    "sampleConflicts": [
+      {
+        "id": "bdx-33-amos-f0fcc0",
+        "name": "Amos",
+        "department": "33",
+        "conflicts": [
+          {
+            "field": "shopType",
+            "selected": "friperie",
+            "values": [
+              {
+                "source": "osm",
+                "value": "friperie"
+              },
+              {
+                "source": "ademe",
+                "value": "recyclerie"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "bdx-33-antiek-525267",
+        "name": "Antiek",
+        "department": "33",
+        "conflicts": [
+          {
+            "field": "openingHours",
+            "selected": "Tu-Sa 09:00-12:30,14:30-19:00",
+            "values": [
+              {
+                "source": "osm",
+                "value": "Tu-Sa 09:00-12:30,14:30-19:00"
+              },
+              {
+                "source": "ademe",
+                "value": "mardi: de: 09h00 à: 12h30, de: 14h30 à: 19h00, mercredi: de: 09h00 à: 12h30, de: 14h30 à: 19h00, jeudi: de: 09h00 à: 12h30, de: 14h30 à: 19h00, vendredi: de: 09h00 à: 12h30, de: 14h30 à: 19h00, samedi: de: 09h00 à: 12h30, de: 14h30 à: 19h00"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "bdx-33-blue-madone-b519d2",
+        "name": "Blue Madone",
+        "department": "33",
+        "conflicts": [
+          {
+            "field": "openingHours",
+            "selected": "Tu-Sa 11:00-19:00",
+            "values": [
+              {
+                "source": "osm",
+                "value": "Tu-Sa 11:00-19:00"
+              },
+              {
+                "source": "ademe",
+                "value": "lundi: de: 11h00 à: 19h00, mardi: de: 11h00 à: 19h00, mercredi: de: 11h00 à: 19h00, jeudi: de: 11h00 à: 19h00, vendredi: de: 11h00 à: 19h00, samedi: de: 11h00 à: 19h00"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "bdx-33-canaille-vintage-2d35b6",
+        "name": "Canaille Vintage",
+        "department": "33",
+        "conflicts": [
+          {
+            "field": "openingHours",
+            "selected": "Mo,Su off; Tu-Sa 11:00-19:00",
+            "values": [
+              {
+                "source": "osm",
+                "value": "Mo,Su off; Tu-Sa 11:00-19:00"
+              },
+              {
+                "source": "ademe",
+                "value": "mardi: de: 11h00 à: 19h00, mercredi: de: 11h00 à: 19h00, jeudi: de: 11h00 à: 19h00, vendredi: de: 11h00 à: 19h00, samedi: de: 11h00 à: 19h00, dimanche:"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "bdx-33-cash-express-ce7199",
+        "name": "Cash Express",
+        "department": "33",
+        "conflicts": [
+          {
+            "field": "website",
+            "selected": "https://www.cashexpress.fr/magasin-bordeaux,255.html",
+            "values": [
+              {
+                "source": "osm",
+                "value": "https://www.cashexpress.fr/magasin-bordeaux,255.html"
+              },
+              {
+                "source": "ademe",
+                "value": "https://www.cashexpress.fr/produits-occasions/magasin-bordeaux,255.html"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "bdx-33-creme-fraiche-e930a5",
+        "name": "Crème fraiche",
+        "department": "33",
+        "conflicts": [
+          {
+            "field": "openingHours",
+            "selected": "Mo-Sa 11:00-13:00, 14:00-19:00",
+            "values": [
+              {
+                "source": "osm",
+                "value": "Mo-Sa 11:00-13:00, 14:00-19:00"
+              },
+              {
+                "source": "ademe",
+                "value": "mardi: de: 11h00 à: 13h00, de: 14h30 à: 19h00, mercredi: de: 11h00 à: 19h00, jeudi: de: 11h00 à: 19h00, vendredi: de: 11h00 à: 19h00, samedi: de: 11h00 à: 19h00, dimanche:"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "bdx-33-demarquez-vous-c74f1f",
+        "name": "Démarquez Vous",
+        "department": "33",
+        "conflicts": [
+          {
+            "field": "shopType",
+            "selected": "friperie",
+            "values": [
+              {
+                "source": "osm",
+                "value": "friperie"
+              },
+              {
+                "source": "ademe",
+                "value": "depot_vente"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "bdx-33-ding-fring-4c65c8",
+        "name": "Ding Fring",
+        "department": "33",
+        "conflicts": [
+          {
+            "field": "website",
+            "selected": "https://www.label-emmaus.co/fr/nos-boutiques/relais-gironde/",
+            "values": [
+              {
+                "source": "osm",
+                "value": "https://www.label-emmaus.co/fr/nos-boutiques/relais-gironde/"
+              },
+              {
+                "source": "ademe",
+                "value": "https://emmaus-france.org/boutique/ding-fring-bordeaux-alfred-daney/"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "bdx-33-emmaus-connect-c2bba8",
+        "name": "Emmaüs Connect",
+        "department": "33",
+        "conflicts": [
+          {
+            "field": "openingHours",
+            "selected": "Tu-Th 09:30-13:00,14:00-17:15; Fr 10:30-13:00,14:00-16:45; Mo,Sa off",
+            "values": [
+              {
+                "source": "osm",
+                "value": "Tu-Th 09:30-13:00,14:00-17:15; Fr 10:30-13:00,14:00-16:45; Mo,Sa off"
+              },
+              {
+                "source": "ademe",
+                "value": "Du mardi au jeudi : 9h30-13h et 14h-17h15 Vendredi : 10h30-13h et 14h-16h45"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "bdx-33-envie-0b9425",
+        "name": "Envie",
+        "department": "33",
+        "conflicts": [
+          {
+            "field": "website",
+            "selected": "https://www.envie.org/magasin-reseau-envie/envie-gironde-erg-pessac/",
+            "values": [
+              {
+                "source": "osm",
+                "value": "https://www.envie.org/magasin-reseau-envie/envie-gironde-erg-pessac/"
+              },
+              {
+                "source": "ademe",
+                "value": "https://gironde.envie.org/"
+              }
+            ]
+          },
+          {
+            "field": "openingHours",
+            "selected": "Mo-Sa 09:30-18:00; PH off",
+            "values": [
+              {
+                "source": "osm",
+                "value": "Mo-Sa 09:30-18:00; PH off"
+              },
+              {
+                "source": "ademe",
+                "value": "9h30 18h du lundi au samedi"
+              }
+            ]
+          },
+          {
+            "field": "coordinates",
+            "maxDeltaMeters": 40.3,
+            "values": [
+              {
+                "source": "osm",
+                "latitude": 44.7781432,
+                "longitude": -0.6586233
+              },
+              {
+                "source": "ademe",
+                "latitude": 44.778049,
+                "longitude": -0.659116
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "bdx-33-envie-f75e18",
+        "name": "Envie",
+        "department": "33",
+        "conflicts": [
+          {
+            "field": "website",
+            "selected": "https://www.envie.org/magasin-reseau-envie/envie-gironde-erg-ambares-et-lagrave/",
+            "values": [
+              {
+                "source": "osm",
+                "value": "https://www.envie.org/magasin-reseau-envie/envie-gironde-erg-ambares-et-lagrave/"
+              },
+              {
+                "source": "ademe",
+                "value": "https://gironde.envie.org/"
+              }
+            ]
+          },
+          {
+            "field": "openingHours",
+            "selected": "Tu-Sa 09:30-12:30,14:00-18:00; PH off",
+            "values": [
+              {
+                "source": "osm",
+                "value": "Tu-Sa 09:30-12:30,14:00-18:00; PH off"
+              },
+              {
+                "source": "ademe",
+                "value": "Mo-Sa 09:30-18:00"
+              }
+            ]
+          },
+          {
+            "field": "coordinates",
+            "maxDeltaMeters": 175.5,
+            "values": [
+              {
+                "source": "osm",
+                "latitude": 44.9256008,
+                "longitude": -0.4675735
+              },
+              {
+                "source": "ademe",
+                "latitude": 44.92403030395508,
+                "longitude": -0.4677999019622803
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "bdx-33-freep-show-173d30",
+        "name": "Freep'show",
+        "department": "33",
+        "conflicts": [
+          {
+            "field": "openingHours",
+            "selected": "Mo-We,Su off; Th-Sa 11:00-19:00",
+            "values": [
+              {
+                "source": "osm",
+                "value": "Mo-We,Su off; Th-Sa 11:00-19:00"
+              },
+              {
+                "source": "ademe",
+                "value": "jeudi: de: 11h00 à: 19h00, vendredi: de: 11h00 à: 19h00, samedi: de: 11h00 à: 19h00, dimanche:"
+              }
+            ]
+          },
+          {
+            "field": "shopType",
+            "selected": "friperie",
+            "values": [
+              {
+                "source": "osm",
+                "value": "friperie"
+              },
+              {
+                "source": "ademe",
+                "value": "vintage_shop"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "bdx-33-frip-confit-6fc6ec",
+        "name": "Frip’ Confit",
+        "department": "33",
+        "conflicts": [
+          {
+            "field": "openingHours",
+            "selected": "mercredi: de: 12h00 à: 19h00, jeudi: de: 12h00 à: 19h00, vendredi: de: 12h00 à: 19h00, samedi: de: 12h00 à: 19h00, dimanche:",
+            "values": [
+              {
+                "source": "ademe",
+                "value": "mercredi: de: 12h00 à: 19h00, jeudi: de: 12h00 à: 19h00, vendredi: de: 12h00 à: 19h00, samedi: de: 12h00 à: 19h00, dimanche:"
+              },
+              {
+                "source": "ademe",
+                "value": "mercredi: de: 12h00 à: 19h00, jeudi: de: 12h00 à: 19h00, vendredi: de: 12h00 à: 19h00, samedi: de: 12h00 à: 19h00"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "bdx-33-fripology-489d0f",
+        "name": "Fripology",
+        "department": "33",
+        "conflicts": [
+          {
+            "field": "openingHours",
+            "selected": "Tu-Sa 11:00-15:00,16:00-19:00",
+            "values": [
+              {
+                "source": "osm",
+                "value": "Tu-Sa 11:00-15:00,16:00-19:00"
+              },
+              {
+                "source": "ademe",
+                "value": "Mardi - Samedi : 11h-19h Dimanche : 14h-18h"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "bdx-33-ikos-56f165",
+        "name": "IKOS",
+        "department": "33",
+        "conflicts": [
+          {
+            "field": "website",
+            "selected": "https://ikos-bordeaux.fr/",
+            "values": [
+              {
+                "source": "osm",
+                "value": "https://ikos-bordeaux.fr/"
+              },
+              {
+                "source": "ademe",
+                "value": "https://ikos-bordeaux.fr/#boutique"
+              }
+            ]
+          },
+          {
+            "field": "openingHours",
+            "selected": "Mo-Sa 10:00-19:00",
+            "values": [
+              {
+                "source": "osm",
+                "value": "Mo-Sa 10:00-19:00"
+              },
+              {
+                "source": "ademe",
+                "value": "du lundi au samedi de 10h à 19h"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "bdx-33-in-up-d82389",
+        "name": "IN&UP",
+        "department": "33",
+        "conflicts": [
+          {
+            "field": "openingHours",
+            "selected": "Tu-Sa 10:00-19:00",
+            "values": [
+              {
+                "source": "osm",
+                "value": "Tu-Sa 10:00-19:00"
+              },
+              {
+                "source": "ademe",
+                "value": "mardi: de: 10h00 à: 19h00, mercredi: de: 10h00 à: 19h00, jeudi: de: 10h00 à: 19h00, vendredi: de: 10h00 à: 19h00, samedi: de: 10h00 à: 19h00, dimanche:"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "bdx-33-l-entrepot-saint-germain-8f1919",
+        "name": "L'Entrepôt Saint Germain",
+        "department": "33",
+        "conflicts": [
+          {
+            "field": "shopType",
+            "selected": "vintage_shop",
+            "values": [
+              {
+                "source": "osm",
+                "value": "vintage_shop"
+              },
+              {
+                "source": "ademe",
+                "value": "depot_vente"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "bdx-33-la-boucle-06b16a",
+        "name": "La Boucle",
+        "department": "33",
+        "conflicts": [
+          {
+            "field": "openingHours",
+            "selected": "Tu,Th,Fr 11:00-14:00, 15:00-18:00; We,Sa 10:00-18:00",
+            "values": [
+              {
+                "source": "osm",
+                "value": "Tu,Th,Fr 11:00-14:00, 15:00-18:00; We,Sa 10:00-18:00"
+              },
+              {
+                "source": "ademe",
+                "value": "We,Sa 10:00-18:00; Th 12:00-20:00; Fr 12:00-18:00"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "bdx-33-la-frange-a-l-envers-e8a308",
+        "name": "La frange à l'envers",
+        "department": "33",
+        "conflicts": [
+          {
+            "field": "shopType",
+            "selected": "friperie",
+            "values": [
+              {
+                "source": "osm",
+                "value": "friperie"
+              },
+              {
+                "source": "ademe",
+                "value": "depot_vente"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "bdx-33-la-reprise-7cbdf1",
+        "name": "La Reprise",
+        "department": "33",
+        "conflicts": [
+          {
+            "field": "openingHours",
+            "selected": "lundi: de: 09h30 à: 19h00, mardi: de: 09h30 à: 19h00, mercredi: de: 09h30 à: 19h00, jeudi: de: 09h30 à: 17h30, vendredi: de: 09h30 à: 17h30, samedi: de: 11h00 à: 17h30, dimanche:",
+            "values": [
+              {
+                "source": "ademe",
+                "value": "lundi: de: 09h30 à: 19h00, mardi: de: 09h30 à: 19h00, mercredi: de: 09h30 à: 19h00, jeudi: de: 09h30 à: 17h30, vendredi: de: 09h30 à: 17h30, samedi: de: 11h00 à: 17h30, dimanche:"
+              },
+              {
+                "source": "ademe",
+                "value": "dimanche: de: 10h00 à: 13h00, de: 14h30 à: 18h00, lundi: de: 10h00 à: 13h00, de: 14h30 à: 18h00, mardi: de: 10h00 à: 13h00, de: 14h30 à: 18h00, mercredi: de: 10h00 à: 13h00, de: 14h30 à: 18h00, jeudi: de: 10h00 à: 13h00, de: 14h30 à: 18h00, vendredi: de: 10h00 à: 13h00, de: 14h30 à: 18h00, samedi: de: 10h00 à: 13h00, de: 14h30 à: 18h00"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "bdx-33-leon-a-velo-maison-du-velo-m-4bac06",
+        "name": "Léon à vélo – Maison du Vélo Mérignac - Le Haillan",
+        "department": "33",
+        "conflicts": [
+          {
+            "field": "website",
+            "selected": "https://www.leonavelo.org",
+            "values": [
+              {
+                "source": "osm",
+                "value": "https://www.leonavelo.org"
+              },
+              {
+                "source": "ademe",
+                "value": "https://www.leonavelo.org/page/2989452-accueil"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "bdx-33-les-caprices-de-coline-dead6b",
+        "name": "Les Caprices de Coline",
+        "department": "33",
+        "conflicts": [
+          {
+            "field": "shopType",
+            "selected": "friperie",
+            "values": [
+              {
+                "source": "osm",
+                "value": "friperie"
+              },
+              {
+                "source": "ademe",
+                "value": "depot_vente"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "bdx-33-mi-fripes-mi-broc-6f769f",
+        "name": "mi fripes mi broc",
+        "department": "33",
+        "conflicts": [
+          {
+            "field": "phone",
+            "selected": "+33 5 53 94 21 30",
+            "values": [
+              {
+                "source": "osm",
+                "value": "+33 5 53 94 21 30"
+              },
+              {
+                "source": "ademe",
+                "value": "+33 5 56 94 21 30"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "bdx-33-nrv-a6dd9e",
+        "name": "NRV",
+        "department": "33",
+        "conflicts": [
+          {
+            "field": "openingHours",
+            "selected": "Mo-Sa 12:00-19:00",
+            "values": [
+              {
+                "source": "osm",
+                "value": "Mo-Sa 12:00-19:00"
+              },
+              {
+                "source": "ademe",
+                "value": "mardi: de: 13h00 à: 19h00, mercredi: de: 13h00 à: 19h00, jeudi: de: 13h00 à: 19h00, vendredi: de: 13h00 à: 19h00, samedi: de: 11h00 à: 19h00, dimanche:"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "bdx-33-oxfam-la-boutique-solidaire-8a380a",
+        "name": "Oxfam - La Boutique Solidaire",
+        "department": "33",
+        "conflicts": [
+          {
+            "field": "openingHours",
+            "selected": "Tu-Sa 11:00-19:00",
+            "values": [
+              {
+                "source": "osm",
+                "value": "Tu-Sa 11:00-19:00"
+              },
+              {
+                "source": "ademe",
+                "value": "11h-19h du mardi au samedi"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "bdx-33-partance-ef1676",
+        "name": "Partance",
+        "department": "33",
+        "conflicts": [
+          {
+            "field": "shopType",
+            "selected": "friperie",
+            "values": [
+              {
+                "source": "osm",
+                "value": "friperie"
+              },
+              {
+                "source": "ademe",
+                "value": "depot_vente"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "bdx-33-recup-r-fb72b7",
+        "name": "Récup’R",
+        "department": "33",
+        "conflicts": [
+          {
+            "field": "phone",
+            "selected": "+33 5 54 78 72 09",
+            "values": [
+              {
+                "source": "osm",
+                "value": "+33 5 54 78 72 09"
+              },
+              {
+                "source": "ademe",
+                "value": "+33 5 35 40 18 73"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "bdx-33-recyclerie-axolotl-e1e145",
+        "name": "RECYCLERIE AXOLOTL",
+        "department": "33",
+        "conflicts": [
+          {
+            "field": "website",
+            "selected": "https://www.helloasso.com/associations/recyclerie-axolotl",
+            "values": [
+              {
+                "source": "osm",
+                "value": "https://www.facebook.com/profile.php?id=61555198451721"
+              },
+              {
+                "source": "ademe",
+                "value": "https://www.helloasso.com/associations/recyclerie-axolotl"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "bdx-33-recyclerie-sportive-55c0c6",
+        "name": "Recyclerie sportive",
+        "department": "33",
+        "conflicts": [
+          {
+            "field": "openingHours",
+            "selected": "We-Fr 13:30-19:30; Sa 10:00-18:00",
+            "values": [
+              {
+                "source": "osm",
+                "value": "We-Fr 13:30-19:30; Sa 10:00-18:00"
+              },
+              {
+                "source": "ademe",
+                "value": "Mercredi, jeudi, vendredi de 13h30 à 19h30 Samedi de 10h à 18h"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "bdx-33-ressourcerie-pepites-cfeb45",
+        "name": "ressourcerie Pépites",
+        "department": "33",
+        "conflicts": [
+          {
+            "field": "website",
+            "selected": "https://ressourceriepepites.com",
+            "values": [
+              {
+                "source": "osm",
+                "value": "https://ressourceriepepites.com"
+              },
+              {
+                "source": "ademe",
+                "value": "https://www.facebook.com/ressourcerie.pepites/"
+              }
+            ]
+          },
+          {
+            "field": "openingHours",
+            "selected": "Tu-Sa 10:00-13:00,14:00-18:00",
+            "values": [
+              {
+                "source": "osm",
+                "value": "Tu-Sa 10:00-13:00,14:00-18:00"
+              },
+              {
+                "source": "ademe",
+                "value": "Tu-Sa 10:00-18:00"
+              }
+            ]
+          },
+          {
+            "field": "shopType",
+            "selected": "ressourcerie",
+            "values": [
+              {
+                "source": "osm",
+                "value": "ressourcerie"
+              },
+              {
+                "source": "ademe",
+                "value": "recyclerie"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "validationErrors": []
+}

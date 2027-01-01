@@ -73,7 +73,7 @@ export function StatusBanners({
           <div className="status-banner__content">
             <Compass size={16} aria-hidden="true" />
             <span>
-              Position hors des zones couvertes (Paris, Genève, Lausanne) — choisissez une zone manuellement en haut.
+              Position hors des zones couvertes — choisissez une ville manuellement en haut.
             </span>
           </div>
           <div className="status-banner__actions">

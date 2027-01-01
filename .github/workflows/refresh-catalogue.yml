@@ -1,0 +1,72 @@
+name: Monthly Catalogue Refresh
+
+on:
+  schedule:
+    # 1st of each month at 04:00 UTC
+    - cron: '0 4 1 * *'
+  workflow_dispatch:
+    inputs:
+      region:
+        description: 'Region slug to refresh (or "all")'
+        required: false
+        default: 'all'
+        type: string
+      refresh_enrichment:
+        description: 'Re-fetch cached website photos & Instagram links'
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install pipeline dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -e ./data_pipeline
+
+      - name: Restore website enrichment cache
+        uses: actions/cache@v4
+        with:
+          path: data_pipeline/cache/enrichment_cache.json
+          key: enrichment-cache-${{ github.run_id }}
+          restore-keys: |
+            enrichment-cache-
+
+      - name: Build & validate catalogues (with drop-guard)
+        run: |
+          REGION="${{ github.event.inputs.region || 'all' }}"
+          EXTRA_FLAGS=""
+          if [ "${{ github.event.inputs.refresh_enrichment }}" = "true" ]; then
+            EXTRA_FLAGS="--refresh-enrichment"
+          fi
+          python -m data_pipeline.build --region "$REGION" --refresh --drop-guard $EXTRA_FLAGS
+
+      - name: Run pipeline tests
+        run: pytest -v data_pipeline/tests/test_pipeline.py
+
+      - name: Create Pull Request if catalogue changed
+        uses: peter-evans/create-pull-request@v7
+        with:
+          commit-message: 'chore(data): monthly second-hand catalogue refresh'
+          branch: chore/catalogue-refresh
+          delete-branch: true
+          title: 'chore(data): monthly catalogue refresh'
+          body: |
+            Automated monthly refresh of TROUVÉ city catalogues (`public/data/shops-*.json` and `public/data/regions.json`).
+            - Passed Pydantic schema validation & `pytest`
+            - Passed `--drop-guard` check (no region dropped > 25%)
+            - Review the diff in `data_pipeline/reports/` and merge to trigger GitHub Pages deployment.

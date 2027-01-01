@@ -1,38 +1,26 @@
 import { ChevronDown, Search, SlidersHorizontal, X } from 'lucide-react';
 import type { GeolocationStatus } from '../../hooks/useGeolocation';
-import {
-  isRegionId,
-  REGIONS,
-  type RegionConfig,
-  type RegionId,
-  type RegionSelectionMode,
-} from '../../types/region';
+import type { RegionConfig, RegionSelectionMode } from '../../types/region';
 import { PRODUCT_CATEGORIES, type ProductCategory } from '../../types/shop';
 
 export type AppTab = 'map' | 'list' | 'favorites' | 'settings';
 
 const RADIUS_OPTIONS: readonly number[] = [1, 2, 5, 10];
 
-const SEARCH_PLACEHOLDER: Record<RegionId, string> = {
-  idf: 'Une boutique, une rue, 75011',
-  geneva: 'Une boutique, une rue, 1205',
-  lausanne: 'Une boutique, une rue, 1003',
-};
-
-function getRegionDisplayLabel(region: RegionConfig): string {
-  if (region.id === 'idf') {
-    return 'Paris et Île-de-France';
+function getSearchPlaceholder(region: RegionConfig): string {
+  if (region.id === 'paris') {
+    return 'Une boutique, une rue, 75011';
   }
-  return region.name;
+  return `Une boutique, une rue à ${region.shortName}`;
 }
 
 interface TopBarProps {
   activeTab: AppTab;
   onSelectTab: (tab: AppTab) => void;
-  regionId: RegionId;
+  region: RegionConfig;
   regionMode: RegionSelectionMode;
   gpsStatus: GeolocationStatus;
-  onSelectRegion: (regionId: RegionId) => void;
+  onOpenRegionPicker: () => void;
   query: string;
   onQueryChange: (q: string) => void;
   selectedCategories: ProductCategory[];
@@ -59,10 +47,10 @@ const DESKTOP_NAV_ITEMS: { id: AppTab; label: string }[] = [
 export function TopBar({
   activeTab,
   onSelectTab,
-  regionId,
+  region,
   regionMode,
   gpsStatus,
-  onSelectRegion,
+  onOpenRegionPicker,
   query,
   onQueryChange,
   selectedCategories,
@@ -87,26 +75,15 @@ export function TopBar({
           <h1 className="brand-wordmark">TROUVÉ</h1>
 
           <div className="region-switcher">
-            <div className="region-select-wrap">
-              <select
-                aria-label="Choisir la zone géographique"
-                className="region-select"
-                value={regionId}
-                onChange={(e) => {
-                  const next = e.target.value;
-                  if (isRegionId(next)) {
-                    onSelectRegion(next);
-                  }
-                }}
-              >
-                {REGIONS.map((region) => (
-                  <option key={region.id} value={region.id}>
-                    {getRegionDisplayLabel(region)}
-                  </option>
-                ))}
-              </select>
-              <ChevronDown size={15} className="region-select__chevron" aria-hidden="true" />
-            </div>
+            <button
+              type="button"
+              className="region-picker-trigger"
+              onClick={onOpenRegionPicker}
+              aria-label={`Changer de ville (actuelle : ${region.name})`}
+            >
+              <span className="region-picker-trigger__label">{region.name}</span>
+              <ChevronDown size={15} className="region-picker-trigger__chevron" aria-hidden="true" />
+            </button>
 
             {regionMode === 'auto' && gpsStatus === 'granted' && (
               <span className="region-gps-badge">
@@ -130,7 +107,7 @@ export function TopBar({
               className="search-field__input"
               value={query}
               onChange={(e) => onQueryChange(e.target.value)}
-              placeholder={SEARCH_PLACEHOLDER[regionId]}
+              placeholder={getSearchPlaceholder(region)}
               autoComplete="off"
             />
             {query && (

@@ -1,0 +1,503 @@
+{
+  "summary": {
+    "regionId": "marseille",
+    "regionName": "Marseille et Aix-en-Provence",
+    "totalFinalShops": 209,
+    "validationErrorsCount": 0,
+    "departmentsCovered": [
+      "13"
+    ],
+    "missingDepartments": []
+  },
+  "sources": {
+    "osm": {
+      "rawFetched": 140,
+      "afterSourceFilter": 94,
+      "excludedByOverrides": 0,
+      "droppedOutOfRegionOrInvalid": 0,
+      "normalizedCount": 94,
+      "fetchedAt": "2027-01-01T13:14:01Z"
+    },
+    "ademe": {
+      "rawFetched": 147,
+      "afterSourceFilter": 139,
+      "excludedByOverrides": 0,
+      "droppedOutOfRegionOrInvalid": 0,
+      "normalizedCount": 139,
+      "fetchedAt": "2027-01-01T13:14:02Z"
+    }
+  },
+  "normalizationDropped": {
+    "osm": 0,
+    "ademe": 0
+  },
+  "deduplication": {
+    "inputNormalizedRecords": 233,
+    "outputDeduplicatedShops": 209,
+    "mergedDuplicatesCount": 24,
+    "stageMatches": {
+      "siret": 1,
+      "contributor_id": 0,
+      "name_address": 1,
+      "geo_proximity": 22
+    },
+    "skippedDistantSiretCount": 13,
+    "skippedDistantSiretSample": [
+      {
+        "siret": "77567227221138",
+        "a": "ademe:3msPXrefNfJaXxLLybPsGj",
+        "b": "ademe:CwYRRbziQWqmu7qpDLiErn",
+        "distanceMeters": 42444.0
+      },
+      {
+        "siret": "77567227221138",
+        "a": "ademe:3msPXrefNfJaXxLLybPsGj",
+        "b": "ademe:maKpd3QctSNRH4auPQJTZx",
+        "distanceMeters": 22232.5
+      },
+      {
+        "siret": "77567227221138",
+        "a": "ademe:3msPXrefNfJaXxLLybPsGj",
+        "b": "ademe:8puMvrSQ5k2vHxz5mnXidB",
+        "distanceMeters": 17006.0
+      },
+      {
+        "siret": "77567227221138",
+        "a": "ademe:3msPXrefNfJaXxLLybPsGj",
+        "b": "ademe:N2zZhKWWvZA9s63qqEisDs",
+        "distanceMeters": 31472.9
+      },
+      {
+        "siret": "48877909100013",
+        "a": "ademe:gJYQXQrppGfiYemyuRSyMm",
+        "b": "ademe:Y3akALKyMYWfwfGN33hbXu",
+        "distanceMeters": 10289.1
+      },
+      {
+        "siret": "34953169900024",
+        "a": "ademe:F8msDSdP7JQNTv5bHqpuuK",
+        "b": "ademe:XFPXXKmDPp4ZyB6F4Zsxg4",
+        "distanceMeters": 1514.1
+      },
+      {
+        "siret": "39952459400013",
+        "a": "ademe:7Raf2yYHhLCK5hfCWj9xYe",
+        "b": "ademe:5BkPGiDmu7CSryaSPajWbG",
+        "distanceMeters": 6062.5
+      },
+      {
+        "siret": "39952459400013",
+        "a": "ademe:7Raf2yYHhLCK5hfCWj9xYe",
+        "b": "ademe:nom73uBYa5kpZxWr7xSiwF",
+        "distanceMeters": 3708.0
+      },
+      {
+        "siret": "39952459400013",
+        "a": "ademe:7Raf2yYHhLCK5hfCWj9xYe",
+        "b": "ademe:bnk6oWX7GFuG7zGcrrz6hA",
+        "distanceMeters": 8152.5
+      },
+      {
+        "siret": "75170343000015",
+        "a": "ademe:5nh4CaM9D8XbyzLodQUyPC",
+        "b": "ademe:LpvAfDEpwsUpXpLaZvYH56",
+        "distanceMeters": 6142.8
+      }
+    ],
+    "shopsWithConflicts": 12,
+    "conflictFieldCounts": {
+      "website": 4,
+      "shopType": 4,
+      "coordinates": 2,
+      "openingHours": 4
+    }
+  },
+  "overrides": {
+    "excludedPostDedup": 0,
+    "overriddenShops": 0,
+    "addedManualShops": 0
+  },
+  "distributions": {
+    "byDepartment": {
+      "13": 209
+    },
+    "byCountry": {
+      "FR": 209
+    },
+    "byCategory": {
+      "antiques_vintage": 101,
+      "books_media": 44,
+      "clothing": 132,
+      "electronics": 45,
+      "furniture": 44,
+      "general": 20,
+      "home_decor": 58,
+      "sports_outdoor": 38,
+      "toys_children": 43
+    },
+    "byShopType": {
+      "charity_shop": 23,
+      "depot_vente": 15,
+      "emmaus": 18,
+      "friperie": 28,
+      "general_second_hand": 70,
+      "recyclerie": 14,
+      "ressourcerie": 6,
+      "vintage_shop": 35
+    },
+    "byConfidence": {
+      "high": 34,
+      "low": 57,
+      "medium": 118
+    },
+    "dataSourceRefsCount": {
+      "ademe": 139,
+      "osm": 94
+    }
+  },
+  "completeness": {
+    "withAddress": 152,
+    "withOpeningHours": 80,
+    "withPhone": 62,
+    "withWebsite": 61,
+    "withWebsitePct": 29.2,
+    "withInstagramUrl": 30,
+    "withInstagramUrlPct": 14.4,
+    "withImages": 41,
+    "withImagesPct": 19.6,
+    "withMultiImages": 32,
+    "totalImages": 134,
+    "imagesBySource": {
+      "official_website": 134
+    },
+    "shopsWithImageBySource": {
+      "official_website": 41
+    }
+  },
+  "enrichment": {
+    "totalShops": 209,
+    "withWebsite": 61,
+    "withWebsitePct": 29.2,
+    "withInstagramUrl": 30,
+    "withInstagramUrlPct": 14.4,
+    "withImages": 41,
+    "withImagesPct": 19.6,
+    "withMultiImages": 32,
+    "totalImages": 134,
+    "imagesBySource": {
+      "official_website": 134
+    },
+    "shopsWithImageBySource": {
+      "official_website": 41
+    },
+    "runStats": {
+      "cacheVersion": 2,
+      "uniqueWebsitesFetchedOrCached": 1492,
+      "websitesOk": 1230,
+      "websitesRobotsBlocked": 8,
+      "websitesErrored": 254,
+      "addedInstagramFromWebsites": 25,
+      "addedWikimediaImages": 0,
+      "addedWebsiteImages": 134,
+      "addedWebsiteGalleryImages": 105,
+      "addedInstagramImages": 0,
+      "rejectedGenericBannerUrls": []
+    }
+  },
+  "conflictsSummary": {
+    "shopsWithConflicts": 12,
+    "conflictFieldCounts": {
+      "website": 4,
+      "shopType": 4,
+      "coordinates": 2,
+      "openingHours": 4
+    },
+    "sampleConflicts": [
+      {
+        "id": "mrs-13-cash-express-6be16f",
+        "name": "Cash Express",
+        "department": "13",
+        "conflicts": [
+          {
+            "field": "website",
+            "selected": "https://www.cashexpress.fr/magasin-marseille-rue-rome,272.html",
+            "values": [
+              {
+                "source": "osm",
+                "value": "https://www.cashexpress.fr/magasin-marseille-rue-rome,272.html"
+              },
+              {
+                "source": "ademe",
+                "value": "https://www.cashexpress.fr/produits-occasions/magasin-marseille-rue-rome,272.html"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "mrs-13-coeur-de-chineur-2c6f85",
+        "name": "Coeur de chineur",
+        "department": "13",
+        "conflicts": [
+          {
+            "field": "shopType",
+            "selected": "vintage_shop",
+            "values": [
+              {
+                "source": "osm",
+                "value": "vintage_shop"
+              },
+              {
+                "source": "ademe",
+                "value": "friperie"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "mrs-13-common-015d19",
+        "name": "Common",
+        "department": "13",
+        "conflicts": [
+          {
+            "field": "coordinates",
+            "maxDeltaMeters": 40.8,
+            "values": [
+              {
+                "source": "osm",
+                "latitude": 43.2911968,
+                "longitude": 5.3844417
+              },
+              {
+                "source": "ademe",
+                "latitude": 43.2912384,
+                "longitude": 5.383940700000001
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "mrs-13-cosmos-vintage-eeb4bf",
+        "name": "Cosmos Vintage",
+        "department": "13",
+        "conflicts": [
+          {
+            "field": "openingHours",
+            "selected": "Tu-Sa 12:00-18:00",
+            "values": [
+              {
+                "source": "osm",
+                "value": "Tu-Sa 12:00-18:00"
+              },
+              {
+                "source": "ademe",
+                "value": "mardi: de: 10h30 à: 18h30, mercredi: de: 10h30 à: 18h30, jeudi: de: 10h30 à: 18h30, vendredi: de: 10h30 à: 18h30, samedi: de: 10h30 à: 18h30, dimanche:"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "mrs-13-delegation-territoriale-metr-cccab4",
+        "name": "Délégation Territoriale Metropole Aix Marseille Provence 2' 'Vestiaire",
+        "department": "13",
+        "conflicts": [
+          {
+            "field": "shopType",
+            "selected": "charity_shop",
+            "values": [
+              {
+                "source": "ademe",
+                "value": "charity_shop"
+              },
+              {
+                "source": "ademe",
+                "value": "recyclerie"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "mrs-13-humana-c30f29",
+        "name": "Humana",
+        "department": "13",
+        "conflicts": [
+          {
+            "field": "openingHours",
+            "selected": "Mo-Sa 10:00-20:00; Su 12:00-20:00",
+            "values": [
+              {
+                "source": "osm",
+                "value": "Mo-Sa 10:00-20:00; Su 12:00-20:00"
+              },
+              {
+                "source": "ademe",
+                "value": "lundi: de: 10h00 à: 20h00, mardi: de: 10h00 à: 20h00, mercredi: de: 10h00 à: 20h00, jeudi: de: 10h00 à: 20h00, vendredi: de: 10h00 à: 20h00, samedi: de: 10h00 à: 20h00, dimanche: de: 12h00 à: 20h00"
+              }
+            ]
+          },
+          {
+            "field": "shopType",
+            "selected": "friperie",
+            "values": [
+              {
+                "source": "osm",
+                "value": "friperie"
+              },
+              {
+                "source": "ademe",
+                "value": "vintage_shop"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "mrs-13-joli-rouge-7c7705",
+        "name": "Joli Rouge",
+        "department": "13",
+        "conflicts": [
+          {
+            "field": "shopType",
+            "selected": "vintage_shop",
+            "values": [
+              {
+                "source": "osm",
+                "value": "vintage_shop"
+              },
+              {
+                "source": "ademe",
+                "value": "friperie"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "mrs-13-l-atelier-depot-vente-b38711",
+        "name": "L'atelier Dépôt-Vente",
+        "department": "13",
+        "conflicts": [
+          {
+            "field": "openingHours",
+            "selected": "Tu-Sa 09:00-12:00, 15:30-18:00; Su 10:00-12:00",
+            "values": [
+              {
+                "source": "osm",
+                "value": "Tu-Sa 09:00-12:00, 15:30-18:00; Su 10:00-12:00"
+              },
+              {
+                "source": "ademe",
+                "value": "dimanche: de: 09h00 à: 12h00, mardi: de: 09h00 à: 12h00, de: 15h30 à: 18h30, mercredi: de: 09h00 à: 12h00, de: 15h30 à: 18h30, jeudi: de: 09h00 à: 12h00, de: 15h30 à: 18h30, vendredi: de: 09h00 à: 12h00, de: 15h30 à: 18h30, samedi: de: 09h00 à: 12h00, de: 15h30 à: 18h30"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "mrs-13-ordi-solidaire-97f965",
+        "name": "Ordi Solidaire",
+        "department": "13",
+        "conflicts": [
+          {
+            "field": "website",
+            "selected": "https://www.ordi-solidaire.fr/",
+            "values": [
+              {
+                "source": "osm",
+                "value": "http://marseille.ordi-solidaire.fr/"
+              },
+              {
+                "source": "ademe",
+                "value": "https://www.ordi-solidaire.fr/"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "mrs-13-recyclerie-sportive-01c061",
+        "name": "Recyclerie Sportive",
+        "department": "13",
+        "conflicts": [
+          {
+            "field": "website",
+            "selected": "https://recyclerie-sportive.org/",
+            "values": [
+              {
+                "source": "osm",
+                "value": "https://recyclerie-sportive.org/"
+              },
+              {
+                "source": "ademe",
+                "value": "https://recyclerie-sportive.org/ma-recyclerie-sportive/ma-rs-la-plus-proche/marseille-bougainville/"
+              }
+            ]
+          },
+          {
+            "field": "openingHours",
+            "selected": "We 14:00-19:00; Fr-Sa 14:00-18:00",
+            "values": [
+              {
+                "source": "osm",
+                "value": "We 14:00-19:00; Fr-Sa 14:00-18:00"
+              },
+              {
+                "source": "ademe",
+                "value": "Mercredi : 11h-13h 14h-19h Vendredi et Samedi : 10h-13h 14h-18h"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "mrs-13-recyclodrome-457199",
+        "name": "Recyclodrome",
+        "department": "13",
+        "conflicts": [
+          {
+            "field": "website",
+            "selected": "https://www.recyclodrome.org/",
+            "values": [
+              {
+                "source": "osm",
+                "value": "https://www.recyclodrome.org/"
+              },
+              {
+                "source": "ademe",
+                "value": "https://www.marseille-tourisme.com/offres/ressourcerie-de-noailles-la-brigaille-marseille-1er-fr-3382476/"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "mrs-13-santa-marius-f876c3",
+        "name": "Santa Marius",
+        "department": "13",
+        "conflicts": [
+          {
+            "field": "coordinates",
+            "maxDeltaMeters": 35.7,
+            "values": [
+              {
+                "source": "osm",
+                "latitude": 43.2850663,
+                "longitude": 5.3607892
+              },
+              {
+                "source": "ademe",
+                "latitude": 43.2849086,
+                "longitude": 5.3604055
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "validationErrors": []
+}

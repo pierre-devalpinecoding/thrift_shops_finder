@@ -1,0 +1,670 @@
+{
+  "summary": {
+    "regionId": "rouen",
+    "regionName": "Rouen et alentours",
+    "totalFinalShops": 111,
+    "validationErrorsCount": 0,
+    "departmentsCovered": [
+      "27",
+      "76"
+    ],
+    "missingDepartments": []
+  },
+  "sources": {
+    "osm": {
+      "rawFetched": 113,
+      "afterSourceFilter": 72,
+      "excludedByOverrides": 0,
+      "droppedOutOfRegionOrInvalid": 0,
+      "normalizedCount": 72,
+      "fetchedAt": "2027-01-01T13:15:50Z"
+    },
+    "ademe": {
+      "rawFetched": 67,
+      "afterSourceFilter": 62,
+      "excludedByOverrides": 0,
+      "droppedOutOfRegionOrInvalid": 0,
+      "normalizedCount": 62,
+      "fetchedAt": "2027-01-01T13:15:50Z"
+    }
+  },
+  "normalizationDropped": {
+    "osm": 0,
+    "ademe": 0
+  },
+  "deduplication": {
+    "inputNormalizedRecords": 134,
+    "outputDeduplicatedShops": 111,
+    "mergedDuplicatesCount": 23,
+    "stageMatches": {
+      "siret": 7,
+      "contributor_id": 0,
+      "name_address": 3,
+      "geo_proximity": 13
+    },
+    "skippedDistantSiretCount": 4,
+    "skippedDistantSiretSample": [
+      {
+        "siret": "90144266500039",
+        "a": "ademe:S4oNGkKW8xNhqTAo7EjehG",
+        "b": "ademe:UScrHBNYfNv47gjKpnm6RP",
+        "distanceMeters": 3886.0
+      },
+      {
+        "siret": "39244264600023",
+        "a": "ademe:SN53fsbaBMGizEcAML5APR",
+        "b": "ademe:n69QBCsXgJF5hHWwbwpAwa",
+        "distanceMeters": 12820.9
+      },
+      {
+        "siret": "39949658700011",
+        "a": "ademe:GsgPTMgDxdoFzW9E4U8kYi",
+        "b": "ademe:KEJvLGVZWbshwrqZYuVuEL",
+        "distanceMeters": 7163.2
+      },
+      {
+        "siret": "33166086000072",
+        "a": "ademe:TYEf9DGmdRcqBp3ughfFYd",
+        "b": "ademe:Jmm4bgyTHfwsjhzSJyJt4A",
+        "distanceMeters": 3520.8
+      }
+    ],
+    "shopsWithConflicts": 14,
+    "conflictFieldCounts": {
+      "openingHours": 7,
+      "coordinates": 7,
+      "website": 6,
+      "phone": 2,
+      "shopType": 2,
+      "instagramUrl": 1
+    }
+  },
+  "overrides": {
+    "excludedPostDedup": 0,
+    "overriddenShops": 0,
+    "addedManualShops": 0
+  },
+  "distributions": {
+    "byDepartment": {
+      "76": 109,
+      "27": 2
+    },
+    "byCountry": {
+      "FR": 111
+    },
+    "byCategory": {
+      "antiques_vintage": 49,
+      "books_media": 20,
+      "clothing": 49,
+      "electronics": 20,
+      "furniture": 28,
+      "general": 20,
+      "home_decor": 30,
+      "sports_outdoor": 20,
+      "toys_children": 17
+    },
+    "byShopType": {
+      "charity_shop": 3,
+      "depot_vente": 8,
+      "emmaus": 5,
+      "friperie": 10,
+      "general_second_hand": 43,
+      "recyclerie": 15,
+      "ressourcerie": 3,
+      "vintage_shop": 24
+    },
+    "byConfidence": {
+      "high": 29,
+      "low": 29,
+      "medium": 53
+    },
+    "dataSourceRefsCount": {
+      "ademe": 62,
+      "osm": 72
+    }
+  },
+  "completeness": {
+    "withAddress": 82,
+    "withOpeningHours": 56,
+    "withPhone": 57,
+    "withWebsite": 61,
+    "withWebsitePct": 55.0,
+    "withInstagramUrl": 33,
+    "withInstagramUrlPct": 29.7,
+    "withImages": 42,
+    "withImagesPct": 37.8,
+    "withMultiImages": 35,
+    "totalImages": 147,
+    "imagesBySource": {
+      "official_website": 145,
+      "osm_tag": 2
+    },
+    "shopsWithImageBySource": {
+      "official_website": 42,
+      "osm_tag": 2
+    }
+  },
+  "enrichment": {
+    "totalShops": 111,
+    "withWebsite": 61,
+    "withWebsitePct": 55.0,
+    "withInstagramUrl": 33,
+    "withInstagramUrlPct": 29.7,
+    "withImages": 42,
+    "withImagesPct": 37.8,
+    "withMultiImages": 35,
+    "totalImages": 147,
+    "imagesBySource": {
+      "official_website": 145,
+      "osm_tag": 2
+    },
+    "shopsWithImageBySource": {
+      "official_website": 42,
+      "osm_tag": 2
+    },
+    "runStats": {
+      "cacheVersion": 2,
+      "uniqueWebsitesFetchedOrCached": 1492,
+      "websitesOk": 1230,
+      "websitesRobotsBlocked": 8,
+      "websitesErrored": 254,
+      "addedInstagramFromWebsites": 22,
+      "addedWikimediaImages": 0,
+      "addedWebsiteImages": 145,
+      "addedWebsiteGalleryImages": 119,
+      "addedInstagramImages": 0,
+      "rejectedGenericBannerUrls": []
+    }
+  },
+  "conflictsSummary": {
+    "shopsWithConflicts": 14,
+    "conflictFieldCounts": {
+      "openingHours": 7,
+      "coordinates": 7,
+      "website": 6,
+      "phone": 2,
+      "shopType": 2,
+      "instagramUrl": 1
+    },
+    "sampleConflicts": [
+      {
+        "id": "uro-76-30-secondes-a7bf86",
+        "name": "30 secondes",
+        "department": "76",
+        "conflicts": [
+          {
+            "field": "openingHours",
+            "selected": "Tu-Fr 12:00-19:00; Sa 11:00-19:00",
+            "values": [
+              {
+                "source": "osm",
+                "value": "Tu-Fr 12:00-19:00; Sa 11:00-19:00"
+              },
+              {
+                "source": "ademe",
+                "value": "mardi: de: 12h00 à: 19h00, mercredi: de: 12h00 à: 19h00, jeudi: de: 12h00 à: 19h00, vendredi: de: 12h00 à: 19h00, samedi: de: 11h00 à: 19h00"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "uro-76-au-vide-grenier-812e3e",
+        "name": "Au Vide Grenier",
+        "department": "76",
+        "conflicts": [
+          {
+            "field": "coordinates",
+            "maxDeltaMeters": 37.3,
+            "values": [
+              {
+                "source": "osm",
+                "latitude": 49.4900085,
+                "longitude": 1.0423267
+              },
+              {
+                "source": "ademe",
+                "latitude": 49.4897661,
+                "longitude": 1.0419697
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "uro-76-cash-express-e2e029",
+        "name": "Cash Express",
+        "department": "76",
+        "conflicts": [
+          {
+            "field": "website",
+            "selected": "https://www.cashexpress.fr/magasin-rouen-saint-sever,311.html",
+            "values": [
+              {
+                "source": "osm",
+                "value": "https://www.cashexpress.fr/magasin-rouen-saint-sever,311.html"
+              },
+              {
+                "source": "ademe",
+                "value": "https://www.cashexpress.fr/produits-occasions/magasin-rouen-saint-sever,311.html"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "uro-76-cash-express-37b7c9",
+        "name": "Cash Express",
+        "department": "76",
+        "conflicts": [
+          {
+            "field": "website",
+            "selected": "https://www.cashexpress.fr/",
+            "values": [
+              {
+                "source": "osm",
+                "value": "https://www.cashexpress.fr/"
+              },
+              {
+                "source": "ademe",
+                "value": "https://www.cashexpress.fr/produits-occasions/magasin-rouen-republique,257.html"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "uro-76-easy-cash-299054",
+        "name": "Easy Cash",
+        "department": "76",
+        "conflicts": [
+          {
+            "field": "coordinates",
+            "maxDeltaMeters": 36.7,
+            "values": [
+              {
+                "source": "osm",
+                "latitude": 49.4194929,
+                "longitude": 1.0423523
+              },
+              {
+                "source": "ademe",
+                "latitude": 49.4192375530813,
+                "longitude": 1.0426744935777499
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "uro-76-emmaus-0ccf25",
+        "name": "Emmaüs",
+        "department": "76",
+        "conflicts": [
+          {
+            "field": "website",
+            "selected": "https://emmaus-france.org/boutique/emmaus-notre-dame-de-bondeville-communaute-emmaus-rouen/",
+            "values": [
+              {
+                "source": "osm",
+                "value": "https://emmaus-france.org/boutique/emmaus-notre-dame-de-bondeville-communaute-emmaus-rouen/"
+              },
+              {
+                "source": "ademe",
+                "value": "https://www.emmaus-rouen.com/"
+              }
+            ]
+          },
+          {
+            "field": "openingHours",
+            "selected": "Tu-Fr 13:30-17:00; Sa 10:00-12:00,13:30-17:00",
+            "values": [
+              {
+                "source": "osm",
+                "value": "Tu-Fr 13:30-17:00; Sa 10:00-12:00,13:30-17:00"
+              },
+              {
+                "source": "ademe",
+                "value": "Du lundi au samedi de 8h à 18h"
+              }
+            ]
+          },
+          {
+            "field": "coordinates",
+            "maxDeltaMeters": 36.2,
+            "values": [
+              {
+                "source": "osm",
+                "latitude": 49.4793912,
+                "longitude": 1.0589694
+              },
+              {
+                "source": "ademe",
+                "latitude": 49.4794576,
+                "longitude": 1.0594602
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "uro-76-envie-d8197b",
+        "name": "Envie",
+        "department": "76",
+        "conflicts": [
+          {
+            "field": "website",
+            "selected": "https://normandie.envie.org",
+            "values": [
+              {
+                "source": "osm",
+                "value": "https://normandie.envie.org"
+              },
+              {
+                "source": "ademe",
+                "value": "https://envie76-27.envie.org/"
+              }
+            ]
+          },
+          {
+            "field": "openingHours",
+            "selected": "Mo 14:00-19:00; Tu-Sa 09:30-12:00, 14:00-19:00",
+            "values": [
+              {
+                "source": "osm",
+                "value": "Mo 14:00-19:00; Tu-Sa 09:30-12:00, 14:00-19:00"
+              },
+              {
+                "source": "ademe",
+                "value": "Mo 14:00-19:00; Tu-Fr 09:30-12:00, 14:00-19:00; Sa 09:30-12:30, 14:00-18:30"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "uro-76-frip-co-54adf4",
+        "name": "Frip & Co",
+        "department": "76",
+        "conflicts": [
+          {
+            "field": "phone",
+            "selected": "+33 2 35 98 31 54",
+            "values": [
+              {
+                "source": "osm",
+                "value": "+33 2 35 98 31 54"
+              },
+              {
+                "source": "ademe",
+                "value": "+33 2 32 10 34 81"
+              }
+            ]
+          },
+          {
+            "field": "openingHours",
+            "selected": "Tu-Sa 10:00-19:00; Mo 14:00-18:00",
+            "values": [
+              {
+                "source": "osm",
+                "value": "Tu-Sa 10:00-19:00; Mo 14:00-18:00"
+              },
+              {
+                "source": "ademe",
+                "value": "lundi: de: 14h30 à: 18h00, mardi: de: 10h00 à: 19h00, mercredi: de: 10h00 à: 19h00, jeudi: de: 10h00 à: 19h00, vendredi: de: 10h00 à: 19h00, samedi: de: 10h00 à: 19h00"
+              }
+            ]
+          },
+          {
+            "field": "shopType",
+            "selected": "friperie",
+            "values": [
+              {
+                "source": "osm",
+                "value": "friperie"
+              },
+              {
+                "source": "ademe",
+                "value": "recyclerie"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "uro-76-frip-co-family-8047f7",
+        "name": "Frip & Co Family",
+        "department": "76",
+        "conflicts": [
+          {
+            "field": "phone",
+            "selected": "+33 2 76 00 02 87",
+            "values": [
+              {
+                "source": "osm",
+                "value": "+33 2 76 00 02 87"
+              },
+              {
+                "source": "ademe",
+                "value": "+33 2 76 08 33 06"
+              }
+            ]
+          },
+          {
+            "field": "website",
+            "selected": "https://solidarite-textiles.fr/fripandco/",
+            "values": [
+              {
+                "source": "osm",
+                "value": "https://solidarite-textiles.fr/fripandco/"
+              },
+              {
+                "source": "ademe",
+                "value": "https://www.facebook.com/fripandcorouen/?locale=fr_FR"
+              }
+            ]
+          },
+          {
+            "field": "shopType",
+            "selected": "friperie",
+            "values": [
+              {
+                "source": "osm",
+                "value": "friperie"
+              },
+              {
+                "source": "ademe",
+                "value": "recyclerie"
+              }
+            ]
+          },
+          {
+            "field": "coordinates",
+            "maxDeltaMeters": 165.1,
+            "values": [
+              {
+                "source": "osm",
+                "latitude": 49.4311733,
+                "longitude": 1.0871803
+              },
+              {
+                "source": "ademe",
+                "latitude": 49.43224599999999,
+                "longitude": 1.088758
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "uro-76-grain-de-folie-8682f8",
+        "name": "Grain de Folie",
+        "department": "76",
+        "conflicts": [
+          {
+            "field": "openingHours",
+            "selected": "lundi: de: 14h30 à: 19h00, mardi: de: 10h00 à: 13h00, de: 14h30 à: 19h00, mercredi: de: 10h00 à: 13h00, de: 14h30 à: 19h00, jeudi: de: 10h00 à: 13h00, de: 14h30 à: 19h00, vendredi: de: 10h00 à: 13h00, de: 14h30 à: 19h00, samedi: de: 10h00 à: 13h00, de: 14h30 à: 19h00",
+            "values": [
+              {
+                "source": "ademe",
+                "value": "lundi: de: 14h30 à: 19h00, mardi: de: 10h00 à: 13h00, de: 14h30 à: 19h00, mercredi: de: 10h00 à: 13h00, de: 14h30 à: 19h00, jeudi: de: 10h00 à: 13h00, de: 14h30 à: 19h00, vendredi: de: 10h00 à: 13h00, de: 14h30 à: 19h00, samedi: de: 10h00 à: 13h00, de: 14h30 à: 19h00"
+              },
+              {
+                "source": "ademe",
+                "value": "lundi: de: 14h30 à: 19h00, mardi: de: 10h00 à: 13h00, de: 14h30 à: 19h00, mercredi: de: 10h00 à: 13h00, de: 14h30 à: 19h00, jeudi: de: 10h00 à: 13h00, de: 14h30 à: 19h00, vendredi: de: 10h00 à: 13h00, de: 14h30 à: 19h00, samedi: de: 10h00 à: 13h00, de: 14h30 à: 19h00, dimanche:"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "uro-76-la-brocante-3e60d1",
+        "name": "La Brocante",
+        "department": "76",
+        "conflicts": [
+          {
+            "field": "instagramUrl",
+            "selected": "https://www.instagram.com/labrocanterouen/",
+            "values": [
+              {
+                "source": "osm",
+                "value": "https://www.instagram.com/labrocanterouen/"
+              },
+              {
+                "source": "osm",
+                "value": "https://www.instagram.com/lautre.brocante/"
+              }
+            ]
+          },
+          {
+            "field": "coordinates",
+            "maxDeltaMeters": 73.4,
+            "values": [
+              {
+                "source": "osm",
+                "latitude": 49.4403636,
+                "longitude": 1.0920171
+              },
+              {
+                "source": "osm",
+                "latitude": 49.4407033,
+                "longitude": 1.0913238
+              },
+              {
+                "source": "osm",
+                "latitude": 49.4407456,
+                "longitude": 1.091189
+              },
+              {
+                "source": "ademe",
+                "latitude": 49.440657999999985,
+                "longitude": 1.091365
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "uro-76-le-depot-d-eve-1ab240",
+        "name": "Le Dépôt D'Eve",
+        "department": "76",
+        "conflicts": [
+          {
+            "field": "coordinates",
+            "maxDeltaMeters": 71.2,
+            "values": [
+              {
+                "source": "osm",
+                "latitude": 49.4413379,
+                "longitude": 1.0958538
+              },
+              {
+                "source": "ademe",
+                "latitude": 49.4410957,
+                "longitude": 1.0967657
+              },
+              {
+                "source": "ademe",
+                "latitude": 49.4413462,
+                "longitude": 1.0958934
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "uro-76-rosalie-0c436e",
+        "name": "RoSalie",
+        "department": "76",
+        "conflicts": [
+          {
+            "field": "website",
+            "selected": "https://rosalie-ebe.com",
+            "values": [
+              {
+                "source": "osm",
+                "value": "https://rosalie-ebe.com"
+              },
+              {
+                "source": "ademe",
+                "value": "https://sites.google.com/rosalie-ebe.fr/rosalie/accueil"
+              }
+            ]
+          },
+          {
+            "field": "openingHours",
+            "selected": "We-Fr 10:00-17:30",
+            "values": [
+              {
+                "source": "osm",
+                "value": "We-Fr 10:00-17:30"
+              },
+              {
+                "source": "ademe",
+                "value": "les mercredi, jeudi et vendredi après-midi de 12h30 à 17h30"
+              }
+            ]
+          },
+          {
+            "field": "coordinates",
+            "maxDeltaMeters": 186.7,
+            "values": [
+              {
+                "source": "osm",
+                "latitude": 49.4018454,
+                "longitude": 1.1113049
+              },
+              {
+                "source": "ademe",
+                "latitude": 49.402891,
+                "longitude": 1.113324
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "uro-76-tilt-vintage-bd91ad",
+        "name": "Tilt Vintage",
+        "department": "76",
+        "conflicts": [
+          {
+            "field": "openingHours",
+            "selected": "Mo-Sa 11:00-19:00",
+            "values": [
+              {
+                "source": "osm",
+                "value": "Mo-Sa 11:00-19:00"
+              },
+              {
+                "source": "ademe",
+                "value": "lundi: de: 10h45 à: 1315, de: 14h30 à: 19h00, mardi: de: 10h30 à: 1315, de: 14h30 à: 19h00, mercredi: de: 10h30 à: 19h00, jeudi: de: 10h30 à: 1315, de: 14h30 à: 19h00, vendredi: de: 10h30 à: 19h00, samedi: de: 10h30 à: 19h30"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "validationErrors": []
+}

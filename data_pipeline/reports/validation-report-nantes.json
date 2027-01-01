@@ -1,0 +1,970 @@
+{
+  "summary": {
+    "regionId": "nantes",
+    "regionName": "Nantes et alentours",
+    "totalFinalShops": 208,
+    "validationErrorsCount": 0,
+    "departmentsCovered": [
+      "44"
+    ],
+    "missingDepartments": []
+  },
+  "sources": {
+    "osm": {
+      "rawFetched": 191,
+      "afterSourceFilter": 138,
+      "excludedByOverrides": 0,
+      "droppedOutOfRegionOrInvalid": 0,
+      "normalizedCount": 138,
+      "fetchedAt": "2027-01-01T13:14:39Z"
+    },
+    "ademe": {
+      "rawFetched": 130,
+      "afterSourceFilter": 113,
+      "excludedByOverrides": 0,
+      "droppedOutOfRegionOrInvalid": 0,
+      "normalizedCount": 113,
+      "fetchedAt": "2027-01-01T13:14:40Z"
+    }
+  },
+  "normalizationDropped": {
+    "osm": 0,
+    "ademe": 0
+  },
+  "deduplication": {
+    "inputNormalizedRecords": 251,
+    "outputDeduplicatedShops": 208,
+    "mergedDuplicatesCount": 43,
+    "stageMatches": {
+      "siret": 15,
+      "contributor_id": 0,
+      "name_address": 0,
+      "geo_proximity": 28
+    },
+    "skippedDistantSiretCount": 2,
+    "skippedDistantSiretSample": [
+      {
+        "siret": "84229568500023",
+        "a": "ademe:QDb3gBE7WJ2GnNvZq7FFFa",
+        "b": "ademe:RYvS8gYtTEPpBjiiCtUAM3",
+        "distanceMeters": 10556.0
+      },
+      {
+        "siret": "45153371500020",
+        "a": "ademe:XveHoHupswE6pVQYSktAAt",
+        "b": "ademe:TuDWVVHVuu4j2urEof6bbe",
+        "distanceMeters": 4006.3
+      }
+    ],
+    "shopsWithConflicts": 27,
+    "conflictFieldCounts": {
+      "website": 5,
+      "openingHours": 19,
+      "shopType": 8,
+      "coordinates": 6,
+      "phone": 1
+    }
+  },
+  "overrides": {
+    "excludedPostDedup": 0,
+    "overriddenShops": 0,
+    "addedManualShops": 0
+  },
+  "distributions": {
+    "byDepartment": {
+      "44": 208
+    },
+    "byCountry": {
+      "FR": 208
+    },
+    "byCategory": {
+      "antiques_vintage": 99,
+      "books_media": 50,
+      "clothing": 101,
+      "electronics": 48,
+      "furniture": 36,
+      "general": 12,
+      "home_decor": 39,
+      "sports_outdoor": 29,
+      "toys_children": 45
+    },
+    "byShopType": {
+      "charity_shop": 14,
+      "depot_vente": 8,
+      "emmaus": 1,
+      "friperie": 41,
+      "general_second_hand": 97,
+      "recyclerie": 24,
+      "ressourcerie": 2,
+      "vintage_shop": 21
+    },
+    "byConfidence": {
+      "high": 38,
+      "low": 98,
+      "medium": 72
+    },
+    "dataSourceRefsCount": {
+      "ademe": 113,
+      "osm": 138
+    }
+  },
+  "completeness": {
+    "withAddress": 110,
+    "withOpeningHours": 137,
+    "withPhone": 117,
+    "withWebsite": 129,
+    "withWebsitePct": 62.0,
+    "withInstagramUrl": 84,
+    "withInstagramUrlPct": 40.4,
+    "withImages": 88,
+    "withImagesPct": 42.3,
+    "withMultiImages": 66,
+    "totalImages": 285,
+    "imagesBySource": {
+      "official_website": 278,
+      "osm_tag": 6,
+      "wikimedia_commons": 1
+    },
+    "shopsWithImageBySource": {
+      "official_website": 85,
+      "osm_tag": 6,
+      "wikimedia_commons": 1
+    }
+  },
+  "enrichment": {
+    "totalShops": 208,
+    "withWebsite": 129,
+    "withWebsitePct": 62.0,
+    "withInstagramUrl": 84,
+    "withInstagramUrlPct": 40.4,
+    "withImages": 88,
+    "withImagesPct": 42.3,
+    "withMultiImages": 66,
+    "totalImages": 285,
+    "imagesBySource": {
+      "official_website": 278,
+      "osm_tag": 6,
+      "wikimedia_commons": 1
+    },
+    "shopsWithImageBySource": {
+      "official_website": 85,
+      "osm_tag": 6,
+      "wikimedia_commons": 1
+    },
+    "runStats": {
+      "cacheVersion": 2,
+      "uniqueWebsitesFetchedOrCached": 1492,
+      "websitesOk": 1230,
+      "websitesRobotsBlocked": 8,
+      "websitesErrored": 254,
+      "addedInstagramFromWebsites": 39,
+      "addedWikimediaImages": 1,
+      "addedWebsiteImages": 278,
+      "addedWebsiteGalleryImages": 223,
+      "addedInstagramImages": 0,
+      "rejectedGenericBannerUrls": []
+    }
+  },
+  "conflictsSummary": {
+    "shopsWithConflicts": 27,
+    "conflictFieldCounts": {
+      "website": 5,
+      "openingHours": 19,
+      "shopType": 8,
+      "coordinates": 6,
+      "phone": 1
+    },
+    "sampleConflicts": [
+      {
+        "id": "nte-44-afb-shop-solilab-afb-atlanti-1d4174",
+        "name": "AfB Shop Solilab - AfB Atlantique",
+        "department": "44",
+        "conflicts": [
+          {
+            "field": "website",
+            "selected": "https://www.afbshop.fr/boutiques/afb-nantes-solilab",
+            "values": [
+              {
+                "source": "osm",
+                "value": "https://www.afbshop.fr/boutiques/afb-nantes-solilab"
+              },
+              {
+                "source": "ademe",
+                "value": "https://www.ecossolies.fr/solilab/magasin/"
+              }
+            ]
+          },
+          {
+            "field": "openingHours",
+            "selected": "Tu-Th 10:00-15:00",
+            "values": [
+              {
+                "source": "osm",
+                "value": "Tu-Th 10:00-15:00"
+              },
+              {
+                "source": "ademe",
+                "value": "Du lundi au vendredi : 10h00-13h00, 14h00-18h00"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "nte-44-air-livre-2-34ee9a",
+        "name": "Air livre 2",
+        "department": "44",
+        "conflicts": [
+          {
+            "field": "openingHours",
+            "selected": "Mo-Fr 09:30-12:45,14:00-17:30; Th 14:00-17:30",
+            "values": [
+              {
+                "source": "osm",
+                "value": "Mo-Fr 09:30-12:45,14:00-17:30; Th 14:00-17:30"
+              },
+              {
+                "source": "ademe",
+                "value": "Mo-Fr 09:00-13:00,14:30-18:30"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "nte-44-aux-fringues-malins-ced7fb",
+        "name": "Aux fringués malins",
+        "department": "44",
+        "conflicts": [
+          {
+            "field": "openingHours",
+            "selected": "Tu-We 15:00-18:00; Fr 15:00-18:00; Sa 10:00-12:30",
+            "values": [
+              {
+                "source": "osm",
+                "value": "Tu-We 15:00-18:00; Fr 15:00-18:00; Sa 10:00-12:30"
+              },
+              {
+                "source": "ademe",
+                "value": "Mardi 15:00-18:00 Mercredi 15:00-18:00 Vendredi 15:00-18:00 Samedi 10:00-12:30"
+              }
+            ]
+          },
+          {
+            "field": "shopType",
+            "selected": "friperie",
+            "values": [
+              {
+                "source": "osm",
+                "value": "friperie"
+              },
+              {
+                "source": "ademe",
+                "value": "recyclerie"
+              }
+            ]
+          },
+          {
+            "field": "coordinates",
+            "maxDeltaMeters": 33.0,
+            "values": [
+              {
+                "source": "osm",
+                "latitude": 47.2538077,
+                "longitude": -1.3864311
+              },
+              {
+                "source": "ademe",
+                "latitude": 47.254075,
+                "longitude": -1.3862409999999998
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "nte-44-bain-de-midi-250faf",
+        "name": "Bain de midi",
+        "department": "44",
+        "conflicts": [
+          {
+            "field": "openingHours",
+            "selected": "Tu-Fr 13:00-18:30; Sa 11:00-13:00,14:00-18:30",
+            "values": [
+              {
+                "source": "osm",
+                "value": "Tu-Fr 13:00-18:30; Sa 11:00-13:00,14:00-18:30"
+              },
+              {
+                "source": "ademe",
+                "value": "mardi: de: 13h00 à: 18h30, mercredi: de: 13h00 à: 18h30, jeudi: de: 13h00 à: 18h30, vendredi: de: 13h00 à: 18h30, samedi: de: 10h30 à: 18h30"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "nte-44-deja-610db3",
+        "name": "Déjà",
+        "department": "44",
+        "conflicts": [
+          {
+            "field": "openingHours",
+            "selected": "Tu-Fr 13:00-18:30; Sa 11:00-18:30",
+            "values": [
+              {
+                "source": "osm",
+                "value": "Tu-Fr 13:00-18:30; Sa 11:00-18:30"
+              },
+              {
+                "source": "ademe",
+                "value": "mercredi: de: 13h00 à: 18h30, jeudi: de: 13h00 à: 18h30, vendredi: de: 13h00 à: 18h30, samedi: de: 11h00 à: 18h30, dimanche:"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "nte-44-ding-fring-marsauderies-5c8238",
+        "name": "Ding-Fring Marsauderies",
+        "department": "44",
+        "conflicts": [
+          {
+            "field": "shopType",
+            "selected": "friperie",
+            "values": [
+              {
+                "source": "osm",
+                "value": "friperie"
+              },
+              {
+                "source": "ademe",
+                "value": "recyclerie"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "nte-44-envie-autonomie-a4cc08",
+        "name": "Envie Autonomie",
+        "department": "44",
+        "conflicts": [
+          {
+            "field": "coordinates",
+            "maxDeltaMeters": 38.3,
+            "values": [
+              {
+                "source": "osm",
+                "latitude": 47.25696,
+                "longitude": -1.497
+              },
+              {
+                "source": "ademe",
+                "latitude": 47.2569007873535,
+                "longitude": -1.497499942779541
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "nte-44-frip-in-shop-0fb40d",
+        "name": "Frip'in Shop",
+        "department": "44",
+        "conflicts": [
+          {
+            "field": "openingHours",
+            "selected": "Mo-Fr 11:00-13:00,13:45-19:00; Sa 10:30-13:00,13:45-19:00",
+            "values": [
+              {
+                "source": "osm",
+                "value": "Mo-Fr 11:00-13:00,13:45-19:00; Sa 10:30-13:00,13:45-19:00"
+              },
+              {
+                "source": "ademe",
+                "value": "lundi: de: 10h30 à: 12h30, de: 13h30 à: 19h00, mardi: de: 10h30 à: 12h30, de: 13h30 à: 19h00, mercredi: de: 10h30 à: 12h30, de: 13h30 à: 19h00, jeudi: de: 10h30 à: 12h30, de: 13h30 à: 19h00, vendredi: de: 10h30 à: 12h30, de: 13h30 à: 19h00, samedi: de: 10h30 à: 19h00"
+              }
+            ]
+          },
+          {
+            "field": "coordinates",
+            "maxDeltaMeters": 50.5,
+            "values": [
+              {
+                "source": "osm",
+                "latitude": 47.2198867,
+                "longitude": -1.5495427
+              },
+              {
+                "source": "ademe",
+                "latitude": 47.2202949,
+                "longitude": -1.54925
+              },
+              {
+                "source": "ademe",
+                "latitude": 47.21992699999999,
+                "longitude": -1.549549
+              },
+              {
+                "source": "ademe",
+                "latitude": 47.21992699999999,
+                "longitude": -1.549549
+              },
+              {
+                "source": "ademe",
+                "latitude": 47.21999100000001,
+                "longitude": -1.5495736
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "nte-44-gamecash-60d576",
+        "name": "Gamecash",
+        "department": "44",
+        "conflicts": [
+          {
+            "field": "phone",
+            "selected": "+33 2 52 10 05 61",
+            "values": [
+              {
+                "source": "osm",
+                "value": "+33 2 52 10 05 61"
+              },
+              {
+                "source": "ademe",
+                "value": "+33 2 40 19 33 24"
+              },
+              {
+                "source": "ademe",
+                "value": "+33 2 52 10 05 61"
+              }
+            ]
+          },
+          {
+            "field": "website",
+            "selected": "https://www.gamecash.fr/magasin-gamecash-nantes-m68.html",
+            "values": [
+              {
+                "source": "osm",
+                "value": "https://www.gamecash.fr/magasin-gamecash-nantes-m68.html"
+              },
+              {
+                "source": "ademe",
+                "value": "https://www.phonecash.fr/"
+              },
+              {
+                "source": "ademe",
+                "value": "https://www.phonecash.fr/"
+              },
+              {
+                "source": "ademe",
+                "value": "https://www.gamecash.fr/"
+              }
+            ]
+          },
+          {
+            "field": "openingHours",
+            "selected": "Mo 13:00-19:00; Tu-Sa 10:00-19:00",
+            "values": [
+              {
+                "source": "osm",
+                "value": "Mo 13:00-19:00; Tu-Sa 10:00-19:00"
+              },
+              {
+                "source": "osm",
+                "value": "Tu-Sa 10:00-13:00,14:00-19:00"
+              }
+            ]
+          },
+          {
+            "field": "coordinates",
+            "maxDeltaMeters": 91.9,
+            "values": [
+              {
+                "source": "osm",
+                "latitude": 47.2157156,
+                "longitude": -1.558482
+              },
+              {
+                "source": "osm",
+                "latitude": 47.2149315,
+                "longitude": -1.5580979
+              },
+              {
+                "source": "ademe",
+                "latitude": 47.2153143727839,
+                "longitude": -1.55814001853292
+              },
+              {
+                "source": "ademe",
+                "latitude": 47.2152269225934,
+                "longitude": -1.5582258492197
+              },
+              {
+                "source": "ademe",
+                "latitude": 47.2156982421875,
+                "longitude": -1.5584399700164795
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "nte-44-kilo-shop-e7f1ab",
+        "name": "Kilo Shop",
+        "department": "44",
+        "conflicts": [
+          {
+            "field": "openingHours",
+            "selected": "Tu-Sa 10:30-19:00; Mo 14:00-19:00",
+            "values": [
+              {
+                "source": "osm",
+                "value": "Tu-Sa 10:30-19:00; Mo 14:00-19:00"
+              },
+              {
+                "source": "ademe",
+                "value": "lundi: de: 14h30 à: 19h00, mardi: de: 10h30 à: 19h00, mercredi: de: 10h30 à: 19h00, jeudi: de: 10h30 à: 19h00, vendredi: de: 10h30 à: 19h00, samedi: de: 10h30 à: 19h00"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "nte-44-la-boite-a-recup-nantes-d8f562",
+        "name": "La Boîte à récup (Nantes)",
+        "department": "44",
+        "conflicts": [
+          {
+            "field": "openingHours",
+            "selected": "Mo,We-Sa 10:00-13:00,14:30-18:45",
+            "values": [
+              {
+                "source": "osm",
+                "value": "Mo,We-Sa 10:00-13:00,14:30-18:45"
+              },
+              {
+                "source": "ademe",
+                "value": "Mo,We-Sa 10:00-13:00,14:30-19:00"
+              }
+            ]
+          },
+          {
+            "field": "shopType",
+            "selected": "friperie",
+            "values": [
+              {
+                "source": "osm",
+                "value": "friperie"
+              },
+              {
+                "source": "ademe",
+                "value": "recyclerie"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "nte-44-la-reprise-90a675",
+        "name": "La Reprise",
+        "department": "44",
+        "conflicts": [
+          {
+            "field": "shopType",
+            "selected": "friperie",
+            "values": [
+              {
+                "source": "osm",
+                "value": "friperie"
+              },
+              {
+                "source": "ademe",
+                "value": "depot_vente"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "nte-44-la-ritournelle-28b135",
+        "name": "La Ritournelle",
+        "department": "44",
+        "conflicts": [
+          {
+            "field": "shopType",
+            "selected": "friperie",
+            "values": [
+              {
+                "source": "osm",
+                "value": "friperie"
+              },
+              {
+                "source": "ademe",
+                "value": "depot_vente"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "nte-44-le-p-tit-vestiaire-aa2485",
+        "name": "Le p'tit vestiaire",
+        "department": "44",
+        "conflicts": [
+          {
+            "field": "openingHours",
+            "selected": "Tu-Sa 15:00-19:00",
+            "values": [
+              {
+                "source": "osm",
+                "value": "Tu-Sa 15:00-19:00"
+              },
+              {
+                "source": "ademe",
+                "value": "mardi, jeudi et vendredi 15h30-19h mercredi et samedi 10h30-12h30 et 15h30-19h"
+              }
+            ]
+          },
+          {
+            "field": "coordinates",
+            "maxDeltaMeters": 31.1,
+            "values": [
+              {
+                "source": "osm",
+                "latitude": 47.187848,
+                "longitude": -1.6877163
+              },
+              {
+                "source": "ademe",
+                "latitude": 47.18760499999999,
+                "longitude": -1.6875119999999997
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "nte-44-le-petit-lieu-d7c811",
+        "name": "Le Petit Lieu",
+        "department": "44",
+        "conflicts": [
+          {
+            "field": "openingHours",
+            "selected": "Mo 10:00-18:30; We,Sa 10:00-12:30; Fr 10:00-17:00",
+            "values": [
+              {
+                "source": "osm",
+                "value": "Mo 10:00-18:30; We,Sa 10:00-12:30; Fr 10:00-17:00"
+              },
+              {
+                "source": "ademe",
+                "value": "Mo,Fr 10:00-17:00; We,Sa 10:00-12:30"
+              }
+            ]
+          },
+          {
+            "field": "shopType",
+            "selected": "friperie",
+            "values": [
+              {
+                "source": "osm",
+                "value": "friperie"
+              },
+              {
+                "source": "ademe",
+                "value": "recyclerie"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "nte-44-le-transistore-8e8947",
+        "name": "Le TransiStore",
+        "department": "44",
+        "conflicts": [
+          {
+            "field": "website",
+            "selected": "https://www.letransistore.org/boutique",
+            "values": [
+              {
+                "source": "osm",
+                "value": "https://www.letransistore.org/boutique"
+              },
+              {
+                "source": "ademe",
+                "value": "https://www.letransistore.org/"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "nte-44-les-puces-du-wattignies-622abf",
+        "name": "Les Puces du Wattignies",
+        "department": "44",
+        "conflicts": [
+          {
+            "field": "openingHours",
+            "selected": "Tu-Sa 14:00-19:00",
+            "values": [
+              {
+                "source": "osm",
+                "value": "Tu-Sa 14:00-19:00"
+              },
+              {
+                "source": "ademe",
+                "value": "dimanche: de: 14h30 à: 2100, lundi: de: 17h30 à: 2300, mardi: de: 17h30 à: 2300, mercredi: de: 17h30 à: 2300, jeudi: de: 17h30 à: 2300, vendredi: de: 17h30 à: 2300, samedi: de: 17h30 à: 2300"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "nte-44-little-octopus-vintage-78e18e",
+        "name": "Little Octopus Vintage",
+        "department": "44",
+        "conflicts": [
+          {
+            "field": "openingHours",
+            "selected": "Mo-Sa 11:00-19:00",
+            "values": [
+              {
+                "source": "osm",
+                "value": "Mo-Sa 11:00-19:00"
+              },
+              {
+                "source": "ademe",
+                "value": "lundi: de: 11h00 à: 19h00, mardi: de: 11h00 à: 19h00, mercredi: de: 11h00 à: 19h00, jeudi: de: 11h00 à: 19h00, vendredi: de: 11h00 à: 19h00, samedi: de: 11h00 à: 19h00, dimanche:"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "nte-44-miss-recup-recycle-a582ee",
+        "name": "Miss récup & recycle",
+        "department": "44",
+        "conflicts": [
+          {
+            "field": "openingHours",
+            "selected": "Tu,We,Fr 10:30-13:00, Sa 10:30-18:00, Th 14:00-19:00, Tu,We,Fr 14:00-19:00",
+            "values": [
+              {
+                "source": "osm",
+                "value": "Tu,We,Fr 10:30-13:00, Sa 10:30-18:00, Th 14:00-19:00, Tu,We,Fr 14:00-19:00"
+              },
+              {
+                "source": "ademe",
+                "value": "Mardi-Mercredi-Vendredi 10h30 - 13h // 14h - 19h Jeudi 14h - 19h Samedi 10h30 - 18h"
+              }
+            ]
+          },
+          {
+            "field": "shopType",
+            "selected": "friperie",
+            "values": [
+              {
+                "source": "osm",
+                "value": "friperie"
+              },
+              {
+                "source": "ademe",
+                "value": "recyclerie"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "nte-44-photo-cine-reparation-2e20c9",
+        "name": "photo ciné réparation",
+        "department": "44",
+        "conflicts": [
+          {
+            "field": "website",
+            "selected": "https://photo-cine-reparation.com/a-propos/boutique-nantes",
+            "values": [
+              {
+                "source": "osm",
+                "value": "http://www.photo-cine-reparation.com"
+              },
+              {
+                "source": "ademe",
+                "value": "https://photo-cine-reparation.com/a-propos/boutique-nantes"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "nte-44-planete-occasion-4b6bd7",
+        "name": "Planète Occasion",
+        "department": "44",
+        "conflicts": [
+          {
+            "field": "openingHours",
+            "selected": "Mo-Sa 09:30-12:00,14:00-19:00",
+            "values": [
+              {
+                "source": "osm",
+                "value": "Mo-Sa 09:30-12:00,14:00-19:00"
+              },
+              {
+                "source": "ademe",
+                "value": "lundi: de: 09h30 à: 12h00, de: 14h30 à: 19h00, mardi: de: 09h30 à: 12h00, de: 14h30 à: 19h00, mercredi: de: 09h30 à: 12h00, de: 14h30 à: 19h00, jeudi: de: 09h30 à: 12h00, de: 14h30 à: 19h00, vendredi: de: 09h30 à: 12h00, de: 14h30 à: 19h00, samedi: de: 09h30 à: 12h00, de: 14h30 à: 19h00"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "nte-44-ressourcerie-metropolitaine-6e555b",
+        "name": "Ressourcerie métropolitaine",
+        "department": "44",
+        "conflicts": [
+          {
+            "field": "openingHours",
+            "selected": "Mo-Sa 10:00-12:30,13:30-17:30",
+            "values": [
+              {
+                "source": "osm",
+                "value": "Mo-Sa 10:00-12:30,13:30-17:30"
+              },
+              {
+                "source": "ademe",
+                "value": "du lundi au samedi, de 10h à 12h30 et de 13h30 à 17h30"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "nte-44-ronin-030bec",
+        "name": "Rōnin",
+        "department": "44",
+        "conflicts": [
+          {
+            "field": "openingHours",
+            "selected": "Mo-Sa 11:00-19:00",
+            "values": [
+              {
+                "source": "osm",
+                "value": "Mo-Sa 11:00-19:00"
+              },
+              {
+                "source": "ademe",
+                "value": "lundi: de: 11h00 à: 19h00, mardi: de: 11h00 à: 19h00, mercredi: de: 11h00 à: 19h00, jeudi: de: 11h00 à: 19h00, vendredi: de: 11h00 à: 19h00, samedi: de: 11h00 à: 19h00, dimanche:"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "nte-44-treize-389d61",
+        "name": "Treize",
+        "department": "44",
+        "conflicts": [
+          {
+            "field": "openingHours",
+            "selected": "Tu-Sa 11:00-19:00",
+            "values": [
+              {
+                "source": "osm",
+                "value": "Tu-Sa 11:00-19:00"
+              },
+              {
+                "source": "ademe",
+                "value": "mercredi: de: 11h00 à: 19h00, jeudi: de: 11h00 à: 19h00, vendredi: de: 11h00 à: 19h00, samedi: de: 11h00 à: 19h00, dimanche: de: 14h30 à: 18h00"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "nte-44-troc-chic-ab0d68",
+        "name": "Troc & Chic",
+        "department": "44",
+        "conflicts": [
+          {
+            "field": "openingHours",
+            "selected": "Tu-Fr 10:00-13:00,14:00-19:00",
+            "values": [
+              {
+                "source": "osm",
+                "value": "Tu-Fr 10:00-13:00,14:00-19:00"
+              },
+              {
+                "source": "ademe",
+                "value": "mardi: de: 10h00 à: 13h00, de: 14h30 à: 19h00, mercredi: de: 10h00 à: 13h00, de: 14h30 à: 19h00, jeudi: de: 10h00 à: 13h00, de: 14h30 à: 19h00, vendredi: de: 10h00 à: 13h00, de: 14h30 à: 19h00, samedi: de: 10h00 à: 13h00, de: 14h30 à: 19h00"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "nte-44-trocantons-boutique-solidair-c0ef0c",
+        "name": "Trocantons boutique solidaire - Le Cellier",
+        "department": "44",
+        "conflicts": [
+          {
+            "field": "shopType",
+            "selected": "charity_shop",
+            "values": [
+              {
+                "source": "osm",
+                "value": "charity_shop"
+              },
+              {
+                "source": "ademe",
+                "value": "recyclerie"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "nte-44-underdog-e6c388",
+        "name": "Underdog",
+        "department": "44",
+        "conflicts": [
+          {
+            "field": "website",
+            "selected": "https://underdog.shop/pages/magasin-nantes",
+            "values": [
+              {
+                "source": "osm",
+                "value": "https://underdog.shop/pages/magasin-nantes"
+              },
+              {
+                "source": "ademe",
+                "value": "https://underdog.shop/"
+              }
+            ]
+          },
+          {
+            "field": "coordinates",
+            "maxDeltaMeters": 38.0,
+            "values": [
+              {
+                "source": "osm",
+                "latitude": 47.1984646,
+                "longitude": -1.5959466
+              },
+              {
+                "source": "ademe",
+                "latitude": 47.198142,
+                "longitude": -1.596114
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "validationErrors": []
+}

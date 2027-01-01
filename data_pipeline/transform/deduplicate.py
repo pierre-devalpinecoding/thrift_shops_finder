@@ -58,6 +58,18 @@ NAME_STOPWORDS = {
     "pour",
     "chez",
     "paris",
+    "lyon",
+    "marseille",
+    "bordeaux",
+    "toulouse",
+    "lille",
+    "nantes",
+    "strasbourg",
+    "montpellier",
+    "nice",
+    "rennes",
+    "grenoble",
+    "rouen",
     "geneve",
     "lausanne",
 }
@@ -362,7 +374,7 @@ def deduplicate_and_merge(
 
     Returns (shops, dedup_stats).
     """
-    cfg = region or get_region_config("idf")
+    cfg = region or get_region_config("paris")
     n = len(records)
     uf = _UnionFind(n)
     stage_matches = {"siret": 0, "contributor_id": 0, "name_address": 0, "geo_proximity": 0}

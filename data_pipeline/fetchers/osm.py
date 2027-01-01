@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import re
+import time
 from pathlib import Path
 from typing import Any
 
@@ -18,6 +19,11 @@ from data_pipeline.transform.categories import map_osm_categories, map_osm_shop_
 from data_pipeline.transform.normalize import normalize_instagram_url
 
 OVERPASS_URL = "https://overpass-api.de/api/interpreter"
+OVERPASS_MIRROR_URL = "https://overpass.kumi.systems/api/interpreter"
+OVERPASS_RETRY_DELAYS: tuple[float, ...] = (4.0, 8.0, 16.0)
+OVERPASS_RETRYABLE_STATUS_CODES = frozenset({429, 502, 503, 504})
+OVERPASS_MIN_INTERVAL_SECONDS = 2.5
+_last_overpass_request_ts: float | None = None
 OVERPASS_IDF_QUERY = """[out:json][timeout:60];
 area["ISO3166-2"="FR-IDF"]->.idf;
 (
@@ -94,14 +100,52 @@ def build_bbox_overpass_query(bbox: tuple[float, float, float, float]) -> str:
     )
 
 
-def _fetch_live_osm(client: httpx.Client, query: str = OVERPASS_IDF_QUERY) -> dict[str, Any]:
+def _post_overpass(client: httpx.Client, url: str, query: str) -> dict[str, Any]:
+    global _last_overpass_request_ts
+    _last_overpass_request_ts = time.monotonic()
     resp = client.post(
-        OVERPASS_URL,
+        url,
         data={"data": query},
         headers={"Accept": "application/json"},
     )
     resp.raise_for_status()
     return resp.json()
+
+
+def _is_retryable_overpass_error(exc: Exception) -> bool:
+    if isinstance(exc, (httpx.TimeoutException, httpx.TransportError)):
+        return True
+    if isinstance(exc, httpx.HTTPStatusError):
+        return exc.response.status_code in OVERPASS_RETRYABLE_STATUS_CODES
+    return False
+
+
+def _fetch_live_osm(client: httpx.Client, query: str = OVERPASS_IDF_QUERY) -> dict[str, Any]:
+    global _last_overpass_request_ts
+    if _last_overpass_request_ts is not None:
+        elapsed = time.monotonic() - _last_overpass_request_ts
+        if elapsed < OVERPASS_MIN_INTERVAL_SECONDS:
+            time.sleep(OVERPASS_MIN_INTERVAL_SECONDS - elapsed)
+
+    last_exc: Exception | None = None
+    max_attempts = len(OVERPASS_RETRY_DELAYS) + 1
+
+    for attempt in range(max_attempts):
+        for endpoint in (OVERPASS_URL, OVERPASS_MIRROR_URL):
+            try:
+                return _post_overpass(client, endpoint, query)
+            except Exception as exc:
+                last_exc = exc
+                if not _is_retryable_overpass_error(exc):
+                    raise
+                # Primary returned 429/504/timeout -> fall back to mirror immediately before sleeping
+                continue
+
+        if attempt < len(OVERPASS_RETRY_DELAYS):
+            time.sleep(OVERPASS_RETRY_DELAYS[attempt])
+
+    assert last_exc is not None
+    raise last_exc
 
 
 def _extract_valid_image(tags: dict[str, Any]) -> list[ShopImage]:
@@ -141,12 +185,12 @@ def fetch_osm(
     cache_dir: Path,
     refresh: bool = False,
     *,
-    region_id: str = "idf",
+    region_id: str = "paris",
     bbox: tuple[float, float, float, float] | None = None,
 ) -> tuple[list[RawShopRecord], str, int]:
     """Fetch and filter OSM Overpass elements into RawShopRecords.
 
-    Uses FR-IDF area query when region_id == "idf" and bbox is None (backwards-compatible),
+    Uses FR-IDF area query when region_id in {"idf", "paris"} and bbox is None (backwards-compatible),
     or a bounding-box Overpass query cached per region when bbox is provided.
     Returns (records, fetched_at, raw_count).
     """

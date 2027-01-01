@@ -184,11 +184,13 @@ def fetch_ademe(
     cache_dir: Path,
     refresh: bool = False,
     *,
-    region_id: str = "idf",
+    region_id: str = "paris",
     bbox: tuple[float, float, float, float] | None = None,
 ) -> tuple[list[RawShopRecord], str, int]:
     """Fetch and filter ADEME retail actors (IDF or bbox region)."""
-    cache_path = cache_dir / ("ademe.json" if bbox is None and region_id == "idf" else f"ademe_{region_id}.json")
+    cache_path = cache_dir / (
+        "ademe.json" if bbox is None and region_id in {"idf", "paris"} else f"ademe_{region_id}.json"
+    )
     rows, fetched_at = load_or_fetch_json(
         cache_path,
         lambda client: _fetch_live_ademe(client, bbox=bbox),

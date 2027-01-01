@@ -1,0 +1,490 @@
+{
+  "summary": {
+    "regionId": "montpellier",
+    "regionName": "Montpellier et alentours",
+    "totalFinalShops": 104,
+    "validationErrorsCount": 0,
+    "departmentsCovered": [
+      "34"
+    ],
+    "missingDepartments": []
+  },
+  "sources": {
+    "osm": {
+      "rawFetched": 81,
+      "afterSourceFilter": 61,
+      "excludedByOverrides": 0,
+      "droppedOutOfRegionOrInvalid": 0,
+      "normalizedCount": 61,
+      "fetchedAt": "2027-01-01T13:15:16Z"
+    },
+    "ademe": {
+      "rawFetched": 72,
+      "afterSourceFilter": 65,
+      "excludedByOverrides": 0,
+      "droppedOutOfRegionOrInvalid": 0,
+      "normalizedCount": 65,
+      "fetchedAt": "2027-01-01T13:15:17Z"
+    }
+  },
+  "normalizationDropped": {
+    "osm": 0,
+    "ademe": 0
+  },
+  "deduplication": {
+    "inputNormalizedRecords": 126,
+    "outputDeduplicatedShops": 104,
+    "mergedDuplicatesCount": 22,
+    "stageMatches": {
+      "siret": 4,
+      "contributor_id": 0,
+      "name_address": 3,
+      "geo_proximity": 15
+    },
+    "skippedDistantSiretCount": 2,
+    "skippedDistantSiretSample": [
+      {
+        "siret": "77567227221138",
+        "a": "ademe:f79ssANBBrdK2ywwqKfXjW",
+        "b": "ademe:eaxJMwt4nXTPHb4Y6DaAMJ",
+        "distanceMeters": 892.8
+      },
+      {
+        "siret": "77606059200081",
+        "a": "ademe:jNg2LvtViR5T4f8rHxQQSG",
+        "b": "ademe:JvQurNN4BnRJecG6CtCTEr",
+        "distanceMeters": 784.4
+      }
+    ],
+    "shopsWithConflicts": 10,
+    "conflictFieldCounts": {
+      "shopType": 7,
+      "openingHours": 2,
+      "coordinates": 3,
+      "website": 3,
+      "phone": 1
+    }
+  },
+  "overrides": {
+    "excludedPostDedup": 0,
+    "overriddenShops": 0,
+    "addedManualShops": 0
+  },
+  "distributions": {
+    "byDepartment": {
+      "34": 104
+    },
+    "byCountry": {
+      "FR": 104
+    },
+    "byCategory": {
+      "antiques_vintage": 48,
+      "books_media": 20,
+      "clothing": 58,
+      "electronics": 15,
+      "furniture": 21,
+      "general": 12,
+      "home_decor": 19,
+      "sports_outdoor": 19,
+      "toys_children": 22
+    },
+    "byShopType": {
+      "charity_shop": 6,
+      "depot_vente": 6,
+      "emmaus": 3,
+      "friperie": 15,
+      "general_second_hand": 44,
+      "recyclerie": 11,
+      "ressourcerie": 3,
+      "vintage_shop": 16
+    },
+    "byConfidence": {
+      "high": 24,
+      "low": 32,
+      "medium": 48
+    },
+    "dataSourceRefsCount": {
+      "ademe": 65,
+      "osm": 61
+    }
+  },
+  "completeness": {
+    "withAddress": 72,
+    "withOpeningHours": 52,
+    "withPhone": 41,
+    "withWebsite": 46,
+    "withWebsitePct": 44.2,
+    "withInstagramUrl": 20,
+    "withInstagramUrlPct": 19.2,
+    "withImages": 29,
+    "withImagesPct": 27.9,
+    "withMultiImages": 27,
+    "totalImages": 110,
+    "imagesBySource": {
+      "official_website": 110
+    },
+    "shopsWithImageBySource": {
+      "official_website": 29
+    }
+  },
+  "enrichment": {
+    "totalShops": 104,
+    "withWebsite": 46,
+    "withWebsitePct": 44.2,
+    "withInstagramUrl": 20,
+    "withInstagramUrlPct": 19.2,
+    "withImages": 29,
+    "withImagesPct": 27.9,
+    "withMultiImages": 27,
+    "totalImages": 110,
+    "imagesBySource": {
+      "official_website": 110
+    },
+    "shopsWithImageBySource": {
+      "official_website": 29
+    },
+    "runStats": {
+      "cacheVersion": 2,
+      "uniqueWebsitesFetchedOrCached": 1492,
+      "websitesOk": 1230,
+      "websitesRobotsBlocked": 8,
+      "websitesErrored": 254,
+      "addedInstagramFromWebsites": 15,
+      "addedWikimediaImages": 0,
+      "addedWebsiteImages": 110,
+      "addedWebsiteGalleryImages": 92,
+      "addedInstagramImages": 0,
+      "rejectedGenericBannerUrls": []
+    }
+  },
+  "conflictsSummary": {
+    "shopsWithConflicts": 10,
+    "conflictFieldCounts": {
+      "shopType": 7,
+      "openingHours": 2,
+      "coordinates": 3,
+      "website": 3,
+      "phone": 1
+    },
+    "sampleConflicts": [
+      {
+        "id": "mpl-34-d-or-deja-f6b52b",
+        "name": "D'or & Déjà",
+        "department": "34",
+        "conflicts": [
+          {
+            "field": "shopType",
+            "selected": "friperie",
+            "values": [
+              {
+                "source": "osm",
+                "value": "friperie"
+              },
+              {
+                "source": "ademe",
+                "value": "depot_vente"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "mpl-34-envie-646376",
+        "name": "Envie",
+        "department": "34",
+        "conflicts": [
+          {
+            "field": "openingHours",
+            "selected": "Mo-Sa 10:00-13:00,14:00-18:30",
+            "values": [
+              {
+                "source": "osm",
+                "value": "Mo-Sa 10:00-13:00,14:00-18:30"
+              },
+              {
+                "source": "ademe",
+                "value": "Tu-Sa 10:00-13:00, 14:00-18:00"
+              }
+            ]
+          },
+          {
+            "field": "coordinates",
+            "maxDeltaMeters": 111.5,
+            "values": [
+              {
+                "source": "osm",
+                "latitude": 43.5860629,
+                "longitude": 3.9347684
+              },
+              {
+                "source": "ademe",
+                "latitude": 43.58699001538892,
+                "longitude": 3.934239961176303
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "mpl-34-friperie-seconde-vie-le-hang-bafb1e",
+        "name": "Friperie Seconde Vie – Le Hangar",
+        "department": "34",
+        "conflicts": [
+          {
+            "field": "website",
+            "selected": "https://www.philtexandrecycling.com/nos-magasins/",
+            "values": [
+              {
+                "source": "osm",
+                "value": "http://www.abidocc.com/"
+              },
+              {
+                "source": "ademe",
+                "value": "https://www.philtexandrecycling.com/nos-magasins/"
+              }
+            ]
+          },
+          {
+            "field": "shopType",
+            "selected": "friperie",
+            "values": [
+              {
+                "source": "osm",
+                "value": "friperie"
+              },
+              {
+                "source": "ademe",
+                "value": "recyclerie"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "mpl-34-le-hangar-296f92",
+        "name": "le Hangar",
+        "department": "34",
+        "conflicts": [
+          {
+            "field": "shopType",
+            "selected": "friperie",
+            "values": [
+              {
+                "source": "osm",
+                "value": "friperie"
+              },
+              {
+                "source": "ademe",
+                "value": "recyclerie"
+              }
+            ]
+          },
+          {
+            "field": "coordinates",
+            "maxDeltaMeters": 44.1,
+            "values": [
+              {
+                "source": "osm",
+                "latitude": 43.6117059,
+                "longitude": 3.8046237
+              },
+              {
+                "source": "ademe",
+                "latitude": 43.61187699999999,
+                "longitude": 3.8041289999999996
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "mpl-34-les-puces-dorees-145023",
+        "name": "Les Puces Dorées",
+        "department": "34",
+        "conflicts": [
+          {
+            "field": "shopType",
+            "selected": "friperie",
+            "values": [
+              {
+                "source": "osm",
+                "value": "friperie"
+              },
+              {
+                "source": "ademe",
+                "value": "vintage_shop"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "mpl-34-maison-clothes-1a4aa5",
+        "name": "Maison Clothes",
+        "department": "34",
+        "conflicts": [
+          {
+            "field": "openingHours",
+            "selected": "Mo 13:00-19:00; Tu-Sa 10:30-19:00; Su off",
+            "values": [
+              {
+                "source": "osm",
+                "value": "Mo 13:00-19:00; Tu-Sa 10:30-19:00; Su off"
+              },
+              {
+                "source": "ademe",
+                "value": "lundi: de: 13h00 à: 18h00, mardi: de: 10h00 à: 19h00, mercredi: de: 10h00 à: 19h00, jeudi: de: 10h00 à: 19h00, vendredi: de: 10h00 à: 19h00, samedi: de: 10h00 à: 19h00"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "mpl-34-flash-back-vintage-a21a72",
+        "name": "Flash Back Vintage",
+        "department": "34",
+        "conflicts": [
+          {
+            "field": "phone",
+            "selected": "+33 4 67 60 83 95",
+            "values": [
+              {
+                "source": "osm",
+                "value": "+33 4 67 60 83 95"
+              },
+              {
+                "source": "osm",
+                "value": "+33 4 99 63 99 91"
+              }
+            ]
+          },
+          {
+            "field": "shopType",
+            "selected": "vintage_shop",
+            "values": [
+              {
+                "source": "osm",
+                "value": "vintage_shop"
+              },
+              {
+                "source": "osm",
+                "value": "friperie"
+              },
+              {
+                "source": "osm",
+                "value": "friperie"
+              },
+              {
+                "source": "ademe",
+                "value": "vintage_shop"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "mpl-34-ressourcerie-du-lez-d2faf2",
+        "name": "Ressourcerie du Lez",
+        "department": "34",
+        "conflicts": [
+          {
+            "field": "website",
+            "selected": "https://ressourceriedulez.000webhostapp.com",
+            "values": [
+              {
+                "source": "osm",
+                "value": "https://ressourceriedulez.000webhostapp.com"
+              },
+              {
+                "source": "ademe",
+                "value": "https://www.facebook.com/RessourcerieduLez34/"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "mpl-34-ressourceries-34-110a34",
+        "name": "Ressourceries 34",
+        "department": "34",
+        "conflicts": [
+          {
+            "field": "website",
+            "selected": "https://www.gammes.org/erca/",
+            "values": [
+              {
+                "source": "osm",
+                "value": "https://www.gammes.org/erca/"
+              },
+              {
+                "source": "ademe",
+                "value": "https://www.gammes.org/ateliers-chantiers-insertion/"
+              }
+            ]
+          },
+          {
+            "field": "shopType",
+            "selected": "ressourcerie",
+            "values": [
+              {
+                "source": "osm",
+                "value": "ressourcerie"
+              },
+              {
+                "source": "osm",
+                "value": "ressourcerie"
+              },
+              {
+                "source": "ademe",
+                "value": "recyclerie"
+              }
+            ]
+          },
+          {
+            "field": "coordinates",
+            "maxDeltaMeters": 64.7,
+            "values": [
+              {
+                "source": "osm",
+                "latitude": 43.5880188,
+                "longitude": 3.8859136
+              },
+              {
+                "source": "osm",
+                "latitude": 43.5879418,
+                "longitude": 3.8866406
+              },
+              {
+                "source": "ademe",
+                "latitude": 43.5878982543945,
+                "longitude": 3.885839939117432
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "mpl-34-unite-locale-maison-de-montp-720810",
+        "name": "Unité Locale-Maison De Montpellier Herault' '",
+        "department": "34",
+        "conflicts": [
+          {
+            "field": "shopType",
+            "selected": "recyclerie",
+            "values": [
+              {
+                "source": "ademe",
+                "value": "recyclerie"
+              },
+              {
+                "source": "ademe",
+                "value": "charity_shop"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "validationErrors": []
+}

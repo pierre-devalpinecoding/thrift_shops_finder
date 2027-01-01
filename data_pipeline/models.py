@@ -2,9 +2,10 @@
 
 from __future__ import annotations
 
-from typing import Any, Literal
+import re
+from typing import Annotated, Any, Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import AfterValidator, BaseModel, ConfigDict, Field
 
 ProductCategory = Literal[
     "clothing",
@@ -31,7 +32,18 @@ ShopType = Literal[
 
 IdfDepartment = Literal["75", "77", "78", "91", "92", "93", "94", "95"]
 
-ShopDepartment = Literal["75", "77", "78", "91", "92", "93", "94", "95", "GE", "VD", "01", "74"]
+VALID_DEPARTMENT_RE = re.compile(r"^(?:0[1-9]|1[0-9]|2[1-9]|[3-8][0-9]|9[0-5]|2A|2B|GE|VD)$")
+
+
+def validate_shop_department(value: str) -> str:
+    if not VALID_DEPARTMENT_RE.match(value):
+        raise ValueError(
+            f"Invalid department '{value}'. Expected French 2-char department (01-95, 2A, 2B) or Swiss canton (GE, VD)."
+        )
+    return value
+
+
+ShopDepartment = Annotated[str, AfterValidator(validate_shop_department)]
 
 CountryCode = Literal["FR", "CH"]
 

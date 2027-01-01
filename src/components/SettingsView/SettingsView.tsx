@@ -1,6 +1,6 @@
 import { useId, useMemo, useRef, useState, type ChangeEvent } from 'react';
 import {
-  Check,
+  ChevronRight,
   Compass,
   Crosshair,
   Download,
@@ -15,16 +15,20 @@ import {
 import type { GeolocationStatus } from '../../hooks/useGeolocation';
 import type { ThemePreference } from '../../hooks/useTheme';
 import { validateLocalUserStore, type ImportMode } from '../../hooks/useUserShopState';
-import { REGIONS, type RegionId, type RegionSelectionMode } from '../../types/region';
+import type { RegionConfig, RegionId, RegionSelectionMode } from '../../types/region';
 import type { ShopCatalogue } from '../../types/shop';
 import { ModalDialog } from '../ModalDialog';
 
+const COUNT_FORMATTER = new Intl.NumberFormat('fr-FR');
+
 interface SettingsViewProps {
-  regionId: RegionId;
+  region: RegionConfig;
+  regions: readonly RegionConfig[];
   regionMode: RegionSelectionMode;
   outOfSupportedAreas: boolean;
   onSelectManualRegion: (regionId: RegionId) => void;
   onEnableAutoRegion: () => void;
+  onOpenRegionPicker: () => void;
   catalogue: ShopCatalogue | null;
   isOnline: boolean;
   themePreference: ThemePreference;
@@ -50,11 +54,13 @@ const GPS_STATUS_LABEL: Record<GeolocationStatus, string> = {
 };
 
 export function SettingsView({
-  regionId,
+  region,
+  regions,
   regionMode,
   outOfSupportedAreas,
   onSelectManualRegion,
   onEnableAutoRegion,
+  onOpenRegionPicker,
   catalogue,
   isOnline,
   themePreference,
@@ -148,6 +154,19 @@ export function SettingsView({
 
   const isAutoMode = regionMode === 'auto';
 
+  const regionSummary = useMemo(() => {
+    const frCount = regions.filter((r) => r.country === 'FR').length;
+    const chCount = regions.filter((r) => r.country === 'CH').length;
+    const otherCount = regions.length - frCount - chCount;
+    const parts: string[] = [];
+    if (frCount > 0) parts.push(`${frCount} en France`);
+    if (chCount > 0) parts.push(`${chCount} en Suisse`);
+    if (otherCount > 0) parts.push(`${otherCount} autre${otherCount > 1 ? 's' : ''}`);
+    return parts.join(' · ');
+  }, [regions]);
+
+  const activeShopCount = catalogue?.totalShops ?? region.shopCount;
+
   return (
     <div className="scroll-panel">
       <div className="settings-container">
@@ -164,11 +183,11 @@ export function SettingsView({
                 <div>
                   <div className="settings-row__label">Automatique (GPS)</div>
                   <div id={autoRegionDescId} className="settings-row__value">
-                    Sélectionne automatiquement Paris &amp; Île-de-France, Genève ou Lausanne selon votre position GPS lorsqu&apos;elle est active.
+                    Sélectionne automatiquement votre ville (France ou Suisse) selon votre position GPS lorsqu&apos;elle est active.
                   </div>
                   {outOfSupportedAreas && isAutoMode && (
                     <div className="settings-row__value" style={{ color: 'var(--color-accent)', marginTop: 4 }}>
-                      Position actuelle hors des zones couvertes — sélectionnez une zone ci-dessous.
+                      Position actuelle hors des zones couvertes — sélectionnez une ville ci-dessous.
                     </div>
                   )}
                 </div>
@@ -183,7 +202,7 @@ export function SettingsView({
                 className={`trouve-switch ${isAutoMode ? 'trouve-switch--on' : ''}`}
                 onClick={() => {
                   if (isAutoMode) {
-                    onSelectManualRegion(regionId);
+                    onSelectManualRegion(region.id);
                   } else {
                     onEnableAutoRegion();
                     if (gpsStatus !== 'granted') {
@@ -196,44 +215,44 @@ export function SettingsView({
               </button>
             </div>
 
-            {REGIONS.map((region) => {
-              const isSelected = regionId === region.id;
-              return (
-                <button
-                  key={region.id}
-                  type="button"
-                  className={`settings-region-btn ${isSelected ? 'settings-region-btn--active' : ''}`}
-                  aria-pressed={isSelected}
-                  onClick={() => onSelectManualRegion(region.id)}
-                >
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
-                    <MapPin
-                      size={16}
-                      style={{
-                        color: isSelected ? 'var(--color-accent)' : 'var(--color-muted)',
-                        flexShrink: 0,
-                      }}
-                      aria-hidden="true"
-                    />
-                    <div style={{ minWidth: 0, textAlign: 'left' }}>
-                      <div className="settings-row__label">{region.name}</div>
-                      <div className="settings-row__value">
-                        {region.countryLabel}
-                        {isSelected && catalogue
-                          ? ` · ${catalogue.totalShops} boutiques · v${catalogue.catalogueVersion}`
-                          : ''}
-                      </div>
-                    </div>
+            <div className="settings-row" style={{ flexWrap: 'wrap' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
+                <MapPin
+                  size={17}
+                  style={{ color: 'var(--color-accent)', flexShrink: 0 }}
+                  aria-hidden="true"
+                />
+                <div style={{ minWidth: 0 }}>
+                  <div className="settings-row__label">{region.name}</div>
+                  <div className="settings-row__value">
+                    {region.countryLabel}
+                    {typeof activeShopCount === 'number'
+                      ? ` · ${COUNT_FORMATTER.format(activeShopCount)} boutiques`
+                      : ''}
+                    {catalogue ? ` · v${catalogue.catalogueVersion}` : ''}
                   </div>
+                </div>
+              </div>
 
-                  {isSelected && (
-                    <span className="settings-region-check" aria-hidden="true">
-                      <Check size={16} />
-                    </span>
-                  )}
-                </button>
-              );
-            })}
+              <button
+                type="button"
+                className="btn-secondary"
+                onClick={onOpenRegionPicker}
+              >
+                <span>Changer de ville</span>
+                <ChevronRight size={15} aria-hidden="true" />
+              </button>
+            </div>
+
+            <div className="settings-row">
+              <div>
+                <div className="settings-row__label">Zones disponibles</div>
+                <div className="settings-row__value">
+                  {regionSummary || `${regions.length} villes couvertes`}
+                </div>
+              </div>
+              <span className="eyebrow-tag">{regions.length} villes</span>
+            </div>
           </div>
         </section>
 

@@ -1,0 +1,340 @@
+{
+  "summary": {
+    "regionId": "nice",
+    "regionName": "Nice et Côte d’Azur",
+    "totalFinalShops": 134,
+    "validationErrorsCount": 0,
+    "departmentsCovered": [
+      "06"
+    ],
+    "missingDepartments": []
+  },
+  "sources": {
+    "osm": {
+      "rawFetched": 85,
+      "afterSourceFilter": 52,
+      "excludedByOverrides": 0,
+      "droppedOutOfRegionOrInvalid": 1,
+      "normalizedCount": 51,
+      "fetchedAt": "2027-01-01T13:15:30Z"
+    },
+    "ademe": {
+      "rawFetched": 102,
+      "afterSourceFilter": 91,
+      "excludedByOverrides": 0,
+      "droppedOutOfRegionOrInvalid": 1,
+      "normalizedCount": 90,
+      "fetchedAt": "2027-01-01T13:15:30Z"
+    }
+  },
+  "normalizationDropped": {
+    "osm": 1,
+    "ademe": 1
+  },
+  "deduplication": {
+    "inputNormalizedRecords": 141,
+    "outputDeduplicatedShops": 134,
+    "mergedDuplicatesCount": 7,
+    "stageMatches": {
+      "siret": 0,
+      "contributor_id": 0,
+      "name_address": 1,
+      "geo_proximity": 6
+    },
+    "skippedDistantSiretCount": 11,
+    "skippedDistantSiretSample": [
+      {
+        "siret": "49859680800010",
+        "a": "osm:node/12066015113",
+        "b": "ademe:L8pZifDLTfb6AP6X7DKV4S",
+        "distanceMeters": 3356.3
+      },
+      {
+        "siret": "77567227221138",
+        "a": "ademe:22BWbnFnrkd2344GgrWxci",
+        "b": "ademe:crgFtUd37fEA8y6yzNya6f",
+        "distanceMeters": 37231.9
+      },
+      {
+        "siret": "77567227221138",
+        "a": "ademe:22BWbnFnrkd2344GgrWxci",
+        "b": "ademe:dXHt8SPDqNmLuKkxV29m2W",
+        "distanceMeters": 32024.7
+      },
+      {
+        "siret": "77567227221138",
+        "a": "ademe:22BWbnFnrkd2344GgrWxci",
+        "b": "ademe:mXPVG9E5RoKNQdnTRvbU8y",
+        "distanceMeters": 35024.8
+      },
+      {
+        "siret": "77567227221138",
+        "a": "ademe:22BWbnFnrkd2344GgrWxci",
+        "b": "ademe:oKs5HGmAJcdj37ZadToa6r",
+        "distanceMeters": 17354.7
+      },
+      {
+        "siret": "77567227221138",
+        "a": "ademe:22BWbnFnrkd2344GgrWxci",
+        "b": "ademe:dDU8cMPnAmMxx7VDsLo69q",
+        "distanceMeters": 27509.8
+      },
+      {
+        "siret": "77567227221138",
+        "a": "ademe:22BWbnFnrkd2344GgrWxci",
+        "b": "ademe:nsxKWbfNnqymDU79jQbBUc",
+        "distanceMeters": 6956.0
+      },
+      {
+        "siret": "77567227221138",
+        "a": "ademe:22BWbnFnrkd2344GgrWxci",
+        "b": "ademe:f2ciKpgeN6VPGjzXZDHLL7",
+        "distanceMeters": 37200.1
+      },
+      {
+        "siret": "77567227221138",
+        "a": "ademe:22BWbnFnrkd2344GgrWxci",
+        "b": "ademe:BdzZXUjCbxXe5SgQEWfpqb",
+        "distanceMeters": 30605.0
+      },
+      {
+        "siret": "39745000800065",
+        "a": "ademe:SxNBLuw4WkRWZ9Ekp8ytJ4",
+        "b": "ademe:RTjfNmo6Z4HfSDGc8cbk9c",
+        "distanceMeters": 35717.6
+      }
+    ],
+    "shopsWithConflicts": 5,
+    "conflictFieldCounts": {
+      "openingHours": 3,
+      "website": 1,
+      "coordinates": 2
+    }
+  },
+  "overrides": {
+    "excludedPostDedup": 0,
+    "overriddenShops": 0,
+    "addedManualShops": 0
+  },
+  "distributions": {
+    "byDepartment": {
+      "06": 134
+    },
+    "byCountry": {
+      "FR": 134
+    },
+    "byCategory": {
+      "antiques_vintage": 70,
+      "books_media": 25,
+      "clothing": 85,
+      "electronics": 23,
+      "furniture": 29,
+      "general": 11,
+      "home_decor": 38,
+      "sports_outdoor": 18,
+      "toys_children": 22
+    },
+    "byShopType": {
+      "charity_shop": 15,
+      "depot_vente": 18,
+      "emmaus": 5,
+      "friperie": 14,
+      "general_second_hand": 44,
+      "recyclerie": 9,
+      "ressourcerie": 2,
+      "vintage_shop": 27
+    },
+    "byConfidence": {
+      "high": 13,
+      "low": 31,
+      "medium": 90
+    },
+    "dataSourceRefsCount": {
+      "ademe": 90,
+      "osm": 51
+    }
+  },
+  "completeness": {
+    "withAddress": 103,
+    "withOpeningHours": 52,
+    "withPhone": 62,
+    "withWebsite": 50,
+    "withWebsitePct": 37.3,
+    "withInstagramUrl": 29,
+    "withInstagramUrlPct": 21.6,
+    "withImages": 39,
+    "withImagesPct": 29.1,
+    "withMultiImages": 33,
+    "totalImages": 145,
+    "imagesBySource": {
+      "official_website": 145
+    },
+    "shopsWithImageBySource": {
+      "official_website": 39
+    }
+  },
+  "enrichment": {
+    "totalShops": 134,
+    "withWebsite": 50,
+    "withWebsitePct": 37.3,
+    "withInstagramUrl": 29,
+    "withInstagramUrlPct": 21.6,
+    "withImages": 39,
+    "withImagesPct": 29.1,
+    "withMultiImages": 33,
+    "totalImages": 145,
+    "imagesBySource": {
+      "official_website": 145
+    },
+    "shopsWithImageBySource": {
+      "official_website": 39
+    },
+    "runStats": {
+      "cacheVersion": 2,
+      "uniqueWebsitesFetchedOrCached": 1492,
+      "websitesOk": 1230,
+      "websitesRobotsBlocked": 8,
+      "websitesErrored": 254,
+      "addedInstagramFromWebsites": 24,
+      "addedWikimediaImages": 0,
+      "addedWebsiteImages": 145,
+      "addedWebsiteGalleryImages": 124,
+      "addedInstagramImages": 0,
+      "rejectedGenericBannerUrls": []
+    }
+  },
+  "conflictsSummary": {
+    "shopsWithConflicts": 5,
+    "conflictFieldCounts": {
+      "openingHours": 3,
+      "website": 1,
+      "coordinates": 2
+    },
+    "sampleConflicts": [
+      {
+        "id": "nce-06-caprice-vintage-c91515",
+        "name": "Caprice Vintage",
+        "department": "06",
+        "conflicts": [
+          {
+            "field": "openingHours",
+            "selected": "Mo-Fr 13:00-18:00; Sa-Su 11:00-18:00",
+            "values": [
+              {
+                "source": "osm",
+                "value": "Mo-Fr 13:00-18:00; Sa-Su 11:00-18:00"
+              },
+              {
+                "source": "ademe",
+                "value": "lundi: de: 13h00 à: 18h30, mardi: de: 13h00 à: 18h30, mercredi: de: 11h00 à: 18h30, jeudi: de: 11h00 à: 18h30, vendredi: de: 11h00 à: 18h30, samedi: de: 11h00 à: 18h30, dimanche:"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "nce-06-cash-express-00650d",
+        "name": "Cash Express",
+        "department": "06",
+        "conflicts": [
+          {
+            "field": "website",
+            "selected": "https://www.cashexpress.fr/",
+            "values": [
+              {
+                "source": "osm",
+                "value": "https://www.cashexpress.fr/"
+              },
+              {
+                "source": "ademe",
+                "value": "https://www.cashexpress.fr/produits-occasions/magasin-villeneuve-loubet,270.html"
+              }
+            ]
+          },
+          {
+            "field": "coordinates",
+            "maxDeltaMeters": 32.0,
+            "values": [
+              {
+                "source": "osm",
+                "latitude": 43.6418212,
+                "longitude": 7.1326424
+              },
+              {
+                "source": "ademe",
+                "latitude": 43.641554,
+                "longitude": 7.13279
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "nce-06-central-vintage-shop-10fd90",
+        "name": "Central Vintage Shop",
+        "department": "06",
+        "conflicts": [
+          {
+            "field": "openingHours",
+            "selected": "Tu-Su 11:30-19:00",
+            "values": [
+              {
+                "source": "osm",
+                "value": "Tu-Su 11:30-19:00"
+              },
+              {
+                "source": "ademe",
+                "value": "mardi: de: 13h30 à: 19h00, mercredi: de: 11h30 à: 19h00, jeudi: de: 11h30 à: 19h00, vendredi: de: 11h30 à: 19h00, samedi: de: 11h30 à: 19h00, dimanche: de: 11h30 à: 19h00"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "nce-06-moda-0d00a3",
+        "name": "Moda",
+        "department": "06",
+        "conflicts": [
+          {
+            "field": "coordinates",
+            "maxDeltaMeters": 30.5,
+            "values": [
+              {
+                "source": "ademe",
+                "latitude": 43.7756848,
+                "longitude": 7.5056225
+              },
+              {
+                "source": "ademe",
+                "latitude": 43.7759017944335,
+                "longitude": 7.505390167236328
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "nce-06-very-bad-frip-1e05c9",
+        "name": "Very Bad Frip",
+        "department": "06",
+        "conflicts": [
+          {
+            "field": "openingHours",
+            "selected": "Mo-Sa 10:00-18:00; Su off",
+            "values": [
+              {
+                "source": "osm",
+                "value": "Mo-Sa 10:00-18:00; Su off"
+              },
+              {
+                "source": "ademe",
+                "value": "lundi: de: 10h30 à: 18h00, mardi: de: 10h30 à: 18h00, mercredi: de: 10h30 à: 18h00, jeudi: de: 10h30 à: 18h00, vendredi: de: 10h30 à: 18h00, samedi: de: 10h30 à: 18h00, dimanche:"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "validationErrors": []
+}

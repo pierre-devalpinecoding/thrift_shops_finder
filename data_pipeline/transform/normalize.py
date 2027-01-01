@@ -27,9 +27,108 @@ WHITESPACE_RE = re.compile(r"\s+")
 POSTAL_CODE_RE = re.compile(r"\b(75\d{3}|77\d{3}|78\d{3}|91\d{3}|92\d{3}|93\d{3}|94\d{3}|95\d{3})\b")
 NON_IDF_POSTAL_RE = re.compile(r"^\d{5}$")
 FR_BORDER_POSTAL_RE = re.compile(r"\b((?:01|74)\d{3})\b")
+FR_ADDR_POSTAL_RE = re.compile(r"\b((?:0[1-9]|[1-8]\d|9[0-8])\d{3})\b")
 FR_ANY_POSTAL_RE = re.compile(r"^(?:F-)?(\d{5})$", re.IGNORECASE)
 CH_EXACT_POSTAL_RE = re.compile(r"^(?:CH-)?([1-9]\d{3})$", re.IGNORECASE)
 CH_ADDR_POSTAL_RE = re.compile(r"(?:CH-)?\b([1-9]\d{3})\s+[A-Za-zÀ-ÖØ-öø-ÿ]")
+
+# Known foreign border cities inside French border bboxes (Lille/BE, Strasbourg/DE, Nice/MC/IT)
+FOREIGN_BORDER_CITIES: frozenset[str] = frozenset(
+    {
+        "kehl",
+        "offenburg",
+        "willstatt",
+        "neuried",
+        "rheinau",
+        "appenweier",
+        "tournai",
+        "mouscron",
+        "moeskroen",
+        "menen",
+        "menin",
+        "kortrijk",
+        "courtrai",
+        "comines-warneton",
+        "estaimpuis",
+        "pecq",
+        "rumes",
+        "brunehaut",
+        "antoing",
+        "monaco",
+        "monte-carlo",
+        "beausoleil-monaco",
+        "ventimiglia",
+        "vintimille",
+        "sanremo",
+        "bordighera",
+        "camporosso",
+    }
+)
+
+# Multi-department French regional city hints when postal code is absent
+FR_REGION_CITY_DEPT_HINT: dict[str, str] = {
+    # Lyon (69, 01, 38)
+    "lyon": "69",
+    "villeurbanne": "69",
+    "venissieux": "69",
+    "caluire-et-cuire": "69",
+    "vaulx-en-velin": "69",
+    "bron": "69",
+    "saint-priest": "69",
+    "oullins": "69",
+    "oullins-pierre-benite": "69",
+    "tassin-la-demi-lune": "69",
+    "ecully": "69",
+    "decines-charpieu": "69",
+    "meyzieu": "69",
+    "saint-fons": "69",
+    "francheville": "69",
+    "givors": "69",
+    "vienne": "38",
+    "chasse-sur-rhone": "38",
+    "villette-d'anthon": "38",
+    "miribel": "01",
+    "beynost": "01",
+    "trevoux": "01",
+    # Lille (59, 62)
+    "lille": "59",
+    "roubaix": "59",
+    "tourcoing": "59",
+    "villeneuve-d'ascq": "59",
+    "marcq-en-baroeul": "59",
+    "lambersart": "59",
+    "la madeleine": "59",
+    "loos": "59",
+    "wattrelos": "59",
+    "croix": "59",
+    "wasquehal": "59",
+    "mons-en-baroeul": "59",
+    "halluin": "59",
+    "armentieres": "59",
+    "seclin": "59",
+    "faches-thumesnil": "59",
+    "ronchin": "59",
+    "carvin": "62",
+    "henin-beaumont": "62",
+    "lens": "62",
+    "oignies": "62",
+    # Rouen (76, 27)
+    "rouen": "76",
+    "sotteville-les-rouen": "76",
+    "saint-etienne-du-rouvray": "76",
+    "mont-saint-aignan": "76",
+    "bois-guillaume": "76",
+    "le grand-quevilly": "76",
+    "le petit-quevilly": "76",
+    "bihorel": "76",
+    "maromme": "76",
+    "darnetal": "76",
+    "elbeuf": "76",
+    "barentin": "76",
+    "pont-de-l'arche": "27",
+    "val-de-reuil": "27",
+    "louviers": "27",
+}
 INSTAGRAM_URL_RE = re.compile(
     r"(?:https?:)?(?://)?(?:www\.|m\.)?instagram\.com/([A-Za-z0-9._]+)(?:[/?#].*)?$",
     re.IGNORECASE,
@@ -384,9 +483,21 @@ def clean_text(val: str | None) -> str | None:
 def normalize_postal_code(
     postal_code: str | None,
     address: str | None = None,
-    region_id: str = "idf",
+    region_id: str = "paris",
 ) -> str | None:
-    if region_id != "idf":
+    if region_id in {"paris", "idf"}:
+        for candidate in (postal_code, address):
+            if not candidate:
+                continue
+            digits = candidate.strip()
+            m = POSTAL_CODE_RE.search(digits)
+            if m:
+                return m.group(1)
+            if NON_IDF_POSTAL_RE.match(digits):
+                return digits
+        return None
+
+    if region_id in {"geneva", "lausanne"}:
         if postal_code:
             cleaned = postal_code.strip()
             m_fr = FR_ANY_POSTAL_RE.match(cleaned)
@@ -407,15 +518,19 @@ def normalize_postal_code(
                 return m_ch_addr.group(1)
         return None
 
-    for candidate in (postal_code, address):
-        if not candidate:
-            continue
-        digits = candidate.strip()
-        m = POSTAL_CODE_RE.search(digits)
-        if m:
-            return m.group(1)
-        if NON_IDF_POSTAL_RE.match(digits):
-            return digits
+    # Generic French region (5-digit French postal code, or 4-digit foreign postal code to detect/reject)
+    if postal_code:
+        cleaned = postal_code.strip()
+        m_fr = FR_ANY_POSTAL_RE.match(cleaned)
+        if m_fr:
+            return m_fr.group(1)
+        m_any = re.search(r"\b(\d{4,5})\b", cleaned)
+        if m_any:
+            return m_any.group(1)
+    if address:
+        m_fr_addr = FR_ADDR_POSTAL_RE.search(address)
+        if m_fr_addr:
+            return m_fr_addr.group(1)
     return None
 
 
@@ -533,6 +648,50 @@ def _geneva_coord_fallback(lat: float, lng: float, country_hint: str) -> tuple[s
     return "GE", "CH"
 
 
+def _derive_french_bbox_subregion(
+    postal_code: str | None,
+    city: str | None,
+    explicit_dept: str | None,
+    cfg: RegionConfig,
+    addr_country: str | None,
+    phone_hint: str | None,
+) -> tuple[str, CountryCode] | tuple[None, None]:
+    country_hint = (addr_country or "").strip().upper()
+    if country_hint and country_hint not in {"FR", "FRANCE"}:
+        return None, None
+
+    if not country_hint and phone_hint:
+        p_digits = re.sub(r"[^\d+]", "", phone_hint)
+        if p_digits.startswith(("+49", "0049", "+32", "0032", "+39", "0039", "+41", "0041", "+34", "0034", "+377", "00377", "+352", "00352")):
+            return None, None
+
+    norm_city = strip_accents(city).strip() if city else ""
+    if norm_city and norm_city in FOREIGN_BORDER_CITIES:
+        return None, None
+
+    if explicit_dept in cfg.allowed_subregions:
+        return explicit_dept, "FR"
+
+    if postal_code:
+        cleaned = postal_code.strip()
+        if len(cleaned) == 5 and cleaned.isdigit():
+            prefix = cleaned[:2]
+            if prefix in cfg.allowed_subregions:
+                return prefix, "FR"
+            return None, None
+        # Non-5-digit postal code (e.g. Belgian 4-digit 7500, Swiss 1205) -> outside France
+        return None, None
+
+    if norm_city and norm_city in FR_REGION_CITY_DEPT_HINT:
+        hinted = FR_REGION_CITY_DEPT_HINT[norm_city]
+        if hinted in cfg.allowed_subregions:
+            return hinted, "FR"
+
+    if cfg.default_department in cfg.allowed_subregions:
+        return cfg.default_department, "FR"
+    return None, None
+
+
 def derive_subregion_and_country(
     postal_code: str | None,
     city: str | None,
@@ -548,10 +707,20 @@ def derive_subregion_and_country(
 
     Returns (None, None) when the record belongs outside the target region.
     """
-    cfg = region or get_region_config("idf")
-    if cfg.id == "idf":
+    cfg = region or get_region_config("paris")
+    if cfg.id in {"paris", "idf"}:
         dept = derive_department(postal_code, city, explicit_dept, lat, lng)
         return (dept, "FR") if dept is not None else (None, None)
+
+    if cfg.country == "FR":
+        return _derive_french_bbox_subregion(
+            postal_code,
+            city,
+            explicit_dept,
+            cfg,
+            addr_country,
+            phone_hint,
+        )
 
     if explicit_dept in cfg.allowed_subregions:
         country: CountryCode = "FR" if explicit_dept in {"01", "74"} else "CH"
@@ -771,7 +940,7 @@ def normalize_record(
     region: RegionConfig | None = None,
 ) -> RawShopRecord | None:
     """Validate bbox/subregion and normalize fields on a copy. Returns None if out of region."""
-    cfg = region or get_region_config("idf")
+    cfg = region or get_region_config("paris")
     if not cfg.contains(rec.latitude, rec.longitude):
         return None
     assert rec.latitude is not None and rec.longitude is not None
@@ -779,6 +948,11 @@ def normalize_record(
     name = clean_text(rec.name)
     if not name:
         return None
+
+    # Exclude foreign legal-form border records (Belgian ASBL/VZW/BVBA, German GmbH/e.V.) in French regions
+    if cfg.country == "FR" and not rec.siret and not rec.postal_code:
+        if re.search(r"\b(?:asbl|vzw|bvba|gmbh)\b|(?:\be\.v\.)", name, re.IGNORECASE):
+            return None
 
     address = clean_text(rec.address)
     postal_code = normalize_postal_code(rec.postal_code, address, region_id=cfg.id)

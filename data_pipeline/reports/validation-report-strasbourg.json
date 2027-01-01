@@ -1,0 +1,465 @@
+{
+  "summary": {
+    "regionId": "strasbourg",
+    "regionName": "Strasbourg et Eurométropole",
+    "totalFinalShops": 101,
+    "validationErrorsCount": 0,
+    "departmentsCovered": [
+      "67"
+    ],
+    "missingDepartments": []
+  },
+  "sources": {
+    "osm": {
+      "rawFetched": 69,
+      "afterSourceFilter": 58,
+      "excludedByOverrides": 0,
+      "droppedOutOfRegionOrInvalid": 2,
+      "normalizedCount": 56,
+      "fetchedAt": "2027-01-01T13:14:55Z"
+    },
+    "ademe": {
+      "rawFetched": 67,
+      "afterSourceFilter": 62,
+      "excludedByOverrides": 0,
+      "droppedOutOfRegionOrInvalid": 1,
+      "normalizedCount": 61,
+      "fetchedAt": "2027-01-01T13:14:56Z"
+    }
+  },
+  "normalizationDropped": {
+    "osm": 2,
+    "ademe": 1
+  },
+  "deduplication": {
+    "inputNormalizedRecords": 117,
+    "outputDeduplicatedShops": 101,
+    "mergedDuplicatesCount": 16,
+    "stageMatches": {
+      "siret": 2,
+      "contributor_id": 0,
+      "name_address": 1,
+      "geo_proximity": 13
+    },
+    "skippedDistantSiretCount": 4,
+    "skippedDistantSiretSample": [
+      {
+        "siret": "77567227221138",
+        "a": "ademe:afwRV9LrwUVkfF86obnjUY",
+        "b": "ademe:nnJ7MzqyGixLtEZT2jpdZK",
+        "distanceMeters": 7765.6
+      },
+      {
+        "siret": "77567227221138",
+        "a": "ademe:afwRV9LrwUVkfF86obnjUY",
+        "b": "ademe:Zf5hnq5ziuDThkpsxLxquA",
+        "distanceMeters": 3790.3
+      },
+      {
+        "siret": "48140791400037",
+        "a": "ademe:fRWszJ7SuDJcMCdBZi68kR",
+        "b": "ademe:nzMsA2puJbqRw6jE2RDMa2",
+        "distanceMeters": 2553.3
+      },
+      {
+        "siret": "48140791400037",
+        "a": "ademe:fRWszJ7SuDJcMCdBZi68kR",
+        "b": "ademe:iAKEiSTjiWrMvYRWSST4wJ",
+        "distanceMeters": 3361.7
+      }
+    ],
+    "shopsWithConflicts": 9,
+    "conflictFieldCounts": {
+      "openingHours": 6,
+      "coordinates": 4,
+      "website": 3,
+      "phone": 1,
+      "shopType": 1
+    }
+  },
+  "overrides": {
+    "excludedPostDedup": 0,
+    "overriddenShops": 0,
+    "addedManualShops": 0
+  },
+  "distributions": {
+    "byDepartment": {
+      "67": 101
+    },
+    "byCountry": {
+      "FR": 101
+    },
+    "byCategory": {
+      "antiques_vintage": 46,
+      "books_media": 13,
+      "clothing": 58,
+      "electronics": 15,
+      "furniture": 13,
+      "general": 9,
+      "home_decor": 19,
+      "sports_outdoor": 15,
+      "toys_children": 17
+    },
+    "byShopType": {
+      "charity_shop": 11,
+      "depot_vente": 6,
+      "emmaus": 5,
+      "friperie": 21,
+      "general_second_hand": 30,
+      "recyclerie": 15,
+      "vintage_shop": 13
+    },
+    "byConfidence": {
+      "high": 24,
+      "low": 30,
+      "medium": 47
+    },
+    "dataSourceRefsCount": {
+      "ademe": 61,
+      "osm": 56
+    }
+  },
+  "completeness": {
+    "withAddress": 71,
+    "withOpeningHours": 55,
+    "withPhone": 46,
+    "withWebsite": 43,
+    "withWebsitePct": 42.6,
+    "withInstagramUrl": 20,
+    "withInstagramUrlPct": 19.8,
+    "withImages": 25,
+    "withImagesPct": 24.8,
+    "withMultiImages": 21,
+    "totalImages": 87,
+    "imagesBySource": {
+      "official_website": 87
+    },
+    "shopsWithImageBySource": {
+      "official_website": 25
+    }
+  },
+  "enrichment": {
+    "totalShops": 101,
+    "withWebsite": 43,
+    "withWebsitePct": 42.6,
+    "withInstagramUrl": 20,
+    "withInstagramUrlPct": 19.8,
+    "withImages": 25,
+    "withImagesPct": 24.8,
+    "withMultiImages": 21,
+    "totalImages": 87,
+    "imagesBySource": {
+      "official_website": 87
+    },
+    "shopsWithImageBySource": {
+      "official_website": 25
+    },
+    "runStats": {
+      "cacheVersion": 2,
+      "uniqueWebsitesFetchedOrCached": 1492,
+      "websitesOk": 1230,
+      "websitesRobotsBlocked": 8,
+      "websitesErrored": 254,
+      "addedInstagramFromWebsites": 16,
+      "addedWikimediaImages": 0,
+      "addedWebsiteImages": 87,
+      "addedWebsiteGalleryImages": 74,
+      "addedInstagramImages": 0,
+      "rejectedGenericBannerUrls": []
+    }
+  },
+  "conflictsSummary": {
+    "shopsWithConflicts": 9,
+    "conflictFieldCounts": {
+      "openingHours": 6,
+      "coordinates": 4,
+      "website": 3,
+      "phone": 1,
+      "shopType": 1
+    },
+    "sampleConflicts": [
+      {
+        "id": "sxb-67-boutique-antocharis-98a5b4",
+        "name": "Boutique Antocharis",
+        "department": "67",
+        "conflicts": [
+          {
+            "field": "openingHours",
+            "selected": "Tu-Sa 11:00-16:00; Su,Mo,PH off",
+            "values": [
+              {
+                "source": "osm",
+                "value": "Tu-Sa 11:00-16:00; Su,Mo,PH off"
+              },
+              {
+                "source": "ademe",
+                "value": "mardi: de: 13h00 à: 18h30, mercredi: de: 13h00 à: 18h30, jeudi: de: 13h00 à: 18h30, vendredi: de: 13h00 à: 18h30, samedi: de: 13h00 à: 18h30"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "sxb-67-desclicks-8b30d2",
+        "name": "Desclicks",
+        "department": "67",
+        "conflicts": [
+          {
+            "field": "openingHours",
+            "selected": "Mo,We,Fr 14:00-18:00; Tu 17:00-20:00; Th 16:00-19:00; Sa 09:30-12:00",
+            "values": [
+              {
+                "source": "osm",
+                "value": "Mo,We,Fr 14:00-18:00; Tu 17:00-20:00; Th 16:00-19:00; Sa 09:30-12:00"
+              },
+              {
+                "source": "ademe",
+                "value": "Lundi 14h – 18h Mardi sur rendez-vous Mercredi 14h – 18h Jeudi sur rendez-vous Vendredi 14h – 18h Samedi 9h30 – 12h"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "sxb-67-emmaus-de87c0",
+        "name": "Emmaüs",
+        "department": "67",
+        "conflicts": [
+          {
+            "field": "openingHours",
+            "selected": "Mo,Th 14:00-17:30; We 09:00-12:00,14:00-17:30; Sa 09:00-12:00,14:00-17:00",
+            "values": [
+              {
+                "source": "osm",
+                "value": "Mo,Th 14:00-17:30; We 09:00-12:00,14:00-17:30; Sa 09:00-12:00,14:00-17:00"
+              },
+              {
+                "source": "ademe",
+                "value": "Les dépôts sont possible 7 jours sur 7 de 8h à 20h."
+              }
+            ]
+          },
+          {
+            "field": "coordinates",
+            "maxDeltaMeters": 34.3,
+            "values": [
+              {
+                "source": "osm",
+                "latitude": 48.5689485,
+                "longitude": 7.7066695
+              },
+              {
+                "source": "ademe",
+                "latitude": 48.569226999999984,
+                "longitude": 7.70687
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "sxb-67-emmaus-bb8499",
+        "name": "Emmaüs",
+        "department": "67",
+        "conflicts": [
+          {
+            "field": "website",
+            "selected": "https://emmaus-mundo.com/",
+            "values": [
+              {
+                "source": "osm",
+                "value": "https://emmaus-mundo.com/"
+              },
+              {
+                "source": "ademe",
+                "value": "https://emmausmundo.com/"
+              }
+            ]
+          },
+          {
+            "field": "coordinates",
+            "maxDeltaMeters": 35.0,
+            "values": [
+              {
+                "source": "osm",
+                "latitude": 48.6306758,
+                "longitude": 7.7745257
+              },
+              {
+                "source": "ademe",
+                "latitude": 48.630876,
+                "longitude": 7.774158
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "sxb-67-envie-a54a7b",
+        "name": "Envie",
+        "department": "67",
+        "conflicts": [
+          {
+            "field": "phone",
+            "selected": "+33 3 88 10 04 34",
+            "values": [
+              {
+                "source": "osm",
+                "value": "+33 3 88 10 04 34"
+              },
+              {
+                "source": "ademe",
+                "value": "+33 3 88 10 04 30"
+              }
+            ]
+          },
+          {
+            "field": "website",
+            "selected": "https://strasbourg.envie.org/",
+            "values": [
+              {
+                "source": "osm",
+                "value": "https://strasbourg.envie.org/"
+              },
+              {
+                "source": "ademe",
+                "value": "https://www.envie-strasbourg.org/"
+              }
+            ]
+          },
+          {
+            "field": "openingHours",
+            "selected": "Tu-Fr 10:00-12:00,14:00-19:00; Sa 09:00-12:00,13:30-17:00",
+            "values": [
+              {
+                "source": "osm",
+                "value": "Tu-Fr 10:00-12:00,14:00-19:00; Sa 09:00-12:00,13:30-17:00"
+              },
+              {
+                "source": "ademe",
+                "value": "Mo-Fr 10:00-12:00, 13:00-18:00; Sa 10:00-18:00"
+              }
+            ]
+          },
+          {
+            "field": "coordinates",
+            "maxDeltaMeters": 48.9,
+            "values": [
+              {
+                "source": "osm",
+                "latitude": 48.5839424,
+                "longitude": 7.717211
+              },
+              {
+                "source": "ademe",
+                "latitude": 48.583560515693954,
+                "longitude": 7.717541297475601
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "sxb-67-label-fripe-1156ca",
+        "name": "Label Fripe",
+        "department": "67",
+        "conflicts": [
+          {
+            "field": "website",
+            "selected": "https://labelfripe.fr/label-fripe-vendenheim/",
+            "values": [
+              {
+                "source": "osm",
+                "value": "https://labelfripe.fr/label-fripe-vendenheim/"
+              },
+              {
+                "source": "ademe",
+                "value": "https://www.relaisest.org/nos-boutiques/"
+              }
+            ]
+          },
+          {
+            "field": "shopType",
+            "selected": "friperie",
+            "values": [
+              {
+                "source": "osm",
+                "value": "friperie"
+              },
+              {
+                "source": "ademe",
+                "value": "recyclerie"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "sxb-67-le-leopard-8bd01a",
+        "name": "Le Léopard",
+        "department": "67",
+        "conflicts": [
+          {
+            "field": "coordinates",
+            "maxDeltaMeters": 38.0,
+            "values": [
+              {
+                "source": "osm",
+                "latitude": 48.5819182,
+                "longitude": 7.7542579
+              },
+              {
+                "source": "osm",
+                "latitude": 48.5821926,
+                "longitude": 7.7545667
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "sxb-67-rehab-second-hand-shop-80dda4",
+        "name": "Rehab Second Hand Shop",
+        "department": "67",
+        "conflicts": [
+          {
+            "field": "openingHours",
+            "selected": "Tu-Fr 14:00-19:00; Sa 11:00-18:00",
+            "values": [
+              {
+                "source": "osm",
+                "value": "Tu-Fr 14:00-19:00; Sa 11:00-18:00"
+              },
+              {
+                "source": "ademe",
+                "value": "mardi: de: 14h30 à: 19h00, mercredi: de: 14h30 à: 19h00, jeudi: de: 14h30 à: 19h00, vendredi: de: 14h30 à: 19h00, samedi: de: 11h00 à: 18h00, dimanche:"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "sxb-67-troc-mode-d382b5",
+        "name": "Troc Mode",
+        "department": "67",
+        "conflicts": [
+          {
+            "field": "openingHours",
+            "selected": "Tu-Sa 10:00-18:00; Mo 14:00-18:00",
+            "values": [
+              {
+                "source": "osm",
+                "value": "Tu-Sa 10:00-18:00; Mo 14:00-18:00"
+              },
+              {
+                "source": "ademe",
+                "value": "lundi: de: 14h30 à: 19h00, mardi: de: 10h00 à: 19h00, mercredi: de: 10h00 à: 19h00, jeudi: de: 10h00 à: 19h00, vendredi: de: 10h00 à: 19h00, samedi: de: 10h00 à: 19h00, dimanche:"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "validationErrors": []
+}

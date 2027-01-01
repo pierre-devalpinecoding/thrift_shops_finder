@@ -1,0 +1,576 @@
+{
+  "summary": {
+    "regionId": "grenoble",
+    "regionName": "Grenoble et alentours",
+    "totalFinalShops": 98,
+    "validationErrorsCount": 0,
+    "departmentsCovered": [
+      "38"
+    ],
+    "missingDepartments": []
+  },
+  "sources": {
+    "osm": {
+      "rawFetched": 102,
+      "afterSourceFilter": 68,
+      "excludedByOverrides": 0,
+      "droppedOutOfRegionOrInvalid": 0,
+      "normalizedCount": 68,
+      "fetchedAt": "2027-01-01T13:15:45Z"
+    },
+    "ademe": {
+      "rawFetched": 56,
+      "afterSourceFilter": 50,
+      "excludedByOverrides": 0,
+      "droppedOutOfRegionOrInvalid": 0,
+      "normalizedCount": 50,
+      "fetchedAt": "2027-01-01T13:15:45Z"
+    }
+  },
+  "normalizationDropped": {
+    "osm": 0,
+    "ademe": 0
+  },
+  "deduplication": {
+    "inputNormalizedRecords": 118,
+    "outputDeduplicatedShops": 98,
+    "mergedDuplicatesCount": 20,
+    "stageMatches": {
+      "siret": 9,
+      "contributor_id": 0,
+      "name_address": 0,
+      "geo_proximity": 11
+    },
+    "skippedDistantSiretCount": 2,
+    "skippedDistantSiretSample": [
+      {
+        "siret": "77567227221138",
+        "a": "ademe:8aGmdmjmGYVZdAkDm7qXXU",
+        "b": "ademe:C4mDRVeYC92mJoUjJigsXG",
+        "distanceMeters": 4448.4
+      },
+      {
+        "siret": "35099966000045",
+        "a": "ademe:2wYncHSzMaFn8D3LJVyYTN",
+        "b": "ademe:VVacsQyriwPyNbwszySC9B",
+        "distanceMeters": 15868.8
+      }
+    ],
+    "shopsWithConflicts": 12,
+    "conflictFieldCounts": {
+      "website": 6,
+      "openingHours": 7,
+      "coordinates": 6,
+      "phone": 1,
+      "shopType": 1
+    }
+  },
+  "overrides": {
+    "excludedPostDedup": 0,
+    "overriddenShops": 0,
+    "addedManualShops": 0
+  },
+  "distributions": {
+    "byDepartment": {
+      "38": 98
+    },
+    "byCountry": {
+      "FR": 98
+    },
+    "byCategory": {
+      "antiques_vintage": 45,
+      "books_media": 27,
+      "clothing": 51,
+      "electronics": 28,
+      "furniture": 19,
+      "general": 8,
+      "home_decor": 24,
+      "sports_outdoor": 25,
+      "toys_children": 25
+    },
+    "byShopType": {
+      "charity_shop": 6,
+      "depot_vente": 5,
+      "emmaus": 5,
+      "friperie": 11,
+      "general_second_hand": 37,
+      "recyclerie": 13,
+      "ressourcerie": 2,
+      "vintage_shop": 19
+    },
+    "byConfidence": {
+      "high": 29,
+      "low": 36,
+      "medium": 33
+    },
+    "dataSourceRefsCount": {
+      "ademe": 50,
+      "osm": 68
+    }
+  },
+  "completeness": {
+    "withAddress": 62,
+    "withOpeningHours": 60,
+    "withPhone": 50,
+    "withWebsite": 52,
+    "withWebsitePct": 53.1,
+    "withInstagramUrl": 26,
+    "withInstagramUrlPct": 26.5,
+    "withImages": 36,
+    "withImagesPct": 36.7,
+    "withMultiImages": 31,
+    "totalImages": 131,
+    "imagesBySource": {
+      "official_website": 130,
+      "osm_tag": 1
+    },
+    "shopsWithImageBySource": {
+      "official_website": 36,
+      "osm_tag": 1
+    }
+  },
+  "enrichment": {
+    "totalShops": 98,
+    "withWebsite": 52,
+    "withWebsitePct": 53.1,
+    "withInstagramUrl": 26,
+    "withInstagramUrlPct": 26.5,
+    "withImages": 36,
+    "withImagesPct": 36.7,
+    "withMultiImages": 31,
+    "totalImages": 131,
+    "imagesBySource": {
+      "official_website": 130,
+      "osm_tag": 1
+    },
+    "shopsWithImageBySource": {
+      "official_website": 36,
+      "osm_tag": 1
+    },
+    "runStats": {
+      "cacheVersion": 2,
+      "uniqueWebsitesFetchedOrCached": 1492,
+      "websitesOk": 1230,
+      "websitesRobotsBlocked": 8,
+      "websitesErrored": 254,
+      "addedInstagramFromWebsites": 21,
+      "addedWikimediaImages": 0,
+      "addedWebsiteImages": 130,
+      "addedWebsiteGalleryImages": 107,
+      "addedInstagramImages": 0,
+      "rejectedGenericBannerUrls": []
+    }
+  },
+  "conflictsSummary": {
+    "shopsWithConflicts": 12,
+    "conflictFieldCounts": {
+      "website": 6,
+      "openingHours": 7,
+      "coordinates": 6,
+      "phone": 1,
+      "shopType": 1
+    },
+    "sampleConflicts": [
+      {
+        "id": "gnb-38-affair-s-f77307",
+        "name": "Affair's",
+        "department": "38",
+        "conflicts": [
+          {
+            "field": "website",
+            "selected": "https://affairs.fr/echirolles",
+            "values": [
+              {
+                "source": "osm",
+                "value": "https://affairs.fr/echirolles"
+              },
+              {
+                "source": "ademe",
+                "value": "https://www.affairs.fr/"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "gnb-38-affair-s-saint-martin-d-here-f9b648",
+        "name": "Affair's Saint-Martin-d'Hères",
+        "department": "38",
+        "conflicts": [
+          {
+            "field": "website",
+            "selected": "https://affairs.fr/stmartin",
+            "values": [
+              {
+                "source": "osm",
+                "value": "https://affairs.fr/stmartin"
+              },
+              {
+                "source": "ademe",
+                "value": "https://www.affairs.fr/?SID=61ume6rquln1mmdkmgcodghr5e"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "gnb-38-desinvolt-38e35e",
+        "name": "Désinvolt'",
+        "department": "38",
+        "conflicts": [
+          {
+            "field": "openingHours",
+            "selected": "Tu-Sa 12:00-19:00",
+            "values": [
+              {
+                "source": "osm",
+                "value": "Tu-Sa 12:00-19:00"
+              },
+              {
+                "source": "ademe",
+                "value": "mardi: de: 12h00 à: 19h00, mercredi: de: 12h00 à: 19h00, jeudi: de: 12h00 à: 19h00, vendredi: de: 12h00 à: 19h00, samedi: de: 10h00 à: 19h00, dimanche:"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "gnb-38-easycash-37c703",
+        "name": "Easycash",
+        "department": "38",
+        "conflicts": [
+          {
+            "field": "coordinates",
+            "maxDeltaMeters": 69.6,
+            "values": [
+              {
+                "source": "osm",
+                "latitude": 45.1514128,
+                "longitude": 5.6950256
+              },
+              {
+                "source": "ademe",
+                "latitude": 45.1510224,
+                "longitude": 5.6943315
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "gnb-38-emmaus-2b43a6",
+        "name": "Emmaüs",
+        "department": "38",
+        "conflicts": [
+          {
+            "field": "website",
+            "selected": "https://emmaus-france.org/boutique/emmaus-le-versoud-communaute-emmaus-de-grenoble/",
+            "values": [
+              {
+                "source": "osm",
+                "value": "https://emmaus-france.org/boutique/emmaus-le-versoud-communaute-emmaus-de-grenoble/"
+              },
+              {
+                "source": "ademe",
+                "value": "https://emmaus-grenoble.org/"
+              }
+            ]
+          },
+          {
+            "field": "openingHours",
+            "selected": "Tu 13:30-17:30; We 10:00-12:00, 13:30-17:30; Th-Fr 13:30-17:30; Sa 10:00-12:00, 14:00-17:30",
+            "values": [
+              {
+                "source": "osm",
+                "value": "Tu 13:30-17:30; We 10:00-12:00, 13:30-17:30; Th-Fr 13:30-17:30; Sa 10:00-12:00, 14:00-17:30"
+              },
+              {
+                "source": "ademe",
+                "value": "mardi au samedi 8h00-12h00 et 14h00-18h00"
+              }
+            ]
+          },
+          {
+            "field": "coordinates",
+            "maxDeltaMeters": 49.8,
+            "values": [
+              {
+                "source": "osm",
+                "latitude": 45.2118935,
+                "longitude": 5.8521529
+              },
+              {
+                "source": "ademe",
+                "latitude": 45.21155,
+                "longitude": 5.85256
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "gnb-38-emmaus-c1b5db",
+        "name": "Emmaüs",
+        "department": "38",
+        "conflicts": [
+          {
+            "field": "website",
+            "selected": "https://emmaus-france.org/boutique/emmaus-sassenage-communaute-emmaus-de-grenoble/",
+            "values": [
+              {
+                "source": "osm",
+                "value": "https://emmaus-france.org/boutique/emmaus-sassenage-communaute-emmaus-de-grenoble/"
+              },
+              {
+                "source": "ademe",
+                "value": "https://emmaus-grenoble.org/"
+              }
+            ]
+          },
+          {
+            "field": "openingHours",
+            "selected": "Tu,Th,Fr 13:30-17:30; We,Sa 10:00-12:00,13:30-17:30",
+            "values": [
+              {
+                "source": "osm",
+                "value": "Tu,Th,Fr 13:30-17:30; We,Sa 10:00-12:00,13:30-17:30"
+              },
+              {
+                "source": "ademe",
+                "value": "mardi au samedi 8h00-12h00 et 14h00-18h00"
+              }
+            ]
+          },
+          {
+            "field": "coordinates",
+            "maxDeltaMeters": 33.2,
+            "values": [
+              {
+                "source": "osm",
+                "latitude": 45.2279225,
+                "longitude": 5.6508776
+              },
+              {
+                "source": "ademe",
+                "latitude": 45.2278274,
+                "longitude": 5.6512798
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "gnb-38-gre-sy-403419",
+        "name": "GRE'SY",
+        "department": "38",
+        "conflicts": [
+          {
+            "field": "phone",
+            "selected": "+33 6 76 00 18 88",
+            "values": [
+              {
+                "source": "osm",
+                "value": "+33 6 76 00 18 88"
+              },
+              {
+                "source": "osm",
+                "value": "+33 6 03 19 28 02"
+              }
+            ]
+          },
+          {
+            "field": "website",
+            "selected": "https://www.gresy.fr",
+            "values": [
+              {
+                "source": "osm",
+                "value": "https://www.gresy.fr"
+              },
+              {
+                "source": "osm",
+                "value": "https://www.gresy.fr/vente/crolles-bouquinerie/"
+              },
+              {
+                "source": "ademe",
+                "value": "https://lunivertcel.fr/"
+              }
+            ]
+          },
+          {
+            "field": "openingHours",
+            "selected": "Mo 14:00-18:00; Tu-Sa 10:00-18:00",
+            "values": [
+              {
+                "source": "osm",
+                "value": "Mo 14:00-18:00; Tu-Sa 10:00-18:00"
+              },
+              {
+                "source": "osm",
+                "value": "Tu-Fr 10:00-12:00,14:00-18:00; Sa 10:00-13:00,14:00-18:00"
+              }
+            ]
+          },
+          {
+            "field": "coordinates",
+            "maxDeltaMeters": 42.2,
+            "values": [
+              {
+                "source": "osm",
+                "latitude": 45.2718834,
+                "longitude": 5.8914828
+              },
+              {
+                "source": "osm",
+                "latitude": 45.2720786,
+                "longitude": 5.8919447
+              },
+              {
+                "source": "ademe",
+                "latitude": 45.272069999999985,
+                "longitude": 5.891625
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "gnb-38-la-recycle-rie-9a7f96",
+        "name": "La recycle rie !",
+        "department": "38",
+        "conflicts": [
+          {
+            "field": "openingHours",
+            "selected": "We-Th 13:30-19:00; Sa 12:00-18:00",
+            "values": [
+              {
+                "source": "osm",
+                "value": "We-Th 13:30-19:00; Sa 12:00-18:00"
+              },
+              {
+                "source": "ademe",
+                "value": "Du mercredi au samedi"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "gnb-38-la-ressourcerie-du-pays-voir-976327",
+        "name": "La Ressourcerie du Pays Voironnais",
+        "department": "38",
+        "conflicts": [
+          {
+            "field": "website",
+            "selected": "https://www.paysvoironnais.com/",
+            "values": [
+              {
+                "source": "osm",
+                "value": "https://www.paysvoironnais.com/"
+              },
+              {
+                "source": "ademe",
+                "value": "https://www.paysvoironnais.com/les-services/ressourcerie-370.html"
+              }
+            ]
+          },
+          {
+            "field": "openingHours",
+            "selected": "Tu-We, Fr-Sa 10:30-17:30; Th 10:30-15:00",
+            "values": [
+              {
+                "source": "osm",
+                "value": "Tu-We, Fr-Sa 10:30-17:30; Th 10:30-15:00"
+              },
+              {
+                "source": "ademe",
+                "value": "Magasin : mardi, mercredi, vendredi, samedi : 10h30-17h30 jeudi : 10h30-15h Dépôts : du mardi au samedi : 10h30-17h30"
+              }
+            ]
+          },
+          {
+            "field": "coordinates",
+            "maxDeltaMeters": 34.9,
+            "values": [
+              {
+                "source": "osm",
+                "latitude": 45.3176514,
+                "longitude": 5.6213039
+              },
+              {
+                "source": "ademe",
+                "latitude": 45.31734314346946,
+                "longitude": 5.621389122573048
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "gnb-38-ozanam-9483fc",
+        "name": "Ozanam",
+        "department": "38",
+        "conflicts": [
+          {
+            "field": "shopType",
+            "selected": "vintage_shop",
+            "values": [
+              {
+                "source": "osm",
+                "value": "vintage_shop"
+              },
+              {
+                "source": "ademe",
+                "value": "recyclerie"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "gnb-38-recyclerie-villard-de-lans-1a4a08",
+        "name": "Recyclerie Villard-De-Lans",
+        "department": "38",
+        "conflicts": [
+          {
+            "field": "coordinates",
+            "maxDeltaMeters": 107.4,
+            "values": [
+              {
+                "source": "osm",
+                "latitude": 45.0732556,
+                "longitude": 5.5514795
+              },
+              {
+                "source": "ademe",
+                "latitude": 45.072294721997,
+                "longitude": 5.551345910732
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "gnb-38-simone-et-simones-6c47b8",
+        "name": "Simone et Simones",
+        "department": "38",
+        "conflicts": [
+          {
+            "field": "openingHours",
+            "selected": "Mo 14:00-19:00; Tu-Sa 10:00-19:00",
+            "values": [
+              {
+                "source": "osm",
+                "value": "Mo 14:00-19:00; Tu-Sa 10:00-19:00"
+              },
+              {
+                "source": "ademe",
+                "value": "lundi: de: 14h30 à: 19h00, mardi: de: 10h00 à: 19h00, mercredi: de: 10h00 à: 19h00, jeudi: de: 14h30 à: 19h00, vendredi: de: 10h00 à: 19h00, samedi: de: 10h00 à: 19h00, dimanche:"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "validationErrors": []
+}

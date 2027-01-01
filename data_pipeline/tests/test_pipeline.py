@@ -7,6 +7,7 @@ from pathlib import Path
 
 import pytest
 
+from data_pipeline.build import DropGuardError, check_drop_guard
 from data_pipeline.fetchers.ademe import _is_excluded_chain, fetch_ademe
 from data_pipeline.fetchers.common import is_excluded_brand_or_noise
 from data_pipeline.fetchers.enrich import (
@@ -22,10 +23,15 @@ from data_pipeline.fetchers.enrich import (
     parse_wikimedia_imageinfo_response,
     sort_shop_images,
 )
-from data_pipeline.fetchers.osm import fetch_osm
+from data_pipeline.fetchers.osm import (
+    OVERPASS_MIRROR_URL,
+    OVERPASS_URL,
+    _fetch_live_osm,
+    fetch_osm,
+)
 from data_pipeline.fetchers.refer import _is_retail_element
-from data_pipeline.models import RawShopRecord, ShopCatalogue, ShopImage
-from data_pipeline.regions import get_region_config
+from data_pipeline.models import RawShopRecord, Shop, ShopCatalogue, ShopImage
+from data_pipeline.regions import REGION_ORDER, get_region_config
 from data_pipeline.transform.categories import (
     infer_shop_type,
     map_ademe_categories,
@@ -970,13 +976,20 @@ def test_sort_shop_images_canonical_ordering():
 
 
 def test_generated_shops_json_matches_pydantic_schema():
-    shops_path = Path(__file__).resolve().parents[2] / "public" / "data" / "shops.json"
-    if not shops_path.exists():
-        pytest.skip("public/data/shops.json not generated yet")
-    payload = json.loads(shops_path.read_text(encoding="utf-8"))
+    root = Path(__file__).resolve().parents[2]
+    legacy_shops_path = root / "public" / "data" / "shops.json"
+    assert not legacy_shops_path.exists(), "Obsolete public/data/shops.json must be removed"
+
+    paris_path = root / "public" / "data" / "shops-paris.json"
+    if not paris_path.exists():
+        pytest.skip("public/data/shops-paris.json not generated yet")
+    payload = json.loads(paris_path.read_text(encoding="utf-8"))
     catalogue = ShopCatalogue.model_validate(payload)
+    assert catalogue.regionId == "paris"
+    assert catalogue.regionName == "Paris et Île-de-France"
     assert catalogue.totalShops == len(catalogue.shops)
     assert catalogue.totalShops > 100
+    assert all(s.id.startswith("idf-") for s in catalogue.shops)
     assert {s.department for s in catalogue.shops} == {"75", "77", "78", "91", "92", "93", "94", "95"}
 
 
@@ -1086,3 +1099,145 @@ def test_generated_geneva_and_lausanne_catalogues_match_pydantic_schema():
     assert all(s.id.startswith("vd-") for s in lausanne_cat.shops)
     assert {s.department for s in lausanne_cat.shops} == {"VD"}
     assert all(lausanne_cfg.contains(s.latitude, s.longitude) for s in lausanne_cat.shops)
+
+
+# --- 7. Declarative Regions, Generic French Normalization, Drop-Guard & Overpass Retry ---
+
+
+def test_declarative_regions_yaml_and_idf_alias():
+    assert len(REGION_ORDER) == 15
+    assert REGION_ORDER[0] == "paris"
+    paris_cfg = get_region_config("paris")
+    idf_cfg = get_region_config("idf")
+    assert idf_cfg == paris_cfg
+    assert paris_cfg.id_prefix == "idf"
+    assert paris_cfg.output_relpath == "public/data/shops-paris.json"
+    assert paris_cfg.sources == ("osm_idf", "paris_open_data", "refer", "ademe_idf")
+
+
+def test_french_postal_department_extraction_and_border_exclusions():
+    lyon = get_region_config("lyon")
+    bordeaux = get_region_config("bordeaux")
+    lille = get_region_config("lille")
+    strasbourg = get_region_config("strasbourg")
+
+    # Standard French postal code -> 2-digit department
+    assert derive_subregion_and_country("69001", "Lyon", None, 45.768, 4.835, region=lyon) == ("69", "FR")
+    assert derive_subregion_and_country("33000", "Bordeaux", None, 44.838, -0.579, region=bordeaux) == ("33", "FR")
+    assert derive_subregion_and_country("59000", "Lille", None, 50.633, 3.060, region=lille) == ("59", "FR")
+
+    # Missing postal code falls back to region default_department
+    assert derive_subregion_and_country(None, None, None, 45.764, 4.836, region=lyon) == ("69", "FR")
+    assert derive_subregion_and_country(None, None, None, 44.838, -0.579, region=bordeaux) == ("33", "FR")
+
+    # Exclude foreign border records (German DE / 77xxx near Strasbourg, Belgian BE / 7xxx near Lille)
+    assert derive_subregion_and_country("77694", "Kehl", None, 48.571, 7.813, region=strasbourg) == (None, None)
+    assert derive_subregion_and_country(
+        None, "Kehl", None, 48.571, 7.813, region=strasbourg, addr_country="DE"
+    ) == (None, None)
+    assert derive_subregion_and_country(
+        None, None, None, 48.571, 7.813, region=strasbourg, phone_hint="+49 7851 12345"
+    ) == (None, None)
+    assert derive_subregion_and_country("7500", "Tournai", None, 50.606, 3.388, region=lille) == (None, None)
+    assert derive_subregion_and_country(
+        None, "Mouscron", None, 50.744, 3.214, region=lille, addr_country="BE"
+    ) == (None, None)
+
+    # Shop model accepts any valid French 2-char department (01-95, 2A, 2B) and rejects invalid ones
+    valid_lyon_shop = Shop(
+        id="lyon-69-test-123456",
+        name="Friperie Lyon",
+        latitude=45.764,
+        longitude=4.836,
+        department="69",
+        country="FR",
+        categories=["clothing"],
+        shopType="friperie",
+        googleMapsUrl="https://www.google.com/maps/search/?api=1&query=45.764000,4.836000",
+        dataSources=[{"source": "osm", "sourceId": "node/1", "fetchedAt": "2026-12-30T12:00:00Z"}],
+        lastUpdated="2026-12-30",
+        dataConfidence="medium",
+    )
+    assert valid_lyon_shop.department == "69"
+
+    with pytest.raises(Exception):
+        Shop.model_validate({**valid_lyon_shop.model_dump(), "department": "99"})
+
+
+def test_drop_guard_aborts_on_large_drop(tmp_path: Path):
+    target = tmp_path / "shops-lyon.json"
+    target.write_text(json.dumps({"totalShops": 100}), encoding="utf-8")
+
+    # >= 75% is allowed
+    check_drop_guard(target, 75, "lyon")
+    check_drop_guard(target, 110, "lyon")
+
+    # < 75% aborts with DropGuardError
+    with pytest.raises(DropGuardError, match="drop-guard"):
+        check_drop_guard(target, 74, "lyon")
+
+    # Small previous catalogue (< 20) does not trigger abort
+    small_target = tmp_path / "shops-small.json"
+    small_target.write_text(json.dumps({"totalShops": 15}), encoding="utf-8")
+    check_drop_guard(small_target, 5, "small")
+
+
+def test_overpass_retry_backoff_and_mirror_fallback(monkeypatch: pytest.MonkeyPatch):
+    import httpx
+    import data_pipeline.fetchers.osm as osm_mod
+
+    monkeypatch.setattr(osm_mod, "_last_overpass_request_ts", None)
+    sleep_calls: list[float] = []
+    monkeypatch.setattr(osm_mod.time, "sleep", lambda sec: sleep_calls.append(sec))
+
+    calls: list[str] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        calls.append(str(request.url))
+        # Round 1: primary 429, mirror 504 -> triggers 4.0s backoff
+        # Round 2: primary 504, mirror 200 -> succeeds on mirror!
+        if len(calls) == 1:
+            return httpx.Response(429, request=request)
+        if len(calls) in (2, 3):
+            return httpx.Response(504, request=request)
+        return httpx.Response(200, json={"elements": [{"id": 1}]}, request=request)
+
+    with httpx.Client(transport=httpx.MockTransport(handler)) as client:
+        data = _fetch_live_osm(client, query="[out:json];out;")
+
+    assert data == {"elements": [{"id": 1}]}
+    assert calls == [OVERPASS_URL, OVERPASS_MIRROR_URL, OVERPASS_URL, OVERPASS_MIRROR_URL]
+    assert sleep_calls == [4.0]
+
+
+def test_all_15_generated_regions_and_manifest_match_schema():
+    root = Path(__file__).resolve().parents[2]
+    manifest_path = root / "public" / "data" / "regions.json"
+    if not manifest_path.exists():
+        pytest.skip("public/data/regions.json not generated yet")
+
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    assert manifest["schemaVersion"] == "1.0.0"
+    assert manifest["defaultRegionId"] == "paris"
+    assert len(manifest["regions"]) == len(REGION_ORDER) == 15
+
+    for region_entry in manifest["regions"]:
+        reg_id = region_entry["id"]
+        cfg = get_region_config(reg_id)
+        assert region_entry["name"] == cfg.name
+        assert region_entry["shortName"] == cfg.short_name
+        assert region_entry["dataFile"] == cfg.data_file
+        assert region_entry["center"] == [cfg.center[0], cfg.center[1]]
+        assert region_entry["defaultZoom"] == cfg.default_zoom
+
+        shop_path = cfg.output_path(root)
+        assert shop_path.exists(), f"Missing generated catalogue: {shop_path}"
+        catalogue = ShopCatalogue.model_validate(json.loads(shop_path.read_text(encoding="utf-8")))
+        assert catalogue.regionId == cfg.id
+        assert catalogue.regionName == cfg.name
+        assert catalogue.totalShops == len(catalogue.shops)
+        assert catalogue.totalShops > 0
+        assert region_entry.get("shopCount") == catalogue.totalShops
+        assert all(s.id.startswith(f"{cfg.id_prefix}-") for s in catalogue.shops)
+        assert all(s.department in cfg.allowed_subregions for s in catalogue.shops)
+        assert all(cfg.contains(s.latitude, s.longitude) for s in catalogue.shops)

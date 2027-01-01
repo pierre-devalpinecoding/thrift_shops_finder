@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { FavoritesView } from './components/FavoritesView/FavoritesView';
 import { FilterDialog } from './components/FilterBar/FilterDialog';
 import { BottomNavigation } from './components/Layout/BottomNavigation';
+import { RegionPickerDialog } from './components/Layout/RegionPickerDialog';
 import { TopBar, type AppTab } from './components/Layout/TopBar';
 import { ShopList } from './components/ListView/ShopList';
 import { MapView } from './components/MapView/MapView';
@@ -13,6 +14,7 @@ import { StatusBanners } from './components/StatusBanner/StatusBanners';
 import { useGeolocation } from './hooks/useGeolocation';
 import { useOnlineStatus } from './hooks/useOnlineStatus';
 import { useRegion } from './hooks/useRegion';
+import { useRegions } from './hooks/useRegions';
 import { useShopFilters } from './hooks/useShopFilters';
 import { useShops } from './hooks/useShops';
 import { useTheme } from './hooks/useTheme';
@@ -58,6 +60,7 @@ function useIsDesktopSplit(): boolean {
 
 export function App() {
   const { status: gpsStatus, position: userPosition, error: gpsError, requestLocation } = useGeolocation();
+  const { regions } = useRegions();
   const {
     region,
     regionId,
@@ -68,7 +71,7 @@ export function App() {
     enableAutoRegion,
     dismissAutoNotice,
     dismissOutOfAreaNotice,
-  } = useRegion(userPosition);
+  } = useRegion(userPosition, regions);
   const { catalogue, shops, isLoading, error, reload } = useShops(region);
   const isOnline = useOnlineStatus();
   const { preference: themePreference, systemPrefersDark, setPreference: setThemePreference } = useTheme();
@@ -121,6 +124,7 @@ export function App() {
   const [selectedShopId, setSelectedShopId] = useState<string | null>(null);
   const [detailSheetOpen, setDetailSheetOpen] = useState(false);
   const [filterDialogOpen, setFilterDialogOpen] = useState(false);
+  const [regionPickerOpen, setRegionPickerOpen] = useState(false);
   const [gpsBannerDismissed, setGpsBannerDismissed] = useState(false);
   const [onboardingOpen, setOnboardingOpen] = useState<boolean>(() => !hasSeenOnboarding());
   const [pendingRadiusKm, setPendingRadiusKm] = useState<number | null>(null);
@@ -289,6 +293,13 @@ export function App() {
     requestLocation();
   };
 
+  const handleEnableAutoRegion = () => {
+    enableAutoRegion();
+    if (gpsStatus !== 'granted') {
+      requestLocation();
+    }
+  };
+
   const aroundMeActive = criteria.maxDistanceKm !== null && Boolean(userPosition);
   void mapZoom;
 
@@ -297,10 +308,10 @@ export function App() {
       <TopBar
         activeTab={activeTab}
         onSelectTab={setActiveTab}
-        regionId={regionId}
+        region={region}
         regionMode={regionMode}
         gpsStatus={gpsStatus}
-        onSelectRegion={selectManualRegion}
+        onOpenRegionPicker={() => setRegionPickerOpen(true)}
         query={criteria.query}
         onQueryChange={setQuery}
         selectedCategories={criteria.categories}
@@ -420,11 +431,13 @@ export function App() {
         {activeTab === 'settings' && (
           <div className="view-panel">
             <SettingsView
-              regionId={regionId}
+              region={region}
+              regions={regions}
               regionMode={regionMode}
               outOfSupportedAreas={outOfSupportedAreas}
               onSelectManualRegion={selectManualRegion}
               onEnableAutoRegion={enableAutoRegion}
+              onOpenRegionPicker={() => setRegionPickerOpen(true)}
               catalogue={catalogue}
               isOnline={isOnline}
               themePreference={themePreference}
@@ -480,6 +493,16 @@ export function App() {
         onToggleAroundMe={handleToggleAroundMe}
         onSelectMaxDistanceKm={handleSelectMaxDistanceKm}
         onClearAll={clearFiltersOnly}
+      />
+
+      <RegionPickerDialog
+        open={regionPickerOpen}
+        onClose={() => setRegionPickerOpen(false)}
+        regions={regions}
+        selectedRegionId={regionId}
+        mode={regionMode}
+        onSelectRegion={selectManualRegion}
+        onEnableAutoRegion={handleEnableAutoRegion}
       />
 
       <OnboardingDialog

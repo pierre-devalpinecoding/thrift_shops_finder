@@ -19,7 +19,7 @@ def validate_and_summarize(
     region: RegionConfig | None = None,
 ) -> tuple[list[Shop], dict[str, Any]]:
     """Validate final shops against region bbox and schema invariants; build validation report."""
-    cfg = region or get_region_config("idf")
+    cfg = region or get_region_config("paris")
     valid_shops: list[Shop] = []
     validation_errors: list[dict[str, Any]] = []
     seen_ids: set[str] = set()

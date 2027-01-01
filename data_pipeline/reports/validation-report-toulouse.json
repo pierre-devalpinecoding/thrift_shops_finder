@@ -1,0 +1,904 @@
+{
+  "summary": {
+    "regionId": "toulouse",
+    "regionName": "Toulouse et alentours",
+    "totalFinalShops": 174,
+    "validationErrorsCount": 0,
+    "departmentsCovered": [
+      "31"
+    ],
+    "missingDepartments": []
+  },
+  "sources": {
+    "osm": {
+      "rawFetched": 124,
+      "afterSourceFilter": 95,
+      "excludedByOverrides": 0,
+      "droppedOutOfRegionOrInvalid": 0,
+      "normalizedCount": 95,
+      "fetchedAt": "2027-01-01T13:14:18Z"
+    },
+    "ademe": {
+      "rawFetched": 127,
+      "afterSourceFilter": 116,
+      "excludedByOverrides": 0,
+      "droppedOutOfRegionOrInvalid": 1,
+      "normalizedCount": 115,
+      "fetchedAt": "2027-01-01T13:14:18Z"
+    }
+  },
+  "normalizationDropped": {
+    "osm": 0,
+    "ademe": 1
+  },
+  "deduplication": {
+    "inputNormalizedRecords": 210,
+    "outputDeduplicatedShops": 174,
+    "mergedDuplicatesCount": 36,
+    "stageMatches": {
+      "siret": 9,
+      "contributor_id": 0,
+      "name_address": 6,
+      "geo_proximity": 21
+    },
+    "skippedDistantSiretCount": 3,
+    "skippedDistantSiretSample": [
+      {
+        "siret": "45357906200051",
+        "a": "ademe:3sVuDEwyY8mgK3yqEo8vpD",
+        "b": "ademe:k4ASGcD6EiEct7MWf5KenE",
+        "distanceMeters": 2708.1
+      },
+      {
+        "siret": "35099966000045",
+        "a": "ademe:8mTGZy69XkTeGUuBeJnRyA",
+        "b": "ademe:iDpiVVTiYg6FFqxK4sXC9r",
+        "distanceMeters": 7099.9
+      },
+      {
+        "siret": "93249827200016",
+        "a": "ademe:a97GS5SmUYgGjKbXP9Gn55",
+        "b": "ademe:crn7muPHPvUHygtH5EwDd9",
+        "distanceMeters": 5153.7
+      }
+    ],
+    "shopsWithConflicts": 20,
+    "conflictFieldCounts": {
+      "openingHours": 15,
+      "phone": 3,
+      "website": 5,
+      "coordinates": 11,
+      "shopType": 3
+    }
+  },
+  "overrides": {
+    "excludedPostDedup": 0,
+    "overriddenShops": 0,
+    "addedManualShops": 0
+  },
+  "distributions": {
+    "byDepartment": {
+      "31": 174
+    },
+    "byCountry": {
+      "FR": 174
+    },
+    "byCategory": {
+      "antiques_vintage": 83,
+      "books_media": 34,
+      "clothing": 93,
+      "electronics": 45,
+      "furniture": 38,
+      "general": 21,
+      "home_decor": 37,
+      "sports_outdoor": 43,
+      "toys_children": 36
+    },
+    "byShopType": {
+      "charity_shop": 6,
+      "depot_vente": 11,
+      "emmaus": 10,
+      "friperie": 19,
+      "general_second_hand": 74,
+      "recyclerie": 26,
+      "ressourcerie": 1,
+      "vintage_shop": 27
+    },
+    "byConfidence": {
+      "high": 39,
+      "low": 48,
+      "medium": 87
+    },
+    "dataSourceRefsCount": {
+      "ademe": 115,
+      "osm": 95
+    }
+  },
+  "completeness": {
+    "withAddress": 126,
+    "withOpeningHours": 85,
+    "withPhone": 80,
+    "withWebsite": 93,
+    "withWebsitePct": 53.4,
+    "withInstagramUrl": 46,
+    "withInstagramUrlPct": 26.4,
+    "withImages": 69,
+    "withImagesPct": 39.7,
+    "withMultiImages": 57,
+    "totalImages": 250,
+    "imagesBySource": {
+      "official_website": 249,
+      "wikimedia_commons": 1
+    },
+    "shopsWithImageBySource": {
+      "official_website": 68,
+      "wikimedia_commons": 1
+    }
+  },
+  "enrichment": {
+    "totalShops": 174,
+    "withWebsite": 93,
+    "withWebsitePct": 53.4,
+    "withInstagramUrl": 46,
+    "withInstagramUrlPct": 26.4,
+    "withImages": 69,
+    "withImagesPct": 39.7,
+    "withMultiImages": 57,
+    "totalImages": 250,
+    "imagesBySource": {
+      "official_website": 249,
+      "wikimedia_commons": 1
+    },
+    "shopsWithImageBySource": {
+      "official_website": 68,
+      "wikimedia_commons": 1
+    },
+    "runStats": {
+      "cacheVersion": 2,
+      "uniqueWebsitesFetchedOrCached": 1492,
+      "websitesOk": 1230,
+      "websitesRobotsBlocked": 8,
+      "websitesErrored": 254,
+      "addedInstagramFromWebsites": 38,
+      "addedWikimediaImages": 1,
+      "addedWebsiteImages": 249,
+      "addedWebsiteGalleryImages": 201,
+      "addedInstagramImages": 0,
+      "rejectedGenericBannerUrls": []
+    }
+  },
+  "conflictsSummary": {
+    "shopsWithConflicts": 20,
+    "conflictFieldCounts": {
+      "openingHours": 15,
+      "phone": 3,
+      "website": 5,
+      "coordinates": 11,
+      "shopType": 3
+    },
+    "sampleConflicts": [
+      {
+        "id": "tls-31-anais-friperie-41db50",
+        "name": "Anaïs Friperie",
+        "department": "31",
+        "conflicts": [
+          {
+            "field": "openingHours",
+            "selected": "Tu-Sa 10:15-18:30",
+            "values": [
+              {
+                "source": "osm",
+                "value": "Tu-Sa 10:15-18:30"
+              },
+              {
+                "source": "ademe",
+                "value": "mardi: de: 1015 à: 18h30, mercredi: de: 1015 à: 18h30, jeudi: de: 1015 à: 18h30, samedi: de: 1015 à: 18h30, vendredi: de: 1015 à: 18h30"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "tls-31-au-choix-de-sophie-d161cf",
+        "name": "Au Choix de Sophie",
+        "department": "31",
+        "conflicts": [
+          {
+            "field": "openingHours",
+            "selected": "Tu-Sa 10:30-12:30,14:00-19:00",
+            "values": [
+              {
+                "source": "osm",
+                "value": "Tu-Sa 10:30-12:30,14:00-19:00"
+              },
+              {
+                "source": "ademe",
+                "value": "mardi: de: 10h30 à: 12h30, de: 14h30 à: 19h00, mercredi: de: 10h30 à: 12h30, de: 14h30 à: 19h00, jeudi: de: 10h30 à: 12h30, de: 14h30 à: 19h00, vendredi: de: 10h30 à: 12h30, de: 14h30 à: 19h00, samedi: de: 10h30 à: 12h30, de: 14h30 à: 19h00"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "tls-31-bicyclit-b06414",
+        "name": "Bicyclit'",
+        "department": "31",
+        "conflicts": [
+          {
+            "field": "openingHours",
+            "selected": "Tu-Sa 09:30-13:30,15:00-18:30",
+            "values": [
+              {
+                "source": "osm",
+                "value": "Tu-Sa 09:30-13:30,15:00-18:30"
+              },
+              {
+                "source": "ademe",
+                "value": "Du mardi au samedi 9h30-13h30 / 15h00-18h30"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "tls-31-comptoir-du-reve-b6d10c",
+        "name": "Comptoir du Rêve",
+        "department": "31",
+        "conflicts": [
+          {
+            "field": "openingHours",
+            "selected": "Mo-Sa 10:00-19:00",
+            "values": [
+              {
+                "source": "osm",
+                "value": "Mo-Sa 10:00-19:00"
+              },
+              {
+                "source": "osm",
+                "value": "Mo-Sa 10:00-12:30,13:30-19:00"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "tls-31-emmaus-e28391",
+        "name": "Emmaüs",
+        "department": "31",
+        "conflicts": [
+          {
+            "field": "phone",
+            "selected": "+33 5 61 08 18 18",
+            "values": [
+              {
+                "source": "osm",
+                "value": "+33 5 61 08 18 18"
+              },
+              {
+                "source": "ademe",
+                "value": "+33 5 62 71 16 00"
+              }
+            ]
+          },
+          {
+            "field": "website",
+            "selected": "https://www.emmaus31.org/",
+            "values": [
+              {
+                "source": "osm",
+                "value": "https://www.emmaus31.org/"
+              },
+              {
+                "source": "osm",
+                "value": "https://www.emmaus31.org/content/17-escalquens"
+              },
+              {
+                "source": "ademe",
+                "value": "https://www.emmaus31.org/ou-nous-trouver/"
+              }
+            ]
+          },
+          {
+            "field": "openingHours",
+            "selected": "Tu-Sa 07:00-14:00",
+            "values": [
+              {
+                "source": "osm",
+                "value": "Tu-Sa 07:00-14:00"
+              },
+              {
+                "source": "osm",
+                "value": "We, Sa 09:00-11:30, 13:30-17:30; Th 13:30-17:30"
+              },
+              {
+                "source": "ademe",
+                "value": "du mardi au vendredi de 8h à 11h30 et de 13h30 à 17h30 - vendredi jusqu'à 16h"
+              }
+            ]
+          },
+          {
+            "field": "coordinates",
+            "maxDeltaMeters": 101.2,
+            "values": [
+              {
+                "source": "osm",
+                "latitude": 43.5164626,
+                "longitude": 1.539669
+              },
+              {
+                "source": "osm",
+                "latitude": 43.5168725,
+                "longitude": 1.5407891
+              },
+              {
+                "source": "ademe",
+                "latitude": 43.5170503,
+                "longitude": 1.5401138
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "tls-31-emmaus-agir-frip-d-oc-7995dc",
+        "name": "Emmaüs AGIR Frip D'Oc",
+        "department": "31",
+        "conflicts": [
+          {
+            "field": "openingHours",
+            "selected": "Tu-Sa 10:00-18:30",
+            "values": [
+              {
+                "source": "osm",
+                "value": "Tu-Sa 10:00-18:30"
+              },
+              {
+                "source": "ademe",
+                "value": "du mardi au samedi de 10h à 18h30"
+              }
+            ]
+          },
+          {
+            "field": "shopType",
+            "selected": "emmaus",
+            "values": [
+              {
+                "source": "osm",
+                "value": "emmaus"
+              },
+              {
+                "source": "ademe",
+                "value": "recyclerie"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "tls-31-emmaus-agir-frip-em-353e7d",
+        "name": "Emmaüs AGIR Frip'Em",
+        "department": "31",
+        "conflicts": [
+          {
+            "field": "shopType",
+            "selected": "emmaus",
+            "values": [
+              {
+                "source": "osm",
+                "value": "emmaus"
+              },
+              {
+                "source": "ademe",
+                "value": "friperie"
+              }
+            ]
+          },
+          {
+            "field": "coordinates",
+            "maxDeltaMeters": 43.6,
+            "values": [
+              {
+                "source": "osm",
+                "latitude": 43.5815691,
+                "longitude": 1.4487534
+              },
+              {
+                "source": "ademe",
+                "latitude": 43.5814073,
+                "longitude": 1.4482605
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "tls-31-emmaus-agir-frip-fouille-642c34",
+        "name": "Emmaüs AGIR Frip’Fouille",
+        "department": "31",
+        "conflicts": [
+          {
+            "field": "openingHours",
+            "selected": "Tu-Sa 10:00-18:30",
+            "values": [
+              {
+                "source": "osm",
+                "value": "Tu-Sa 10:00-18:30"
+              },
+              {
+                "source": "ademe",
+                "value": "lundi de 14h à 18h et du mardi au vendredi de 10 h à 18h"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "tls-31-emmaus-sesquieres-995cbe",
+        "name": "Emmaüs Sesquières",
+        "department": "31",
+        "conflicts": [
+          {
+            "field": "openingHours",
+            "selected": "Tu-Sa 07:00-14:00",
+            "values": [
+              {
+                "source": "osm",
+                "value": "Tu-Sa 07:00-14:00"
+              },
+              {
+                "source": "ademe",
+                "value": "du mardi au samedi de 8h à 11h30 et de 13h30 à 17h30 (sauf jeudi AP)"
+              }
+            ]
+          },
+          {
+            "field": "coordinates",
+            "maxDeltaMeters": 56.7,
+            "values": [
+              {
+                "source": "osm",
+                "latitude": 43.6427642,
+                "longitude": 1.4181644
+              },
+              {
+                "source": "ademe",
+                "latitude": 43.643000189408525,
+                "longitude": 1.417540167764493
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "tls-31-envie-toulouse-44acd1",
+        "name": "ENVIE Toulouse",
+        "department": "31",
+        "conflicts": [
+          {
+            "field": "openingHours",
+            "selected": "Mo-Fr 09:00-12:30,13:30-19:00; Su 09:00-18:00",
+            "values": [
+              {
+                "source": "osm",
+                "value": "Mo-Fr 09:00-12:30,13:30-19:00; Su 09:00-18:00"
+              },
+              {
+                "source": "ademe",
+                "value": "Lundi - Samedi : 09h-17h"
+              }
+            ]
+          },
+          {
+            "field": "coordinates",
+            "maxDeltaMeters": 48.0,
+            "values": [
+              {
+                "source": "osm",
+                "latitude": 43.5498439,
+                "longitude": 1.4019124
+              },
+              {
+                "source": "ademe",
+                "latitude": 43.55003917330017,
+                "longitude": 1.401381372819417
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "tls-31-gibert-joseph-d6a4b0",
+        "name": "Gibert Joseph",
+        "department": "31",
+        "conflicts": [
+          {
+            "field": "website",
+            "selected": "https://www.gibert.com/stores/toulouse-gibert-joseph-papeterie",
+            "values": [
+              {
+                "source": "osm",
+                "value": "https://www.gibert.com/stores/toulouse-gibert-joseph-papeterie"
+              },
+              {
+                "source": "osm",
+                "value": "https://www.gibert.com/stores/toulouse-gibert-joseph-librairie"
+              }
+            ]
+          },
+          {
+            "field": "openingHours",
+            "selected": "Mo-Fr 10:00-17:30, Sa 09:00-17:30",
+            "values": [
+              {
+                "source": "osm",
+                "value": "Mo-Fr 10:00-17:30, Sa 09:00-17:30"
+              },
+              {
+                "source": "osm",
+                "value": "Mo-Sa 10:00-19:00"
+              }
+            ]
+          },
+          {
+            "field": "coordinates",
+            "maxDeltaMeters": 60.4,
+            "values": [
+              {
+                "source": "osm",
+                "latitude": 43.6055343,
+                "longitude": 1.4426063
+              },
+              {
+                "source": "osm",
+                "latitude": 43.6049979,
+                "longitude": 1.442722
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "tls-31-hexeco-707ee2",
+        "name": "Hexeco",
+        "department": "31",
+        "conflicts": [
+          {
+            "field": "coordinates",
+            "maxDeltaMeters": 59.8,
+            "values": [
+              {
+                "source": "osm",
+                "latitude": 43.6407959,
+                "longitude": 1.462403
+              },
+              {
+                "source": "ademe",
+                "latitude": 43.64133100000001,
+                "longitude": 1.46248
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "tls-31-kilostock-8c197e",
+        "name": "Kilostock",
+        "department": "31",
+        "conflicts": [
+          {
+            "field": "coordinates",
+            "maxDeltaMeters": 64.6,
+            "values": [
+              {
+                "source": "osm",
+                "latitude": 43.6005615,
+                "longitude": 1.4408981
+              },
+              {
+                "source": "ademe",
+                "latitude": 43.60050509999999,
+                "longitude": 1.4408775
+              },
+              {
+                "source": "ademe",
+                "latitude": 43.6000099,
+                "longitude": 1.4411495
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "tls-31-la-glanerie-fc2891",
+        "name": "La Glanerie",
+        "department": "31",
+        "conflicts": [
+          {
+            "field": "phone",
+            "selected": "+33 5 61 26 83 40",
+            "values": [
+              {
+                "source": "osm",
+                "value": "+33 5 61 26 83 40"
+              },
+              {
+                "source": "ademe",
+                "value": "+33 5 61 46 35 33"
+              }
+            ]
+          },
+          {
+            "field": "website",
+            "selected": "https://www.la-glanerie.org/",
+            "values": [
+              {
+                "source": "osm",
+                "value": "https://www.la-glanerie.org/"
+              },
+              {
+                "source": "ademe",
+                "value": "https://www.la-glanerie.org/association"
+              }
+            ]
+          },
+          {
+            "field": "openingHours",
+            "selected": "We-Sa 10:00-13:00,14:00-18:00",
+            "values": [
+              {
+                "source": "osm",
+                "value": "We-Sa 10:00-13:00,14:00-18:00"
+              },
+              {
+                "source": "ademe",
+                "value": "Du mercredi au samedi de 10h à 18h"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "tls-31-la-glanerie-37ff7f",
+        "name": "La Glanerie",
+        "department": "31",
+        "conflicts": [
+          {
+            "field": "phone",
+            "selected": "+33 5 61 26 83 40",
+            "values": [
+              {
+                "source": "osm",
+                "value": "+33 5 61 26 83 40"
+              },
+              {
+                "source": "ademe",
+                "value": "+33 5 61 46 35 33"
+              }
+            ]
+          },
+          {
+            "field": "openingHours",
+            "selected": "We,Sa 10:00-18:00",
+            "values": [
+              {
+                "source": "osm",
+                "value": "We,Sa 10:00-18:00"
+              },
+              {
+                "source": "ademe",
+                "value": "Du mercredi au samedi de 10h à 18h"
+              }
+            ]
+          },
+          {
+            "field": "coordinates",
+            "maxDeltaMeters": 40.4,
+            "values": [
+              {
+                "source": "osm",
+                "latitude": 43.6471085,
+                "longitude": 1.422528
+              },
+              {
+                "source": "ademe",
+                "latitude": 43.646800994873,
+                "longitude": 1.422260046005249
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "tls-31-le-grenier-d-anais-d4972a",
+        "name": "Le Grenier d'Anaïs",
+        "department": "31",
+        "conflicts": [
+          {
+            "field": "website",
+            "selected": "https://recyclagetextile-srce.fr/points-de-ventes/",
+            "values": [
+              {
+                "source": "osm",
+                "value": "http://legrenierdanais.fr/"
+              },
+              {
+                "source": "ademe",
+                "value": "https://recyclagetextile-srce.fr/points-de-ventes/"
+              }
+            ]
+          },
+          {
+            "field": "shopType",
+            "selected": "friperie",
+            "values": [
+              {
+                "source": "osm",
+                "value": "friperie"
+              },
+              {
+                "source": "osm",
+                "value": "friperie"
+              },
+              {
+                "source": "ademe",
+                "value": "recyclerie"
+              }
+            ]
+          },
+          {
+            "field": "coordinates",
+            "maxDeltaMeters": 45.8,
+            "values": [
+              {
+                "source": "osm",
+                "latitude": 43.6020828,
+                "longitude": 1.4410725
+              },
+              {
+                "source": "osm",
+                "latitude": 43.602139,
+                "longitude": 1.4410929
+              },
+              {
+                "source": "ademe",
+                "latitude": 43.6024897,
+                "longitude": 1.4411579
+              },
+              {
+                "source": "ademe",
+                "latitude": 43.60209839999999,
+                "longitude": 1.4411283
+              },
+              {
+                "source": "ademe",
+                "latitude": 43.602147,
+                "longitude": 1.441053
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "tls-31-le-manoir-antiquites-c78c6a",
+        "name": "Le Manoir Antiquités",
+        "department": "31",
+        "conflicts": [
+          {
+            "field": "openingHours",
+            "selected": "Tu-Sa 11:00-19:00",
+            "values": [
+              {
+                "source": "osm",
+                "value": "Tu-Sa 11:00-19:00"
+              },
+              {
+                "source": "ademe",
+                "value": "mardi: de: 10h30 à: 19h00, mercredi: de: 10h30 à: 13h00, jeudi: de: 10h30 à: 19h00, vendredi: de: 10h30 à: 19h00, samedi: de: 10h30 à: 19h00"
+              }
+            ]
+          },
+          {
+            "field": "coordinates",
+            "maxDeltaMeters": 49.0,
+            "values": [
+              {
+                "source": "osm",
+                "latitude": 43.5985031,
+                "longitude": 1.4466951
+              },
+              {
+                "source": "ademe",
+                "latitude": 43.59809309999999,
+                "longitude": 1.4464707
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "tls-31-mosaik-recyclerie-et-friperi-0473e3",
+        "name": "Mosaik - Recyclerie et friperie",
+        "department": "31",
+        "conflicts": [
+          {
+            "field": "website",
+            "selected": "https://asso-mosaik.fr/",
+            "values": [
+              {
+                "source": "osm",
+                "value": "https://asso-mosaik.fr/"
+              },
+              {
+                "source": "ademe",
+                "value": "https://www.asso-mosaik.fr/nos-services"
+              }
+            ]
+          },
+          {
+            "field": "openingHours",
+            "selected": "Mo-Sa 09:00-18:30",
+            "values": [
+              {
+                "source": "osm",
+                "value": "Mo-Sa 09:00-18:30"
+              },
+              {
+                "source": "ademe",
+                "value": "lundi: de: 09h00 à: 18h30, mardi: de: 09h00 à: 18h30, mercredi: de: 09h00 à: 18h30, jeudi: de: 09h00 à: 18h30, vendredi: de: 09h00 à: 18h30, samedi: de: 09h00 à: 18h30"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "tls-31-rebelote-3b58ff",
+        "name": "Rebelote",
+        "department": "31",
+        "conflicts": [
+          {
+            "field": "openingHours",
+            "selected": "Mo-Sa 10:00-19:00",
+            "values": [
+              {
+                "source": "osm",
+                "value": "Mo-Sa 10:00-19:00"
+              },
+              {
+                "source": "osm",
+                "value": "Mo-Fr 10:00-19:00; Sa 10:00-12:00,14:00-19:00"
+              },
+              {
+                "source": "ademe",
+                "value": "lundi: de: 10h00 à: 19h00, mardi: de: 10h00 à: 19h00, mercredi: de: 10h00 à: 19h00, jeudi: de: 10h00 à: 19h00, vendredi: de: 10h00 à: 19h00, samedi: de: 10h00 à: 19h00, dimanche:"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "tls-31-rock-n-fripe-afce59",
+        "name": "Rock N' Fripe",
+        "department": "31",
+        "conflicts": [
+          {
+            "field": "coordinates",
+            "maxDeltaMeters": 48.9,
+            "values": [
+              {
+                "source": "osm",
+                "latitude": 43.6874975,
+                "longitude": 1.338166
+              },
+              {
+                "source": "ademe",
+                "latitude": 43.6876927,
+                "longitude": 1.3376213
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "validationErrors": []
+}

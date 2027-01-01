@@ -1,0 +1,723 @@
+{
+  "summary": {
+    "regionId": "rennes",
+    "regionName": "Rennes et alentours",
+    "totalFinalShops": 154,
+    "validationErrorsCount": 0,
+    "departmentsCovered": [
+      "35"
+    ],
+    "missingDepartments": []
+  },
+  "sources": {
+    "osm": {
+      "rawFetched": 102,
+      "afterSourceFilter": 67,
+      "excludedByOverrides": 0,
+      "droppedOutOfRegionOrInvalid": 0,
+      "normalizedCount": 67,
+      "fetchedAt": "2027-01-01T13:15:37Z"
+    },
+    "ademe": {
+      "rawFetched": 128,
+      "afterSourceFilter": 118,
+      "excludedByOverrides": 0,
+      "droppedOutOfRegionOrInvalid": 0,
+      "normalizedCount": 118,
+      "fetchedAt": "2027-01-01T13:15:38Z"
+    }
+  },
+  "normalizationDropped": {
+    "osm": 0,
+    "ademe": 0
+  },
+  "deduplication": {
+    "inputNormalizedRecords": 185,
+    "outputDeduplicatedShops": 154,
+    "mergedDuplicatesCount": 31,
+    "stageMatches": {
+      "siret": 13,
+      "contributor_id": 0,
+      "name_address": 1,
+      "geo_proximity": 17
+    },
+    "skippedDistantSiretCount": 0,
+    "skippedDistantSiretSample": [],
+    "shopsWithConflicts": 15,
+    "conflictFieldCounts": {
+      "shopType": 4,
+      "website": 9,
+      "coordinates": 6,
+      "openingHours": 6,
+      "phone": 2,
+      "instagramUrl": 1
+    }
+  },
+  "overrides": {
+    "excludedPostDedup": 0,
+    "overriddenShops": 0,
+    "addedManualShops": 0
+  },
+  "distributions": {
+    "byDepartment": {
+      "35": 154
+    },
+    "byCountry": {
+      "FR": 154
+    },
+    "byCategory": {
+      "antiques_vintage": 58,
+      "books_media": 32,
+      "clothing": 71,
+      "electronics": 35,
+      "furniture": 25,
+      "general": 14,
+      "home_decor": 36,
+      "sports_outdoor": 23,
+      "toys_children": 46
+    },
+    "byShopType": {
+      "charity_shop": 9,
+      "depot_vente": 15,
+      "emmaus": 6,
+      "friperie": 17,
+      "general_second_hand": 54,
+      "recyclerie": 36,
+      "ressourcerie": 6,
+      "vintage_shop": 11
+    },
+    "byConfidence": {
+      "high": 36,
+      "low": 42,
+      "medium": 76
+    },
+    "dataSourceRefsCount": {
+      "ademe": 118,
+      "osm": 67
+    }
+  },
+  "completeness": {
+    "withAddress": 112,
+    "withOpeningHours": 71,
+    "withPhone": 87,
+    "withWebsite": 60,
+    "withWebsitePct": 39.0,
+    "withInstagramUrl": 36,
+    "withInstagramUrlPct": 23.4,
+    "withImages": 37,
+    "withImagesPct": 24.0,
+    "withMultiImages": 27,
+    "totalImages": 120,
+    "imagesBySource": {
+      "official_website": 118,
+      "osm_tag": 1,
+      "wikimedia_commons": 1
+    },
+    "shopsWithImageBySource": {
+      "official_website": 35,
+      "osm_tag": 1,
+      "wikimedia_commons": 1
+    }
+  },
+  "enrichment": {
+    "totalShops": 154,
+    "withWebsite": 60,
+    "withWebsitePct": 39.0,
+    "withInstagramUrl": 36,
+    "withInstagramUrlPct": 23.4,
+    "withImages": 37,
+    "withImagesPct": 24.0,
+    "withMultiImages": 27,
+    "totalImages": 120,
+    "imagesBySource": {
+      "official_website": 118,
+      "osm_tag": 1,
+      "wikimedia_commons": 1
+    },
+    "shopsWithImageBySource": {
+      "official_website": 35,
+      "osm_tag": 1,
+      "wikimedia_commons": 1
+    },
+    "runStats": {
+      "cacheVersion": 2,
+      "uniqueWebsitesFetchedOrCached": 1492,
+      "websitesOk": 1230,
+      "websitesRobotsBlocked": 8,
+      "websitesErrored": 254,
+      "addedInstagramFromWebsites": 20,
+      "addedWikimediaImages": 1,
+      "addedWebsiteImages": 118,
+      "addedWebsiteGalleryImages": 92,
+      "addedInstagramImages": 0,
+      "rejectedGenericBannerUrls": []
+    }
+  },
+  "conflictsSummary": {
+    "shopsWithConflicts": 15,
+    "conflictFieldCounts": {
+      "shopType": 4,
+      "website": 9,
+      "coordinates": 6,
+      "openingHours": 6,
+      "phone": 2,
+      "instagramUrl": 1
+    },
+    "sampleConflicts": [
+      {
+        "id": "rns-35-confidentiel-1ce255",
+        "name": "Confidentiel",
+        "department": "35",
+        "conflicts": [
+          {
+            "field": "shopType",
+            "selected": "friperie",
+            "values": [
+              {
+                "source": "osm",
+                "value": "friperie"
+              },
+              {
+                "source": "ademe",
+                "value": "depot_vente"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "rns-35-ding-fring-chantepie-062051",
+        "name": "Ding Fring Chantepie",
+        "department": "35",
+        "conflicts": [
+          {
+            "field": "website",
+            "selected": "https://www.lerelais.org/relais_local.php?contact=17",
+            "values": [
+              {
+                "source": "osm",
+                "value": "https://www.lerelais.org/relais_local.php?contact=17"
+              },
+              {
+                "source": "ademe",
+                "value": "https://emmaus-france.org/boutique/ding-fring-chantepie/"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "rns-35-easycash-d85273",
+        "name": "Easycash",
+        "department": "35",
+        "conflicts": [
+          {
+            "field": "website",
+            "selected": "https://magasins.easycash.fr/ille-et-vilaine-35/ENT291-rennes-colombia-35000",
+            "values": [
+              {
+                "source": "osm",
+                "value": "https://magasins.easycash.fr/ille-et-vilaine-35/ENT291-rennes-colombia-35000"
+              },
+              {
+                "source": "ademe",
+                "value": "https://www.easycash.fr/"
+              }
+            ]
+          },
+          {
+            "field": "coordinates",
+            "maxDeltaMeters": 36.1,
+            "values": [
+              {
+                "source": "osm",
+                "latitude": 48.1049539,
+                "longitude": -1.6789948
+              },
+              {
+                "source": "ademe",
+                "latitude": 48.1051059,
+                "longitude": -1.6785653999999999
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "rns-35-envie-35-e0ded9",
+        "name": "Envie 35",
+        "department": "35",
+        "conflicts": [
+          {
+            "field": "openingHours",
+            "selected": "Mo 14:00-18:30; Tu-Fr 09:00-12:30,14:00-18:30; Sa 09:00-18:30; 2026 Dec 24,2026 Dec 31 09:00-12:30,14:00-17:00; 2026 Dec 25 off; 2027 Jan 01 off; 2027 Mar 29 off; 2027 May 01,2027 May 06,2027 May 08,2027 May 17 off; 2027 Jul 14 off; 2027 Aug 15 off",
+            "values": [
+              {
+                "source": "osm",
+                "value": "Mo 14:00-18:30; Tu-Fr 09:00-12:30,14:00-18:30; Sa 09:00-18:30; 2026 Dec 24,2026 Dec 31 09:00-12:30,14:00-17:00; 2026 Dec 25 off; 2027 Jan 01 off; 2027 Mar 29 off; 2027 May 01,2027 May 06,2027 May 08,2027 May 17 off; 2027 Jul 14 off; 2027 Aug 15 off"
+              },
+              {
+                "source": "ademe",
+                "value": "Mo-Sa 09:00-12:30, 13:30-19:00"
+              }
+            ]
+          },
+          {
+            "field": "coordinates",
+            "maxDeltaMeters": 33.4,
+            "values": [
+              {
+                "source": "osm",
+                "latitude": 48.1301026,
+                "longitude": -1.6871357
+              },
+              {
+                "source": "ademe",
+                "latitude": 48.130219947858436,
+                "longitude": -1.6867214059319164
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "rns-35-l-echappee-benne-cd054b",
+        "name": "L'Echappée Benne",
+        "department": "35",
+        "conflicts": [
+          {
+            "field": "website",
+            "selected": "https://www.lechappeebenne.com",
+            "values": [
+              {
+                "source": "osm",
+                "value": "https://www.lechappeebenne.com"
+              },
+              {
+                "source": "ademe",
+                "value": "https://lechappeebenne.fr/"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "rns-35-la-belle-dechette-la-reserve-df0717",
+        "name": "La Belle Déchette - La Réserve",
+        "department": "35",
+        "conflicts": [
+          {
+            "field": "phone",
+            "selected": "+33 2 90 78 15 80",
+            "values": [
+              {
+                "source": "osm",
+                "value": "+33 2 90 78 15 80"
+              },
+              {
+                "source": "osm",
+                "value": "+33 7 81 55 61 54"
+              }
+            ]
+          },
+          {
+            "field": "website",
+            "selected": "https://labelledechette.com",
+            "values": [
+              {
+                "source": "osm",
+                "value": "https://labelledechette.com"
+              },
+              {
+                "source": "osm",
+                "value": "https://lequipiere35.com/"
+              },
+              {
+                "source": "ademe",
+                "value": "https://lequipiere35.com/"
+              },
+              {
+                "source": "ademe",
+                "value": "https://labelledechette.com/"
+              }
+            ]
+          },
+          {
+            "field": "instagramUrl",
+            "selected": "https://www.instagram.com/labelledechette/",
+            "values": [
+              {
+                "source": "osm",
+                "value": "https://www.instagram.com/labelledechette/"
+              },
+              {
+                "source": "osm",
+                "value": "https://www.instagram.com/lequipiere35/"
+              }
+            ]
+          },
+          {
+            "field": "openingHours",
+            "selected": "We,Fr 11:30-13:30,14:30-18:30; Sa 13:00-18:00",
+            "values": [
+              {
+                "source": "osm",
+                "value": "We,Fr 11:30-13:30,14:30-18:30; Sa 13:00-18:00"
+              },
+              {
+                "source": "osm",
+                "value": "We, Fr 11:00-13:30, 14:30-18:30; Sa 14:00-18:00"
+              },
+              {
+                "source": "ademe",
+                "value": "Pour donner du matériel et s'équiper : MERCREDI, JEUDI ET VENDREDI : 11h à 13h30 // 14h30 à 18h30 SAMEDI : 13h à 18h"
+              }
+            ]
+          },
+          {
+            "field": "shopType",
+            "selected": "ressourcerie",
+            "values": [
+              {
+                "source": "osm",
+                "value": "ressourcerie"
+              },
+              {
+                "source": "ademe",
+                "value": "recyclerie"
+              },
+              {
+                "source": "ademe",
+                "value": "recyclerie"
+              }
+            ]
+          },
+          {
+            "field": "coordinates",
+            "maxDeltaMeters": 55.7,
+            "values": [
+              {
+                "source": "osm",
+                "latitude": 48.0985248,
+                "longitude": -1.7015735
+              },
+              {
+                "source": "osm",
+                "latitude": 48.0989026,
+                "longitude": -1.7013566
+              },
+              {
+                "source": "ademe",
+                "latitude": 48.09887574085363,
+                "longitude": -1.701207496205609
+              },
+              {
+                "source": "ademe",
+                "latitude": 48.0987318,
+                "longitude": -1.7019253
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "rns-35-la-ressourcerie-d-aneth-2b4bd1",
+        "name": "La Ressourcerie d'ANETH",
+        "department": "35",
+        "conflicts": [
+          {
+            "field": "website",
+            "selected": "https://aneth35235.weebly.com/la-ressourcerie.html",
+            "values": [
+              {
+                "source": "osm",
+                "value": "https://aneth35235.weebly.com/la-ressourcerie.html"
+              },
+              {
+                "source": "ademe",
+                "value": "http://www.aneth.bio/"
+              }
+            ]
+          },
+          {
+            "field": "coordinates",
+            "maxDeltaMeters": 42.7,
+            "values": [
+              {
+                "source": "osm",
+                "latitude": 48.1554386,
+                "longitude": -1.591529
+              },
+              {
+                "source": "ademe",
+                "latitude": 48.155083,
+                "longitude": -1.591312
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "rns-35-le-comptoir-du-chineur-275390",
+        "name": "Le comptoir du chineur",
+        "department": "35",
+        "conflicts": [
+          {
+            "field": "openingHours",
+            "selected": "We,Fr,Sa 13:30-18:30",
+            "values": [
+              {
+                "source": "osm",
+                "value": "We,Fr,Sa 13:30-18:30"
+              },
+              {
+                "source": "ademe",
+                "value": "mercredi: de: 13h30 à: 18h30, vendredi: de: 13h30 à: 18h30, samedi: de: 13h30 à: 18h30"
+              }
+            ]
+          },
+          {
+            "field": "shopType",
+            "selected": "vintage_shop",
+            "values": [
+              {
+                "source": "osm",
+                "value": "vintage_shop"
+              },
+              {
+                "source": "ademe",
+                "value": "friperie"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "rns-35-my-little-boutik-e24031",
+        "name": "My Little Boutik",
+        "department": "35",
+        "conflicts": [
+          {
+            "field": "openingHours",
+            "selected": "Tu-Fr 09:30-18:00; Sa 10:00-13:00,14:30-18:30",
+            "values": [
+              {
+                "source": "osm",
+                "value": "Tu-Fr 09:30-18:00; Sa 10:00-13:00,14:30-18:30"
+              },
+              {
+                "source": "ademe",
+                "value": "du mardi au samedi : de 10h à 13h et de 14h30 à 18h30."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "rns-35-phoner-ae5291",
+        "name": "Phoner",
+        "department": "35",
+        "conflicts": [
+          {
+            "field": "website",
+            "selected": "https://www.phoner.co/rennes-centre-35000",
+            "values": [
+              {
+                "source": "osm",
+                "value": "https://www.phoner.co/rennes-centre-35000"
+              },
+              {
+                "source": "ademe",
+                "value": "https://www.phoner.co/"
+              }
+            ]
+          },
+          {
+            "field": "openingHours",
+            "selected": "Mo-Sa 10:00-19:00",
+            "values": [
+              {
+                "source": "osm",
+                "value": "Mo-Sa 10:00-19:00"
+              },
+              {
+                "source": "ademe",
+                "value": "Lundi et mardi : 10h-13h / 14h-19h Mercredi au samedi : 10h-19h"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "rns-35-site-emmaus-de-bruz-ddaed6",
+        "name": "Site Emmaüs de Bruz",
+        "department": "35",
+        "conflicts": [
+          {
+            "field": "website",
+            "selected": "https://www.emmaus-rennes.fr/",
+            "values": [
+              {
+                "source": "osm",
+                "value": "https://www.emmaus-rennes.fr/"
+              },
+              {
+                "source": "ademe",
+                "value": "https://emmaus-france.org/boutique/emmaus-bruz-accueil-des-dons-communaute-emmaus-rennes/"
+              }
+            ]
+          },
+          {
+            "field": "coordinates",
+            "maxDeltaMeters": 36.1,
+            "values": [
+              {
+                "source": "osm",
+                "latitude": 48.0322883,
+                "longitude": -1.7266245
+              },
+              {
+                "source": "osm",
+                "latitude": 48.0323578,
+                "longitude": -1.7265431
+              },
+              {
+                "source": "ademe",
+                "latitude": 48.032039000000026,
+                "longitude": -1.7264509999999997
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "rns-35-soleil-noir-1f1cf0",
+        "name": "Soleil Noir",
+        "department": "35",
+        "conflicts": [
+          {
+            "field": "openingHours",
+            "selected": "Tu-Sa 10:00-20:00; Su 12:00-19:00",
+            "values": [
+              {
+                "source": "osm",
+                "value": "Tu-Sa 10:00-20:00; Su 12:00-19:00"
+              },
+              {
+                "source": "ademe",
+                "value": "mardi: de: 10h00 à: 19h00, mercredi: de: 10h00 à: 19h00, jeudi: de: 10h00 à: 19h00, vendredi: de: 10h00 à: 19h00, samedi: de: 10h00 à: 20h00, dimanche:"
+              },
+              {
+                "source": "ademe",
+                "value": "mardi: de: 10h00 à: 18h45, mercredi: de: 10h00 à: 18h45, jeudi: de: 10h00 à: 18h45, vendredi: de: 10h00 à: 18h45, samedi: de: 10h00 à: 1945, dimanche:"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "rns-35-troc-com-9c3a8c",
+        "name": "Troc.com",
+        "department": "35",
+        "conflicts": [
+          {
+            "field": "website",
+            "selected": "https://www.troc.com/",
+            "values": [
+              {
+                "source": "osm",
+                "value": "https://www.troc.com/"
+              },
+              {
+                "source": "ademe",
+                "value": "http://www.troc.com"
+              },
+              {
+                "source": "ademe",
+                "value": "https://www.troc.com/fr/rennes-m174"
+              }
+            ]
+          },
+          {
+            "field": "coordinates",
+            "maxDeltaMeters": 32.9,
+            "values": [
+              {
+                "source": "osm",
+                "latitude": 48.1294853,
+                "longitude": -1.6408302
+              },
+              {
+                "source": "ademe",
+                "latitude": 48.12971345805434,
+                "longitude": -1.6405473442383116
+              },
+              {
+                "source": "ademe",
+                "latitude": 48.129524,
+                "longitude": -1.640717
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "rns-35-troc-mod-25ee86",
+        "name": "Troc Mod",
+        "department": "35",
+        "conflicts": [
+          {
+            "field": "shopType",
+            "selected": "friperie",
+            "values": [
+              {
+                "source": "osm",
+                "value": "friperie"
+              },
+              {
+                "source": "ademe",
+                "value": "depot_vente"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "rns-35-un-amour-de-troc-76cd2f",
+        "name": "Un Amour de Troc",
+        "department": "35",
+        "conflicts": [
+          {
+            "field": "phone",
+            "selected": "+33 2 99 27 25 27",
+            "values": [
+              {
+                "source": "osm",
+                "value": "+33 2 99 27 25 27"
+              },
+              {
+                "source": "ademe",
+                "value": "+33 2 99 63 98 35"
+              }
+            ]
+          },
+          {
+            "field": "website",
+            "selected": "https://encredebretagne.bzh/contact/",
+            "values": [
+              {
+                "source": "osm",
+                "value": "http://unamourdetroc.fr"
+              },
+              {
+                "source": "ademe",
+                "value": "https://encredebretagne.bzh/contact/"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "validationErrors": []
+}

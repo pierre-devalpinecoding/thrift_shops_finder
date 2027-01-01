@@ -1,7 +1,7 @@
 {
   "summary": {
     "regionId": "lausanne",
-    "regionName": "Lausanne & Arc lémanique",
+    "regionName": "Lausanne et Arc lémanique",
     "totalFinalShops": 63,
     "validationErrorsCount": 0,
     "departmentsCovered": [
@@ -113,10 +113,10 @@
     },
     "runStats": {
       "cacheVersion": 2,
-      "uniqueWebsitesFetchedOrCached": 642,
-      "websitesOk": 530,
-      "websitesRobotsBlocked": 2,
-      "websitesErrored": 110,
+      "uniqueWebsitesFetchedOrCached": 1492,
+      "websitesOk": 1230,
+      "websitesRobotsBlocked": 8,
+      "websitesErrored": 254,
       "addedInstagramFromWebsites": 18,
       "addedWikimediaImages": 0,
       "addedWebsiteImages": 130,

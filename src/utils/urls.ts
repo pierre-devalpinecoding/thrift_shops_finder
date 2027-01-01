@@ -1,10 +1,19 @@
-import { isRegionId, type RegionConfig, type RegionId } from '../types/region';
+import {
+  FALLBACK_REGIONS,
+  normalizeRegionId,
+  type RegionConfig,
+  type RegionId,
+} from '../types/region';
 import type { Shop } from '../types/shop';
 
 const BASE = import.meta.env.BASE_URL ?? '/';
 
 function ensureTrailingSlash(base: string): string {
   return base.endsWith('/') ? base : `${base}/`;
+}
+
+export function getRegionsManifestUrl(): string {
+  return `${ensureTrailingSlash(BASE)}data/regions.json`;
 }
 
 export function getCatalogueUrl(region: Pick<RegionConfig, 'dataFile'>): string {
@@ -46,11 +55,12 @@ export function formatTelHref(phone: string): string {
   return `tel:${cleaned}`;
 }
 
-export function getRegionIdFromUrl(): RegionId | null {
+export function getRegionIdFromUrl(
+  regions: readonly RegionConfig[] = FALLBACK_REGIONS
+): RegionId | null {
   if (typeof window === 'undefined') return null;
   const raw = new URLSearchParams(window.location.search).get('region');
-  const trimmed = raw?.trim();
-  return isRegionId(trimmed) ? trimmed : null;
+  return normalizeRegionId(raw, regions);
 }
 
 export function getShopIdFromUrl(): string | null {
