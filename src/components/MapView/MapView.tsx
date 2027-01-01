@@ -237,16 +237,30 @@ function ShopClusterLayer({ items, selectedShopId, onSelectShop }: ClusterLayerP
     };
   }, [map]);
 
-  // Rebuild cluster layers ONLY when items changes
+  // Rebuild cluster layers ONLY when the set of shop IDs changes (never on sort-order changes from panning)
   useEffect(() => {
     const group = clusterGroupRef.current;
     if (!group) return;
 
+    const existing = markersByIdRef.current;
+    let membershipChanged = existing.size !== items.length;
+    if (!membershipChanged) {
+      for (const { shop } of items) {
+        if (!existing.has(shop.id)) {
+          membershipChanged = true;
+          break;
+        }
+      }
+    }
+    if (!membershipChanged) return;
+
     group.clearLayers();
-    markersByIdRef.current.clear();
+    existing.clear();
 
     const currentSelectedId = selectedShopIdRef.current;
-    const markers: L.Marker[] = items.map(({ shop }) => {
+    // Deterministic insertion order so cluster positions/counts never depend on distance sorting
+    const stableItems = [...items].sort((a, b) => a.shop.id.localeCompare(b.shop.id));
+    const markers: L.Marker[] = stableItems.map(({ shop }) => {
       const primaryCategory = shop.categories[0] ?? 'general';
       const isSelected = shop.id === currentSelectedId;
       const displayName = formatShopName(shop.name);
@@ -259,7 +273,7 @@ function ShopClusterLayer({ items, selectedShopId, onSelectShop }: ClusterLayerP
       marker.on('click', () => {
         onSelectRef.current(shop.id);
       });
-      markersByIdRef.current.set(shop.id, { marker, category: primaryCategory });
+      existing.set(shop.id, { marker, category: primaryCategory });
       return marker;
     });
 
